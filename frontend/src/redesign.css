@@ -1334,6 +1334,30 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+#app .atelier-shell .krea-content > .studio-navigation {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  margin: 12px 16px;
+}
+#app .atelier-shell .krea-content .workflow-switch {
+  width: min(100%, 362px);
+}
+#app .atelier-shell .krea-content .architecture-switch {
+  position: relative;
+  inset: auto;
+  margin: 0;
+}
+#app .atelier-shell .krea-content .architecture-switch[open] > div {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: max-content;
+}
 #app .atelier-shell .studio-workbench {
   display: grid;
   grid-template-columns: 410px minmax(0, 1fr);

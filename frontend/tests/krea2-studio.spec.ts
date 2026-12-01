@@ -75,7 +75,10 @@ test('Krea 2 preserves completed-image settings during queue and failure', async
 
   await page.goto('/#/studio/krea2')
   const studio = page.getByRole('region', { name: 'Krea 2 創作工作台' })
-  await expect(studio.getByRole('heading', { name: 'Krea 2 Turbo' })).toBeVisible()
+  const title = studio.getByRole('heading', { name: 'Krea 2 Turbo' })
+  await expect(title).toBeVisible()
+  const toolbar = (await page.locator('.studio-navigation').boundingBox())!
+  expect((await title.boundingBox())!.y).toBeGreaterThan(toolbar.y + toolbar.height)
   const preview = studio.getByRole('region', { name: 'Krea 2 成圖預覽' })
   const image = preview.getByRole('img', { name: 'Krea 2 生成結果' })
   await expect(image).toBeVisible()

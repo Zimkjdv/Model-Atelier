@@ -423,6 +423,7 @@ async function testConnection() {
         class="content"
         :class="{
           'studio-content': page === '創作工作台',
+          'krea-content': page === '創作工作台' && studioMode === 'krea2',
           'simple-content': page === '創作工作台' && studioMode === 'simple',
           'system-content': page === '系統資訊',
         }"
@@ -469,7 +470,7 @@ async function testConnection() {
                 @click="navigate('創作工作台', 'reference')"
                 ><UiIcon name="reference" />風格參考</button
               ></div
-            ><p class="workflow-hint">{{
+            ><p v-if="studioMode !== 'krea2'" class="workflow-hint">{{
               studioMode === 'inpaint'
                 ? '只修改選定的區域。'
                 : studioMode === 'control'

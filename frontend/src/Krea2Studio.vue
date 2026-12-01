@@ -583,6 +583,7 @@ onBeforeUnmount(() => {
   grid-template-columns: clamp(18rem, 30%, 25rem) minmax(0, 1fr);
   height: clamp(36rem, calc(100dvh - 13rem), 65rem);
   gap: 1rem;
+  margin: 0 1rem 1rem;
 }
 .krea-settings,
 .krea-preview {
