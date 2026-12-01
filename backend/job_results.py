@@ -44,6 +44,7 @@ def install(app, host):
                     local_available=bool(item and local_path(item).is_file()),
                     width=item['width'] if item else None,
                     height=item['height'] if item else None,
+                    seed=gallery.parameters(job['workflow'], source['node_id'])['seed'],
                 )
             )
         return dict(job_id=job['id'], items=items)

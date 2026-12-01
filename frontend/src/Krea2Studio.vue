@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, inject, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { api, apiResponse, ApiError } from './apiClient'
-import { generationNavigation, jobStatusLabels } from './generationNavigation'
+import { generationNavigation } from './generationNavigation'
+import TextWorkbenchStatus from './TextWorkbenchStatus.vue'
+import TextResultActions from './TextResultActions.vue'
 import { submitOnce } from './generationRequest'
 import { mergeJob, terminal, useJobEvents, type Job } from './jobEvents'
 import { krea2WorkflowId, type Krea2Form } from './krea2Settings'
@@ -395,7 +397,12 @@ onBeforeUnmount(() => {
 <template>
   <section class="krea-workspace" aria-label="Krea 2 創作工作台">
     <form class="krea-settings" @submit.prevent="generate">
-      <div class="krea-settings-scroll" tabindex="0" role="region" aria-label="Krea 2 設定">
+      <div
+        class="krea-settings-scroll text-settings-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Krea 2 設定"
+      >
         <h2>Krea 2 Turbo</h2>
         <label class="krea-field">
           提示詞
@@ -493,20 +500,10 @@ onBeforeUnmount(() => {
         <p v-if="error || job?.error" class="krea-feedback" role="alert">
           {{ error || job?.error }}
         </p>
-        <div class="krea-status" role="status">
-          <span
-            >{{
-              pending
-                ? busy
-                  ? '提交中'
-                  : '提交待確認'
-                : job
-                  ? jobStatusLabels[job.status] || job.status
-                  : '尚無任務'
-            }}<template v-if="job?.progress?.percent != null && job.status === 'running'">
-              · {{ job.progress.percent }}%</template
-            ></span
-          >
+        <TextWorkbenchStatus
+          :job="job"
+          :waiting="pending ? (busy ? '提交中' : '提交待確認') : undefined"
+        >
           <button
             v-if="job && !terminal(job) && !pending"
             type="button"
@@ -515,7 +512,7 @@ onBeforeUnmount(() => {
           >
             查詢狀態
           </button>
-        </div>
+        </TextWorkbenchStatus>
         <button
           v-if="pending"
           type="button"
@@ -545,34 +542,16 @@ onBeforeUnmount(() => {
         <p role="alert">{{ previewError }}</p>
         <button type="button" class="secondary" @click="loadPreview()"> 重新讀取 </button>
       </div>
-      <footer v-if="preview" class="krea-result">
-        <div class="krea-result-data">
-          <span>{{ preview.width }} × {{ preview.height }}</span>
-          <span
-            >Seed <strong>{{ preview.settings.seed }}</strong></span
-          >
-        </div>
-        <div class="krea-actions">
-          <button
-            type="button"
-            class="secondary"
-            @click="confirmReplace() && apply(preview.settings)"
-          >
-            沿用這張的設定
-          </button>
-          <button
-            v-if="preview.imported"
-            type="button"
-            class="secondary"
-            @click="emit('gallery', preview.jobId)"
-          >
-            開啟作品庫
-          </button>
-          <button v-else type="button" class="secondary" :disabled="busy" @click="importPreview">
-            匯入作品庫
-          </button>
-        </div>
-      </footer>
+      <TextResultActions
+        v-if="preview"
+        :size="{ width: preview.width, height: preview.height }"
+        :seed="preview.settings.seed"
+        :saved="preview.imported"
+        :busy="busy"
+        @reuse="confirmReplace() && apply(preview.settings)"
+        @gallery="emit('gallery', preview.jobId)"
+        @save="importPreview"
+      />
     </section>
   </section>
 </template>
@@ -642,12 +621,10 @@ onBeforeUnmount(() => {
   font-size: 0.83rem;
 }
 .krea-submit,
-.krea-result,
 .krea-preview-header {
   padding: 0.75rem 1rem;
 }
-.krea-submit,
-.krea-result {
+.krea-submit {
   border-top: 1px solid #394a43;
 }
 .krea-submit .primary {
@@ -656,33 +633,22 @@ onBeforeUnmount(() => {
   margin-top: 0.55rem;
   min-height: 2.7rem;
 }
-.krea-status,
 .krea-actions,
-.krea-result,
-.krea-result-data,
 .krea-preview-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
 }
-.krea-status,
-.krea-result,
 .krea-preview-header {
   justify-content: space-between;
 }
 .krea-details .krea-actions {
   margin-top: 0.75rem;
 }
-.krea-status,
-.krea-preview-header span,
-.krea-result-data {
+.krea-preview-header span {
   color: var(--text-muted);
   font-size: 0.84rem;
-}
-.krea-result-data strong {
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
 }
 .krea-feedback,
 .krea-preview-error {

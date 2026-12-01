@@ -664,9 +664,14 @@ def install(app, host):
         )
 
     @app.get('/api/jobs/{job_id}/creation-settings')
-    def creation_settings(job_id: UUID):
+    def creation_settings(job_id: UUID, result: bool = False):
         job = lookup(job_id)
-        if job['status'] != 'failed' and not (
+        completed_text = (
+            result
+            and job['status'] == 'completed'
+            and job.get('workflow_id') in (None, 'checkpoint-text2image-v1')
+        )
+        if job['status'] != 'failed' and not completed_text and not (
             job.get('workflow_id')
             in (
                 IMG2IMG_ID,

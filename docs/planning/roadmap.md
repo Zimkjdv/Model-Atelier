@@ -6,14 +6,13 @@
 
 這裡維護目前尚待實作、驗收及外部證據的工作。規格、操作與各次驗收條件由原主題文件保存。 [CHANGELOG](../history/changelog.md) · [原清單歷史索引](../history/changelog.md#unchecked-index)
 
-目前共 **16 個未完成主項、19 個待驗收子項**。 [Krea 2 與創作介面試行](#krea2-studio) · [O13–O14 依據與驗收](#audit-20261121) · [已完成變更](../history/changelog.md)
+目前共 **15 個未完成主項、17 個待驗收子項**。 [Krea 2 與創作介面試行](#krea2-studio) · [O13–O14 依據與驗收](#audit-20261121) · [已完成變更](../history/changelog.md)
 
 ## 目前進度與接續條件
 
 | 範圍 | 目前進度 | 下一個可驗收動作 |
 | --- | --- | --- |
 | 簡易創作真人驗收 | 依使用者安排延後 | 有新手參與時觀察[第一次創作](#simple-first-use) |
-| Krea 2 本地生成與桌面介面 | K2 已在 RTX 3060 完成桌面生成、編輯、匯入及還原 | 先套用至 FLUX Schnell 文生圖，再驗 SDXL。[實作與推廣順序](#krea2-studio) |
 | 模型來源 M01／M02 | 完整來源鏈仍待確認 | 取得發布者可追溯的條款適用、上游 revision 或轉檔紀錄 |
 | 作者畫風／角色品質 | 角色試訓及獨立評估圖待補 | 使用已驗證資料包安排[角色 LoRA 試訓](#author-training-run)，備妥保留圖後做[固定品質比較](#author-quality) |
 | 實機觸控 V01-02 | 待有桌面觸控設備 | 在實機操作遮罩筆刷並核對保存結果 |
@@ -24,7 +23,6 @@
 | 範圍 | 未完成主項 | 待驗收子項 |
 | --- | ---: | ---: |
 | O13–O14：本輪改善 | 2 | 2 |
-| Krea 2 文生圖與跨模型介面試行 | 1 | 2 |
 | P1／P6：介面、真人與實機觸控驗收 | 2 | 2 |
 | P2／P4：模型來源 | 2 | 2 |
 | 作者資料、試訓與品質驗收 | 2 | 3 |
@@ -60,9 +58,7 @@ K03 已在 K2 工作台交付雙欄介面。 [K03 交付與隔離瀏覽器驗收
 
 K04 已完成桌面試用與導覽重疊修正。 [K04 交付紀錄](../history/changelog.md#k04) · [桌面實機驗收](../validation/krea2-desktop-20261202.md)
 
-- [ ] **K05 · 依序推廣至 FLUX、SDXL 文生圖。** 到第二個模型才抽取實際重複的設定欄、狀態列及預覽操作。模型可用欄位與工作流程驗證仍由各模式提供。[FLUX 介面](../../frontend/src/FluxStudio.vue) · [桌面介面驗收](../ui-redesign/ACCEPTANCE.md)
-  - [ ] 先套用至 FLUX Schnell 文生圖，重走 K04 的操作，並以既有 FLUX 草稿及作品核對四元件選擇、精確 seed、提交與還原。通過後再推廣至 SDXL。
-  - [ ] 在 SDXL 文生圖驗證 checkpoint、負提示詞及有序 LoRA，確認既有草稿與作品可還原。以各模型對應的桌面瀏覽器案例回歸生成、等待與匯入，並用同題材作品在共用作品庫完成跨模型並排比較。
+K05 已依序完成 FLUX Schnell、SDXL 文生圖介面推廣。 [K05 交付紀錄](../history/changelog.md#k05) · [桌面實機與並排比較](../validation/text-workbenches-20261202.md)
 
 **後續能力按工作流程評估。** 有畫風參考需求時，可用官方 INT8 Convrot 工作流程及專用 LoRA 單獨驗證一至兩張參考圖，再設計顯示縮圖、用途及已驗證調整項目的卡片。角色一致、保留角色換裝、多圖 Moodboard、圖生圖與 RAW 訓練各需自己的驗收案例。局部修補及結構控制沿用其畫布操作，待有對應需求再試新版面。外部提示詞工具的成果可直接貼入，Gemini 整合不列為 K2 首版依賴。[官方畫風參考流程](https://docs.comfy.org/tutorials/image/krea/krea-2#krea-2-turbo-style-reference-workflow) · [外部提示詞與本地生圖案例](https://x.com/bei351009016/status/2126241713274417425)
 

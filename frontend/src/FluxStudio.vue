@@ -411,7 +411,7 @@ const preflightBlockers = computed(() => {
     <div v-show="!showExtensions">
       <div class="studio-workbench"
         ><div class="studio-settings"
-          ><div class="studio-fields-scroll">
+          ><div class="studio-fields-scroll text-settings-scroll">
             <p v-if="error" class="notice warning" role="alert">{{ error }}</p>
             <p v-if="message" class="notice" role="status">{{ message }}</p>
             <div v-if="pending" class="notice warning" role="alert"
@@ -645,6 +645,8 @@ const preflightBlockers = computed(() => {
         ><div class="studio-stage"
           ><StudioPreview
             :job="previewJob"
+            text-workbench
+            @reuse="restore('flux/jobs/' + $event + '/creation-settings')"
             @gallery="emit('gallery', $event)"
             title="文字創作"
             :width="form.width"
@@ -653,6 +655,7 @@ const preflightBlockers = computed(() => {
             ><GenerationPanel
               :template-selection="sourceTemplate"
               preview-stage
+              text-workbench
               @preview="previewJob = $event"
               submit-target="#studio-submit-flux"
               :form="form"

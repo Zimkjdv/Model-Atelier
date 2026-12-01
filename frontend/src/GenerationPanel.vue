@@ -64,6 +64,7 @@ import {
 import { mergeJob, terminal, useJobEvents, type Job } from './jobEvents'
 import type { TemplateSelection } from './templateContext'
 import TemplateSnapshot from './TemplateSnapshot.vue'
+import TextWorkbenchStatus from './TextWorkbenchStatus.vue'
 const props = withDefaults(
   defineProps<{
     templateSelection?: TemplateSelection | null
@@ -75,6 +76,7 @@ const props = withDefaults(
     blockers?: PreflightBlocker[]
     blockedReason?: string
     previewStage?: boolean
+    textWorkbench?: boolean
     trackTasks?: boolean
     submitTarget?: string
     disabled?: boolean
@@ -119,7 +121,11 @@ const navigation = inject(generationNavigation, null)
 const focusedJob = ref<Job>()
 const previewId = ref('')
 const previewJob = computed(
-  () => jobs.value.find((job) => job.id === previewId.value) || jobs.value[0] || null,
+  () =>
+    jobs.value.find((job) => job.id === previewId.value) ||
+    (props.textWorkbench && jobs.value.find((job) => job.status === 'completed')) ||
+    jobs.value[0] ||
+    null,
 )
 const historyOpen = ref(false)
 const jobs = ref<Job[]>([]),
@@ -395,7 +401,11 @@ onBeforeUnmount(() => window.clearInterval(timer))
   <article class="panel generation-history"
     ><Teleport defer :to="submitTarget || 'body'" :disabled="!submitTarget"
       ><div class="generation-submit"
-        ><p
+        ><TextWorkbenchStatus
+          v-if="textWorkbench"
+          :job="jobs[0]"
+          :waiting="busy ? '處理中' : undefined"
+        /><p
           v-if="!$slots.preflight"
           class="submission-state"
           role="status"
@@ -472,7 +482,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
       ></Teleport
     >
     <div class="generation-statusbar"
-      ><slot name="actions" /><div v-if="!$slots.actions"
+      ><slot name="actions" /><div v-if="!$slots.actions && !textWorkbench"
         ><strong>{{ jobs[0] ? labels[jobs[0].status] || jobs[0].status : '尚未開始' }}</strong
         ><p>{{
           jobs[0]?.progress

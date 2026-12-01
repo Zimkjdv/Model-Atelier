@@ -2,6 +2,12 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="k05"></a>
+
+## 2026-12-02 · K05 將創作操作推廣至 FLUX 與 SDXL 文生圖
+
+兩種模型加入欄底任務狀態、持續顯示最近成圖、成圖實際尺寸與精確 seed，以及直接沿用設定、匯入的操作。先在 FLUX Schnell 完成四元件草稿及作品還原，再驗 SDXL 的 checkpoint、負面提示詞和有序 LoRA。兩組在 RTX 3060 各完成三張生成，並在作品庫並排比較同題材輸出。 [桌面驗收](../validation/text-workbenches-20261202.md)
+
 <a id="k04"></a>
 
 ## 2026-12-02 · K04 完成 Krea 2 桌面創作試用

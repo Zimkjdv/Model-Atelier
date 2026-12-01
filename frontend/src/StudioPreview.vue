@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onActivated, onDeactivated, onBeforeUnmount, ref, watch } from 'vue'
-import { apiJson } from './apiClient'
+import { api, apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
 import type { Job } from './jobEvents'
+import TextResultActions from './TextResultActions.vue'
 const props = withDefaults(
   defineProps<{
     width: number
@@ -11,10 +12,11 @@ const props = withDefaults(
     family?: string
     job?: Job | null
     compact?: boolean
+    textWorkbench?: boolean
   }>(),
   { title: '文字創作', family: '', job: null },
 )
-const emit = defineEmits<{ gallery: [id: string] }>()
+const emit = defineEmits<{ gallery: [id: string]; reuse: [id: string] }>()
 type Output = {
   index: number
   filename: string
@@ -22,6 +24,7 @@ type Output = {
   local_available: boolean
   width: number | null
   height: number | null
+  seed?: string | null
 }
 const outputs = ref<Output[]>([]),
   selected = ref(0),
@@ -29,6 +32,7 @@ const outputs = ref<Output[]>([]),
   error = ref(''),
   loading = ref(false)
 const actual = ref<{ width: number; height: number } | null>(null)
+const importing = ref(false)
 const reads = createRequestScope()
 const output = computed(() => outputs.value.find((item) => item.index === selected.value))
 const size = computed(
@@ -105,9 +109,40 @@ function imageFailed() {
   error.value = '圖片無法解碼'
   release()
 }
+let lastDisplayedJob = ''
 function loaded(event: Event) {
   const img = event.target as HTMLImageElement
   actual.value = { width: img.naturalWidth, height: img.naturalHeight }
+  if (props.textWorkbench && props.job && props.job.id !== lastDisplayedJob) {
+    lastDisplayedJob = props.job.id
+    const stage = img.closest<HTMLElement>('.studio-stage')
+    if (stage) stage.scrollTop = 0
+  }
+}
+async function importImage() {
+  const id = props.job?.id
+  const source = output.value
+  if (!id || !source || importing.value) return
+  importing.value = true
+  error.value = ''
+  try {
+    const result = await api<{
+      imported: unknown[]
+      existing: unknown[]
+      errors: { message: string }[]
+    }>('jobs/' + id + '/artworks', 'POST')
+    if (!result.imported.length && !result.existing.length)
+      throw new Error(result.errors[0]?.message || '作品匯入失敗。')
+    if (props.job?.id === id) {
+      source.saved = true
+      if (result.imported.length) source.local_available = true
+    }
+  } catch (cause) {
+    if (props.job?.id === id)
+      error.value = cause instanceof Error ? cause.message : '作品匯入失敗。'
+  } finally {
+    importing.value = false
+  }
 }
 </script>
 <template>
@@ -172,7 +207,18 @@ function loaded(event: Event) {
         ><p v-if="job.error">{{ job.error }}</p></template
       ><template v-else><span>準備下一張作品</span><p>設定好後按「生成圖片」。</p></template></div
     >
-    <p v-if="job?.status === 'completed'" class="stage-caption"
+    <TextResultActions
+      v-if="textWorkbench && image && job?.status === 'completed'"
+      :size="size"
+      :seed="output?.seed"
+      :saved="!!output?.saved"
+      :busy="importing"
+      @reuse="emit('reuse', job.id)"
+      @gallery="emit('gallery', job.id)"
+      @save="importImage"
+    />
+    <p v-if="textWorkbench && image && error" class="notice warning" role="alert">{{ error }}</p>
+    <p v-else-if="job?.status === 'completed' && !(textWorkbench && image)" class="stage-caption"
       >{{
         output?.saved
           ? output.local_available
@@ -183,6 +229,8 @@ function loaded(event: Event) {
         output?.saved ? '前往作品庫' : '前往作品庫匯入'
       }}</button></p
     >
-    <p v-else class="stage-caption">預覽依實際輸出尺寸顯示，不同模型的結果比例可能不同。</p>
+    <p v-else-if="!(textWorkbench && image)" class="stage-caption"
+      >預覽依實際輸出尺寸顯示，不同模型的結果比例可能不同。</p
+    >
   </section>
 </template>

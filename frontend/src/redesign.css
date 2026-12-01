@@ -1487,6 +1487,12 @@
   border-top: 1px solid var(--line);
   z-index: 3;
 }
+.text-settings-scroll {
+  overscroll-behavior-y: contain;
+}
+#app .atelier-shell .generation-submit > .text-workbench-status {
+  margin-bottom: 0.4rem;
+}
 #app .atelier-shell .generation-submit .primary {
   width: 100%;
   font-size: 17px;

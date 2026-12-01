@@ -437,7 +437,7 @@ async function restoreArtwork(request: { artworkId: string; token: number }) {
     if (read.isCurrent()) restoring.value = false
   }
 }
-async function restoreJob(jobId: string) {
+async function restoreJob(jobId: string, result = false) {
   if (busy.value || restoring.value || pending.value) return
   const read = restoration.begin()
   restoring.value = true
@@ -445,7 +445,7 @@ async function restoreJob(jobId: string) {
   message.value = ''
   try {
     const value = await api<FailedJobSettings>(
-      `jobs/${jobId}/creation-settings`,
+      `jobs/${jobId}/creation-settings${result ? '?result=true' : ''}`,
       'GET',
       undefined,
       read.signal,
@@ -785,7 +785,7 @@ watch(
         @state="experimentState" /></div
     ><div class="studio-workbench" v-show="workspace !== 'experiments'"
       ><div class="studio-settings"
-        ><div class="studio-fields-scroll">
+        ><div class="studio-fields-scroll" :class="{ 'text-settings-scroll': !isImage }">
           <p v-if="error" class="notice warning" role="alert">{{ error }}</p>
           <p v-if="message" class="notice" role="status">{{ message }}</p>
           <p v-if="restoring" class="notice" role="status">正在讀取原始創作設定…</p>
@@ -1433,6 +1433,8 @@ watch(
       ><div class="studio-stage"
         ><StudioPreview
           :job="previewJob"
+          :text-workbench="!isImage"
+          @reuse="restoreJob($event, true)"
           @gallery="emit('gallery', $event)"
           :title="isImage ? '圖片重繪' : '文字創作'"
           :family="matchingProfile?.architecture?.toUpperCase()"
@@ -1442,6 +1444,7 @@ watch(
           ><GenerationPanel
             :template-selection="sourceTemplate"
             preview-stage
+            :text-workbench="!isImage"
             @preview="previewJob = $event"
             submit-target="#studio-submit-checkpoint"
             :experiment="experimentLoad"
