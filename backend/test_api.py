@@ -1,3 +1,4 @@
+import hashlib
 import sqlite3
 import io
 import tempfile
@@ -10,7 +11,7 @@ import httpx
 from PIL import Image
 
 from fastapi.testclient import TestClient
-from backend import main, assets
+from backend import image_workflows, main, assets
 
 
 class ApiTests(unittest.TestCase):
@@ -167,6 +168,28 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.put('/api/drafts/' + draft['id'], json=update).status_code, 200)
         self.assertEqual(self.client.put(endpoint, json={'title': item['title'], 'archived': True}).status_code, 200)
         self.assertEqual(self.client.post('/api/drafts', json=self.draft(reference_ids=[item['id']])).status_code, 409)
+
+    def test_thumbnail_does_not_change_normalized_asset_bytes_or_metadata(self):
+        stream = io.BytesIO()
+        Image.new('RGBA', (1024, 768), (123, 155, 177, 100)).save(stream, format='PNG')
+        response = self.client.post('/api/assets?filename=wide.png', content=stream.getvalue())
+        self.assertEqual(response.status_code, 201, response.text)
+        item = response.json()
+        base = '/api/assets/' + item['id']
+        original = self.client.get(base + '/image').content
+        response = self.client.get(base + '/image?thumbnail=true')
+        self.assertEqual(response.status_code, 200, response.text)
+        with Image.open(io.BytesIO(response.content)) as resized:
+            self.assertEqual(resized.size, (384, 288))
+            self.assertEqual(resized.getpixel((0, 0))[3], 100)
+        self.assertLess(len(response.content), len(original))
+        self.assertEqual(self.client.get(base).json(), item)
+        self.assertEqual(self.client.get(base + '/image').content, original)
+        self.assertEqual(image_workflows.read_asset_bytes(self.host.DATA, item), original)
+        self.assertEqual(hashlib.sha256(original).hexdigest(), item['sha256'])
+        (self.host.DATA / 'assets' / (item['id'] + '.png')).unlink()
+        self.assertEqual(self.client.get(base + '/image?thumbnail=true').status_code, 404)
+        self.assertEqual(self.client.get(base).status_code, 200)
 
     def test_asset_limits_and_missing_reference(self):
         with patch.object(assets, 'MAX_BYTES', 5):

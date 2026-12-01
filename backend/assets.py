@@ -6,6 +6,8 @@ import sqlite3
 import warnings
 from contextlib import closing
 from datetime import datetime, timezone
+from functools import lru_cache
+from threading import BoundedSemaphore
 from uuid import uuid4
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -13,6 +15,8 @@ from PIL import __version__ as pillow_version
 
 MAX_BYTES = 20 * 1024 * 1024
 MAX_PIXELS = 16_000_000
+THUMBNAIL_SIZE = (384, 384)
+_thumbnail_slots = BoundedSemaphore(2)
 PURPOSES = ('unspecified', 'style', 'character', 'composition')
 
 
@@ -60,6 +64,29 @@ def get(db_path, asset_id):
     if not row:
         raise KeyError('找不到素材')
     return display(json.loads(row[0]))
+
+
+def thumbnail(path):
+    try:
+        stat = path.stat()
+        return _thumbnail(path, stat.st_mtime_ns, stat.st_size)
+    except FileNotFoundError:
+        raise
+    except (OSError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise ValueError('素材縮圖無法讀取') from exc
+
+
+@lru_cache(maxsize=64)
+def _thumbnail(path, _mtime_ns, _size):
+    # Limit parallel decoding of full-sized source files. Cache only PNG derivatives.
+    with _thumbnail_slots, Image.open(path) as image:
+        if image.format != 'PNG' or image.width * image.height > MAX_PIXELS:
+            raise ValueError('素材原圖格式或尺寸無法預覽')
+        image.thumbnail(THUMBNAIL_SIZE, Image.Resampling.LANCZOS)
+        image.info.clear()
+        output = io.BytesIO()
+        image.save(output, format='PNG')
+        return output.getvalue()
 
 
 def create(db_path, folder, raw, filename):

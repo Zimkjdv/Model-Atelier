@@ -10,6 +10,7 @@ const emit = defineEmits<{
   'open-flux-image': []
 }>()
 const uploadOpen = ref(false)
+const failedThumbnails = ref(new Set<string>())
 type Purpose = 'unspecified' | 'style' | 'character' | 'composition'
 type Asset = {
   id: string
@@ -185,6 +186,7 @@ async function load(cursor: string | null = null) {
     if (!read.isCurrent()) return
     workflows.value = definitions
     items.value = page.items
+    failedThumbnails.value.clear()
     total.value = page.total
     next.value = page.next_cursor
     previous.value = page.previous_cursor
@@ -356,7 +358,13 @@ onMounted(() => {
         :aria-label="'查看素材 ' + item.title"
         :disabled="busy || editing !== null"
         @click="openAsset(item, $event)"
-        ><img :src="'/api/assets/' + item.id + '/image'" :alt="item.title" loading="lazy" /></button
+        ><img
+          v-if="!failedThumbnails.has(item.id)"
+          :src="'/api/assets/' + item.id + '/image?thumbnail=true'"
+          :alt="item.title"
+          loading="lazy"
+          @error="failedThumbnails.add(item.id)"
+        /><span v-else class="asset-cover-placeholder">縮圖無法顯示</span></button
       ><template v-if="editing === item.id"
         ><label>素材名稱<input v-model="title" maxlength="100" :disabled="busy" /></label
         ><label
@@ -620,6 +628,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.asset-cover-placeholder {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: var(--text-muted);
+}
 .asset-name-tooltip {
   position: fixed;
   z-index: 1000;

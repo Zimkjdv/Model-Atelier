@@ -12,7 +12,7 @@ import httpx
 import psutil
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from backend import assets, catalog, drafts, environment, execution_device, reference_workflows
 from backend.schemas import Settings, ModelTarget, ModelMetadata, DraftInput, AssetUpdate
@@ -284,7 +284,7 @@ def install(app, host):
             raise HTTPException(422, str(exc))
 
     @app.get('/api/assets/{asset_id}/image')
-    def asset_image(asset_id: UUID):
+    def asset_image(asset_id: UUID, thumbnail: bool = False):
         try:
             assets.get(host.DB, str(asset_id))
         except KeyError:
@@ -292,6 +292,21 @@ def install(app, host):
         target = host.DATA / 'assets' / (str(asset_id) + '.png')
         if not target.is_file():
             raise HTTPException(404, '素材檔案已遺失')
+        if thumbnail:
+            try:
+                raw = assets.thumbnail(target)
+            except FileNotFoundError as exc:
+                raise HTTPException(404, '素材檔案已遺失') from exc
+            except ValueError as exc:
+                raise HTTPException(422, '素材縮圖無法讀取') from exc
+            return Response(
+                raw,
+                media_type='image/png',
+                headers={
+                    'X-Content-Type-Options': 'nosniff',
+                    'Cache-Control': 'private, max-age=300',
+                },
+            )
         return FileResponse(
             target, media_type='image/png', headers={'X-Content-Type-Options': 'nosniff'}
         )
