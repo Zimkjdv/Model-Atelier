@@ -188,9 +188,9 @@ npm.cmd run build -- --configLoader runner
 npx.cmd playwright test --config playwright.journey.config.ts
 ```
 
-獨立設定預設使用本機 18769 埠、全新 `--empty` fixture、1440×900 桌面視窗、單 worker、零重試。一般套件仍使用原本的 `frontend/tests/`；本案例放在 `frontend/journey-tests/`，避免一般測試先新增資料後再聲稱驗證了空庫。它需要獨立執行，不含在一般全套檢查的成功宣告內。
+獨立命令預設使用本機 18769 埠、全新 `--empty` fixture、1440×900 桌面視窗、單 worker、零重試。自 O14 起，完整品質入口與 Windows CI 在 `frontend/tests/` 的一般批次後，另以新埠與全新資料庫執行一次 `frontend/journey-tests/` 的空庫案例。 [品質入口及報告](../development/quality-checks.md#同組隔離資料連續驗收)
 
-本機 Playwright 自動清理測試伺服器會等待較久，因此實際綠燈執行沿用已記錄的外部 fixture 方法：手動啟動同一 `scripts/browser_fixture.py --port 18769 --empty`，用忽略於 Git 的 runner 設定關閉 `webServer` 自動管理，其餘沿用 `playwright.journey.config.ts`；完成後停止臨時服務。沒有改成連正式平台驗收，也沒有略過空庫斷言。
+當時的實測因本機 Playwright 清理伺服器等待較久，手動啟動同一 `scripts/browser_fixture.py --port 18769 --empty`。本機 runner 關閉 `webServer` 自動管理，其餘沿用 `playwright.journey.config.ts`，完成後停止臨時服務。這次歷史驗收保留原空庫斷言。
 
 - 連續案例：1 項／9 步驟通過，保存畫面、資料鏈 JSON 與實際 ZIP。
 - 受影響的獨立回歸：4 項通過，包括素材帶入取消／接受、模型與素材帶入、創作目的／精確 Seed／快取，以及設定匯出引導。

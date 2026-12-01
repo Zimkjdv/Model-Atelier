@@ -6,7 +6,7 @@
 .\.venv\Scripts\python.exe scripts/check_quality.py
 ```
 
-依序執行文件連結、格式與靜態檢查、後端 unittest、Vue 型別與正式建置、`npm test` 的前端契約檢查及 Playwright Chromium。`--skip-browser` 只跳過瀏覽器階段。 [格式與靜態檢查](#static-checks) · [提交與恢復契約](architecture.md#submission-invariants)
+依序執行文件連結、格式與靜態檢查、後端 unittest、Vue 型別與正式建置、`npm test` 的前端契約檢查、Playwright Chromium 分批回歸及獨立空庫旅程。`--skip-browser` 跳過兩種瀏覽器驗收。 [格式與靜態檢查](#static-checks) · [提交與恢復契約](architecture.md#submission-invariants)
 
 完整入口依檔名排序，每六份瀏覽器 spec 為一批；實際批數依 `frontend/tests/*.spec.ts` 計算，每檔自動納入一次。各批啟動新的 Playwright／Chromium 與臨時平台，使用不同埠及 `runtime/quality/browser-results/group-N`、`browser-report/group-N`。任一批失敗立即停止，單 worker、單案限制與零重試保留。此分批策略用於避免 Windows CI 的 Chromium `net::ERR_NO_BUFFER_SPACE` 與整套截止累積負荷，不代表已證明產品記憶體洩漏。
 
@@ -79,7 +79,7 @@ Set-Location ..
 
 `scripts/browser_fixture.py` 每次建立新的系統臨時 DATA，只接受測試啟動選項（埠、隔離樣本數或空資料），不接受既有資料或引擎位置。真實 FastAPI、SQLite、圖片與下載在該資料運作；上游 HTTP 使用 MockTransport，網址固定為不可解析的 `.invalid` 網域，沒有真實推論。測試端點只存在 fixture。
 
-單次服務預設監聽本機 18765；可用 `ATELIER_TEST_PORT` 指定另一隔離埠，分批入口從此埠依序遞增。`reuseExistingServer: false` 避免誤用既有平台，埠被占用即失敗。不要同時啟動兩套相同輸出目錄的測試；異常強制終止時可能留下系統臨時資料。
+單次服務預設監聽本機 18765。可用 `ATELIER_TEST_PORT` 指定另一隔離埠，分批入口從此埠依序遞增，最後使用下一個埠執行獨立空庫旅程。`reuseExistingServer: false` 避免誤用既有平台，埠被占用即失敗。不要同時啟動兩套相同輸出目錄的測試。異常強制終止時可能留下系統臨時資料。
 
 瀏覽器案例覆蓋各工作台的 dirty、KeepAlive、重新整理／關頁警示與取消；草稿保存中及完成後狀態；遺失 HTTP 回覆後原 UUID／完整 body／端點恢復且引擎僅收到一次提交；作品 409 保留筆記；實際 workflow 檔案下載及最大 64 位 seed 原文字；Enter 開啟／Escape 關閉預覽與焦點還原；390px 導覽、輸入及預覽。另驗證跨頁比較、模型／收藏／封存組合、較早任務、素材選取保留、Q08 網址／首次使用，以及 Q09 診斷篩選與逐字下載。Node 邏輯檢查另涵蓋六種新舊提交流程。
 
@@ -118,6 +118,8 @@ V02 fixture 的 `/qa/engine-audit` 最多保留 1,000 筆方法／路徑與輸�
 npx.cmd playwright test --config playwright.journey.config.ts
 ```
 
-此設定只執行 `isolated-journey.spec.ts`，使用正式建置的前端、真實 API／SQLite 與合成引擎，從空庫沿一張來源圖串接生成、作品匯入、詳情、比較、下載、封存還原、離線與未保存保護。此檔位於獨立的 `frontend/journey-tests/`，一般 Playwright 與分批入口只收集 `frontend/tests/`，避免在已有其他測試資料的批次假裝驗證空庫；這個獨立命令需另外執行，不含在既有 `check_quality.py` 成功宣告內。無自動重試，輸出與 HTML 報告分別位於 `runtime/quality/journey-results`、`journey-report`。詳細範圍、證據與未完成能力見 [逐流程驗收](../ui-redesign/ACCEPTANCE.md#isolated-journey)。
+此設定只執行 `isolated-journey.spec.ts`。以正式建置前端、真實 API／SQLite 與合成引擎，從全新的空庫沿一張來源圖串接生成、匯入、比較、下載、封存還原、離線與未保存保護。完整入口在 `frontend/tests/` 各批通過後，用獨立伺服器與資料庫執行 `frontend/journey-tests/` 的案例一次。單案上限 180 秒，旅程整體上限 240 秒，零重試。失敗會使品質入口回傳非零。
+
+Windows CI 全工作預算為 50 分鐘。一般批次的結果與空庫旅程保存於不同目錄。旅程使用 `runtime/quality/journey-results` 與 `runtime/quality/journey-report`，和各批結果一併隨 `quality-browser-evidence` 工件保存 14 天，測試失敗時亦上傳已有的報告。 [Windows CI](../../.github/workflows/quality.yml) · [逐流程驗收](../ui-redesign/ACCEPTANCE.md#isolated-journey)
 
 單獨呼叫 Ruff 或 Prettier 時須指定設定：`ruff check --config config/quality/ruff.toml <檔案>`、`prettier --config config/quality/prettier.json <檔案>`。編輯器整合也需指向這兩份設定；移至集中目錄後，不依賴向上搜尋。上述 npm 與 Python 品質入口已處理此路徑。

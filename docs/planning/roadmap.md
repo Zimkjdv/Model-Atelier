@@ -6,7 +6,7 @@
 
 這裡維護目前尚待實作、驗收及外部證據的工作。規格、操作與各次驗收條件由原主題文件保存。 [CHANGELOG](../history/changelog.md) · [原清單歷史索引](../history/changelog.md#unchecked-index)
 
-目前共 **14 個未完成主項、16 個待驗收子項**。 [Krea 2 與創作介面試行](#krea2-studio) · [O13–O14 依據與驗收](#audit-20261121) · [已完成變更](../history/changelog.md)
+目前共 **13 個未完成主項、15 個待驗收子項**。 [Krea 2 與創作介面試行](#krea2-studio) · [O13–O14 交付](#audit-20261121) · [已完成變更](../history/changelog.md)
 
 ## 目前進度與接續條件
 
@@ -22,7 +22,6 @@
 
 | 範圍 | 未完成主項 | 待驗收子項 |
 | --- | ---: | ---: |
-| O14：空庫到匯出的驗收進入 CI | 1 | 1 |
 | P1／P6：介面、真人與實機觸控驗收 | 2 | 2 |
 | P2／P4：模型來源 | 2 | 2 |
 | 作者資料、試訓與品質驗收 | 2 | 3 |
@@ -40,8 +39,7 @@ O13 素材庫卡片縮圖已完成。 [O13 交付、首屏量測及原圖核對]
 
 <a id="o14"></a>
 
-- [ ] **O14 · 讓空庫到作品匯出的完整流程進入 CI（後續）**。這條 Playwright 案例已有獨立空庫設定，一般品質入口只收集 `frontend/tests/`。因此即使各頁測試通過，跨頁的生成、匯入、比較與下載也可能缺少該次提交的驗證。 [品質入口](../../scripts/check_quality.py) · [獨立瀏覽器設定](../../frontend/playwright.journey.config.ts) · [Windows CI](../../.github/workflows/quality.yml)
-  - [ ] 在 CI 以獨立的空庫與合成引擎執行現有案例，讓該案例失敗能反映在 CI 結果並保存對應報告。核對一般瀏覽器批次與此案例各執行一次，更新品質指南的實際覆蓋及時間預算。 [現有操作與覆蓋](../development/quality-checks.md#同組隔離資料連續驗收)
+O14 空庫到作品匯出已接入 Windows CI。 [O14 交付](../history/changelog.md#o14) · [驗收入口與報告](../development/quality-checks.md#同組隔離資料連續驗收)
 
 <a id="krea2-studio"></a>
 

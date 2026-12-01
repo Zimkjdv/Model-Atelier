@@ -671,19 +671,23 @@ def install(app, host):
             and job['status'] == 'completed'
             and job.get('workflow_id') in (None, 'checkpoint-text2image-v1')
         )
-        if job['status'] != 'failed' and not completed_text and not (
-            job.get('workflow_id')
-            in (
-                IMG2IMG_ID,
-                inpaint_workflows.ID,
-                inpaint_feather_workflows.ID,
-                control_workflows.ID,
-                control_edge_workflows.ID,
-                adapter_workflows.ID,
-                structure_workflows.ID,
-                fooocus_workflows.ID,
+        if (
+            job['status'] != 'failed'
+            and not completed_text
+            and not (
+                job.get('workflow_id')
+                in (
+                    IMG2IMG_ID,
+                    inpaint_workflows.ID,
+                    inpaint_feather_workflows.ID,
+                    control_workflows.ID,
+                    control_edge_workflows.ID,
+                    adapter_workflows.ID,
+                    structure_workflows.ID,
+                    fooocus_workflows.ID,
+                )
+                and job['status'] in cancellation.TERMINAL
             )
-            and job['status'] in cancellation.TERMINAL
         ):
             raise HTTPException(409, '僅可載入已確認失敗任務的原設定；未提交或重送任何任務')
         outputs = [

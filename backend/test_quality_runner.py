@@ -74,6 +74,19 @@ class QualityRunnerTests(unittest.TestCase):
             self.assertEqual(cwd, ROOT / 'frontend')
             self.assertLessEqual(sum(arg.endswith('.spec.ts') for arg in command), 6)
             self.assertIn('--output', command)
+        self.assertEqual(
+            [name for name, command, _, _ in stages if '--config' in command],
+            ['isolated browser journey'],
+        )
+        name, command, _, env = stages[-1]
+        self.assertEqual(name, 'isolated browser journey')
+        self.assertEqual(command[command.index('--config') + 1], 'playwright.journey.config.ts')
+        self.assertEqual(
+            command[command.index('--output') + 1], str(ROOT / 'runtime/quality/journey-results')
+        )
+        self.assertEqual(
+            env['ATELIER_BROWSER_REPORT_DIR'], str(ROOT / 'runtime/quality/journey-report')
+        )
 
     @patch('scripts.check_quality.shutil.which', return_value='npm')
     def test_later_batch_failure_stops_without_retry_or_discarding_prior_evidence(self, _):

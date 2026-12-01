@@ -19,9 +19,9 @@ def browser_stages(root, npm, *, batch_size=6):
     if not 1024 <= port <= 65535 - len(groups):
         raise ValueError('Browser fixture port range is invalid.')
     stages = []
+    evidence = root / 'runtime/quality'
     for index, group in enumerate(groups, 1):
         name = f'browser group {index}/{len(groups)}'
-        evidence = root / 'runtime/quality'
         command = [
             npm,
             'run',
@@ -36,6 +36,26 @@ def browser_stages(root, npm, *, batch_size=6):
             ATELIER_BROWSER_REPORT_DIR=str(evidence / 'browser-report' / f'group-{index}'),
         )
         stages.append((name, command, root / 'frontend', environment))
+    stages.append(
+        (
+            'isolated browser journey',
+            [
+                npm,
+                'run',
+                'test:browser',
+                '--',
+                '--config',
+                'playwright.journey.config.ts',
+                '--output',
+                str(evidence / 'journey-results'),
+            ],
+            root / 'frontend',
+            dict(
+                ATELIER_TEST_PORT=str(port + len(groups)),
+                ATELIER_BROWSER_REPORT_DIR=str(evidence / 'journey-report'),
+            ),
+        )
+    )
     return stages
 
 

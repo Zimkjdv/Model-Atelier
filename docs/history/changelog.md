@@ -2,6 +2,14 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o14"></a>
+
+## 2026-12-02 · O14 將空庫到匯出的完整旅程納入 CI
+
+一般 46 份 spec 維持原 8 批，每份分派一次。品質入口在一般批次後用下一個獨立埠啟動全新空庫，執行原 Playwright 旅程一次。調整設定組合以只建立一個空庫 fixture。Windows CI 全工作預算 50 分鐘。旅程的輸出和 HTML 報告位於各自的 `journey-results`、`journey-report`，由 CI 工件保存。
+
+本機驗證空庫到 ZIP 匯出、原圖指紋、素材與作品還原、失敗狀態及精確 seed。品質入口測試驗證各批與旅程各用不同埠和報告目錄，並核對旅程失敗回傳非零。 [品質入口與預算](../development/quality-checks.md#同組隔離資料連續驗收) · [Windows CI](../../.github/workflows/quality.yml)
+
 <a id="o13"></a>
 
 ## 2026-12-02 · O13 降低素材庫卡片圖片傳輸量

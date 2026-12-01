@@ -7,7 +7,8 @@ const python =
   path.resolve('../.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
 const port = Number(process.env.ATELIER_TEST_PORT || 18769)
 
-export default defineConfig(base, {
+export default defineConfig({
+  ...base,
   testDir: './journey-tests',
   testMatch: '**/isolated-journey.spec.ts',
   timeout: 180000,
@@ -15,9 +16,16 @@ export default defineConfig(base, {
   outputDir: '../runtime/quality/journey-results',
   reporter: [
     ['list'],
-    ['html', { outputFolder: '../runtime/quality/journey-report', open: 'never' }],
+    [
+      'html',
+      {
+        outputFolder: process.env.ATELIER_BROWSER_REPORT_DIR || '../runtime/quality/journey-report',
+        open: 'never',
+      },
+    ],
   ],
   use: {
+    ...base.use,
     baseURL: `http://127.0.0.1:${port}`,
     viewport: { width: 1440, height: 900 },
     actionTimeout: 15000,
