@@ -40,6 +40,7 @@ const familyLabels = {
   reference: '風格／角色參考',
   flux: 'FLUX 文生圖',
   'flux-addon': 'FLUX LoRA／圖生圖',
+  krea2: 'Krea 2 Turbo',
 }
 
 async function load(target: number | 'last' | 'count') {

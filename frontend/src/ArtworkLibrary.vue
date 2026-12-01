@@ -59,6 +59,7 @@ function artworkDate(item: Artwork) {
   return Number.isNaN(date.getTime()) ? '日期未知' : date.toLocaleDateString('zh-TW')
 }
 function workflowLabel(id?: string | null) {
+  if (id === krea2WorkflowId) return 'Krea 2 文字生圖'
   if (isInpaintWorkflow(id)) return '局部編輯'
   if (isControlWorkflow(id)) return '結構參考'
   if (id === referenceWorkflowId) return '畫風／角色參考'
@@ -73,6 +74,7 @@ function selectCollection(value: 'active' | 'archived', favorites = false) {
   favoritesOnly.value = favorites
 }
 import { api, apiResponse, ApiError } from './apiClient'
+import { krea2WorkflowId } from './krea2Settings'
 import { createRequestScope } from './requestScope'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { structureWorkflowId, isControlWorkflow } from './controlSettings'

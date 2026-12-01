@@ -10,6 +10,7 @@ import { referenceWorkflowId } from './adapterSettings'
 import { isControlWorkflow } from './controlSettings'
 import { isInpaintWorkflow } from './inpaintSettings'
 import { fluxWorkflowId } from './fluxSettings'
+import { krea2WorkflowId } from './krea2Settings'
 import { isFluxExtension } from './fluxExtensions'
 import type { EngineReport } from './environmentTypes'
 import SystemWorkspace from './SystemWorkspace.vue'
@@ -28,6 +29,7 @@ import type { HostSystem as System } from './systemTypes'
 const SimpleCreation = lazyWorkspace(() => import('./SimpleCreation.vue'))
 const CreationStudio = lazyWorkspace(() => import('./CreationStudio.vue'))
 const FluxStudio = lazyWorkspace(() => import('./FluxStudio.vue'))
+const Krea2Studio = lazyWorkspace(() => import('./Krea2Studio.vue'))
 const InpaintStudio = lazyWorkspace(() => import('./InpaintStudio.vue'))
 const ControlStudio = lazyWorkspace(() => import('./ControlStudio.vue'))
 const ReferenceStudio = lazyWorkspace(() => import('./ReferenceStudio.vue'))
@@ -92,6 +94,7 @@ const systemStale = ref(false),
   savedUrl = ref('')
 const restoreRequest = ref<{ artworkId: string; token: number } | null>(null)
 const fluxRestoreRequest = ref<{ artworkId: string; token: number } | null>(null)
+const krea2RestoreRequest = ref<{ artworkId: string; token: number } | null>(null)
 const inpaintRestoreRequest = ref<{ artworkId: string; token: number } | null>(null)
 const controlRestoreRequest = ref<{ artworkId: string; token: number } | null>(null)
 const referenceRestoreRequest = ref<{ artworkId: string; token: number } | null>(null)
@@ -134,18 +137,21 @@ function transferSimple(
 let restoreToken = 0
 function restoreArtwork(artworkId: string, workflowId?: string | null) {
   const mode =
-    workflowId === referenceWorkflowId
-      ? 'reference'
-      : workflowId === fluxWorkflowId || isFluxExtension(workflowId)
-        ? 'flux'
-        : isControlWorkflow(workflowId)
-          ? 'control'
-          : isInpaintWorkflow(workflowId)
-            ? 'inpaint'
-            : 'checkpoint'
+    workflowId === krea2WorkflowId
+      ? 'krea2'
+      : workflowId === referenceWorkflowId
+        ? 'reference'
+        : workflowId === fluxWorkflowId || isFluxExtension(workflowId)
+          ? 'flux'
+          : isControlWorkflow(workflowId)
+            ? 'control'
+            : isInpaintWorkflow(workflowId)
+              ? 'inpaint'
+              : 'checkpoint'
   if (!navigate('創作工作台', mode)) return
   const value = { artworkId, token: ++restoreToken }
   if (mode === 'flux') fluxRestoreRequest.value = value
+  else if (mode === 'krea2') krea2RestoreRequest.value = value
   else if (mode === 'reference') referenceRestoreRequest.value = value
   else if (mode === 'control') controlRestoreRequest.value = value
   else if (mode === 'inpaint') inpaintRestoreRequest.value = value
@@ -317,7 +323,14 @@ function useAsset(id: string, purpose: string) {
 function selectPurpose(image: boolean) {
   imagePurpose.value = image
   purposeRequest.value = { image, token: Date.now() }
-  navigate('創作工作台', studioMode.value === 'flux' ? 'flux' : 'checkpoint')
+  navigate(
+    '創作工作台',
+    studioMode.value === 'krea2' && !image
+      ? 'krea2'
+      : studioMode.value === 'flux'
+        ? 'flux'
+        : 'checkpoint',
+  )
 }
 function openFluxImage() {
   if (!navigate('創作工作台', 'flux')) return
@@ -432,7 +445,8 @@ async function testConnection() {
             ><div class="workflow-switch" role="group" aria-label="創作工作流程"
               ><button
                 :aria-pressed="
-                  (studioMode === 'checkpoint' || studioMode === 'flux') && !imagePurpose
+                  studioMode === 'krea2' ||
+                  ((studioMode === 'checkpoint' || studioMode === 'flux') && !imagePurpose)
                 "
                 @click="selectPurpose(false)"
                 ><UiIcon name="text" />文字創作</button
@@ -467,7 +481,7 @@ async function testConnection() {
                       : '從一句描述開始。'
             }}</p
             ><details
-              v-if="studioMode === 'checkpoint' || studioMode === 'flux'"
+              v-if="studioMode === 'checkpoint' || studioMode === 'flux' || studioMode === 'krea2'"
               class="architecture-switch"
               ><summary>模型架構</summary
               ><div
@@ -486,13 +500,18 @@ async function testConnection() {
                   :aria-pressed="studioMode === 'flux'"
                   @click="navigate('創作工作台', 'flux')"
                   >FLUX.1 [schnell]</button
+                ><button
+                  class="secondary"
+                  :aria-pressed="studioMode === 'krea2'"
+                  @click="navigate('創作工作台', 'krea2')"
+                  >Krea 2 Turbo</button
                 ></div
               ></details
             ></div
           ></template
         >
         <KeepAlive
-          include="SimpleCreation,CreationStudio,FluxStudio,InpaintStudio,ControlStudio,ReferenceStudio"
+          include="SimpleCreation,CreationStudio,FluxStudio,Krea2Studio,InpaintStudio,ControlStudio,ReferenceStudio"
           ><SimpleCreation
             v-if="page === '創作工作台' && studioMode === 'simple'"
             @advanced="transferSimple"
@@ -533,7 +552,10 @@ async function testConnection() {
             :restore-request="fluxRestoreRequest"
             @models="navigate('模型庫')"
             @assets="navigate('參考素材')"
-            @gallery="navigate('作品庫', studioMode, $event)" /><InpaintStudio
+            @gallery="navigate('作品庫', studioMode, $event)" /><Krea2Studio
+            v-else-if="page === '創作工作台' && studioMode === 'krea2'"
+            :restore-request="krea2RestoreRequest"
+            @gallery="openJobGallery" /><InpaintStudio
             v-else-if="page === '創作工作台' && studioMode === 'inpaint'"
             :restore-request="inpaintRestoreRequest"
             @models="navigate('模型庫')"

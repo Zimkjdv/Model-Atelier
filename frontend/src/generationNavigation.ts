@@ -4,13 +4,15 @@ import { isControlWorkflow } from './controlSettings'
 import { isInpaintWorkflow } from './inpaintSettings'
 import { fluxWorkflowId } from './fluxSettings'
 import { isFluxExtension } from './fluxExtensions'
+import { krea2WorkflowId } from './krea2Settings'
 import type { Job } from './jobEvents'
 
 export type GenerationFamily =
-  'checkpoint' | 'flux' | 'flux-addon' | 'inpaint' | 'control' | 'reference'
+  'checkpoint' | 'flux' | 'flux-addon' | 'krea2' | 'inpaint' | 'control' | 'reference'
 
 export function generationFamily(job: Job): GenerationFamily {
   const id = job.workflow_id
+  if (id === krea2WorkflowId) return 'krea2'
   if (id === referenceWorkflowId) return 'reference'
   if (isControlWorkflow(id)) return 'control'
   if (isInpaintWorkflow(id)) return 'inpaint'

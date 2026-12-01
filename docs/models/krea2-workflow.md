@@ -2,6 +2,8 @@
 
 `krea2-turbo-text2image-v1` 將固定 Turbo FP8 scaled、Qwen3-VL FP8 scaled 文字編碼器及 Qwen Image VAE 接入平台。可選 1024 × 1024、1024 × 1280、1280 × 1024，固定單張、8 步、CFG 1、Euler／simple。提示詞原文直接編碼，seed 使用十進位字串。 [實機基線與權重清冊](../validation/krea2-runtime-20261202.md)
 
+在「創作工作台 → 進階工作台 → 模型架構」選擇 Krea 2 Turbo。左側編輯提示詞、比例與 seed，欄底顯示生成狀態。右側保留上一張成圖直到新圖可顯示，下方顯示實際像素尺寸及成圖的 seed，可沿用該張的設定或匯入作品庫。從作品庫的「載入創作設定」可回到 Krea 2 表單。 [K03 交付紀錄](../history/changelog.md#k03)
+
 | 方法／路徑 | 用途 |
 | --- | --- |
 | GET `/api/krea2/workflow` | 讀取固定模型、採樣設定及尺寸 |

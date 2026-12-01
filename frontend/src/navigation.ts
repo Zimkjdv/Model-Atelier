@@ -11,7 +11,7 @@ export const pages = [
   '設定',
 ] as const
 export type Page = (typeof pages)[number]
-export type Mode = 'simple' | 'checkpoint' | 'flux' | 'inpaint' | 'control' | 'reference'
+export type Mode = 'simple' | 'checkpoint' | 'flux' | 'krea2' | 'inpaint' | 'control' | 'reference'
 type Route = { page: Page; mode: Mode; job: string; comparison?: boolean }
 const paths: Record<Page, string> = {
   創作工作台: 'studio',
@@ -23,7 +23,7 @@ const paths: Record<Page, string> = {
   參考素材: 'assets',
   訓練工作區: 'training',
 }
-const modes: Mode[] = ['simple', 'checkpoint', 'flux', 'inpaint', 'control', 'reference']
+const modes: Mode[] = ['simple', 'checkpoint', 'flux', 'krea2', 'inpaint', 'control', 'reference']
 const fallback: Route = { page: '系統資訊', mode: 'checkpoint', job: '' }
 export function routeHash(route: Route): string {
   return (
@@ -36,7 +36,7 @@ export function routeHash(route: Route): string {
 }
 export function parseRoute(hash: string): { route: Route; invalid: boolean } {
   if (!hash) return { route: { ...fallback }, invalid: false }
-  const match = /^#\/([a-z]+)(?:\/([a-z]+))?(?:\?job=([0-9a-f-]{36}))?$/.exec(hash)
+  const match = /^#\/([a-z]+)(?:\/([a-z][a-z0-9]*))?(?:\?job=([0-9a-f-]{36}))?$/.exec(hash)
   const page = match && pages.find((page) => paths[page] === match[1])
   if (
     !match ||
@@ -164,5 +164,13 @@ export function useNavigation(canLeave: () => boolean) {
     window.removeEventListener('popstate', fromHistory)
     window.removeEventListener('hashchange', fromHistory)
   })
-  return { page, studioMode, galleryJob, galleryComparison, notice, navigate, focusMain }
+  return {
+    page,
+    studioMode,
+    galleryJob,
+    galleryComparison,
+    notice,
+    navigate,
+    focusMain,
+  }
 }

@@ -145,6 +145,7 @@ class Pager:
         if workflow != 'all':
             families = dict(
                 flux=['flux1-schnell-text2image-v1'],
+                krea2=['krea2-turbo-text2image-v1'],
                 inpaint=[
                     'checkpoint-inpaint-v1',
                     'checkpoint-inpaint-feather-v2',

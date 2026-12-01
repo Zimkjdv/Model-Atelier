@@ -1,0 +1,734 @@
+<script setup lang="ts">
+import { computed, inject, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { api, apiResponse, ApiError } from './apiClient'
+import { generationNavigation, jobStatusLabels } from './generationNavigation'
+import { submitOnce } from './generationRequest'
+import { mergeJob, terminal, useJobEvents, type Job } from './jobEvents'
+import { krea2WorkflowId, type Krea2Form } from './krea2Settings'
+import { createRequestScope } from './requestScope'
+import UiIcon from './UiIcon.vue'
+import { useUnsavedChanges } from './unsavedChanges'
+
+const props = defineProps<{
+  restoreRequest?: { artworkId: string; token: number } | null
+}>()
+const emit = defineEmits<{ gallery: [jobId: string] }>()
+type Draft = Krea2Form & { id: string; revision: number }
+type Workflow = {
+  id: string
+  sizes: [number, number][]
+  sampling: {
+    steps: number
+    cfg: number
+    sampler_name: string
+    scheduler: string
+  }
+  components: { name: string }[]
+}
+type Pending = Krea2Form & { request_id: string }
+type Preview = {
+  jobId: string
+  settings: Krea2Form
+  image: string
+  width: number
+  height: number
+  imported: boolean
+}
+
+const pendingKey = 'atelier-pending-krea2-submission'
+const nav = inject(generationNavigation, null)
+const reads = createRequestScope()
+const previews = createRequestScope()
+const restores = createRequestScope()
+const form = ref<Krea2Form>({
+  workflow_id: krea2WorkflowId,
+  engine_url: '',
+  title: 'Krea 2 草稿',
+  prompt: '',
+  seed: '0',
+  width: 1024,
+  height: 1024,
+})
+const baseline = ref(JSON.stringify(form.value))
+const dirty = computed(() => JSON.stringify(form.value) !== baseline.value)
+const randomSeed = ref(true)
+const drafts = ref<Draft[]>([])
+const draftId = ref('')
+const engine = ref('')
+const workflow = ref<Workflow | null>(null)
+const busy = ref(false)
+const error = ref('')
+const notice = ref('')
+const previewError = ref('')
+const preview = ref<Preview | null>(null)
+const jobs = ref<Job[]>([])
+const focusedId = ref('')
+const pending = ref<Pending | null>(null)
+let active = false
+let restoredToken = 0
+
+useUnsavedChanges(dirty, busy)
+
+const job = computed(() => jobs.value.find((item) => item.id === focusedId.value) || jobs.value[0])
+const completed = computed(() =>
+  job.value?.status === 'completed'
+    ? job.value
+    : jobs.value.find((item) => item.status === 'completed'),
+)
+const seedValid = computed(
+  () => /^[0-9]{1,20}$/.test(form.value.seed) && BigInt(form.value.seed) < 2n ** 64n,
+)
+const ready = computed(
+  () => !!workflow.value && !!engine.value && form.value.engine_url === engine.value,
+)
+const canGenerate = computed(
+  () =>
+    ready.value &&
+    !!form.value.prompt.trim() &&
+    (randomSeed.value || seedValid.value) &&
+    !busy.value &&
+    !pending.value &&
+    !(job.value && !terminal(job.value)),
+)
+const size = computed(() => `${form.value.width}×${form.value.height}`)
+
+function message(cause: unknown) {
+  return cause instanceof Error ? cause.message : '操作失敗，請重新整理。'
+}
+
+function rememberJob(value: Job) {
+  jobs.value = [
+    mergeJob(
+      jobs.value.find((item) => item.id === value.id),
+      value,
+    ),
+    ...jobs.value.filter((item) => item.id !== value.id),
+  ]
+  focusedId.value = value.id
+}
+
+async function loadJobs() {
+  const result = await api<{ items: Job[] }>('library/jobs?workflow=krea2&limit=40')
+  if (!active) return
+  const incoming = result.items.map((item) =>
+    mergeJob(
+      jobs.value.find((old) => old.id === item.id),
+      item,
+    ),
+  )
+  jobs.value = [
+    ...incoming,
+    ...jobs.value.filter((old) => !incoming.some((item) => old.id === item.id)),
+  ]
+}
+useJobEvents(jobs, loadJobs, () => !nav?.drawerOpen.value)
+
+async function load() {
+  const request = reads.begin()
+  try {
+    const [current, description, records] = await Promise.all([
+      api<{ comfy_url: string }>('settings', 'GET', undefined, request.signal),
+      api<Workflow>('krea2/workflow', 'GET', undefined, request.signal),
+      api<Draft[]>('krea2/drafts', 'GET', undefined, request.signal),
+    ])
+    if (!request.isCurrent()) return
+    if (description.id !== krea2WorkflowId) throw new Error('Krea 2 流程版本不相容。')
+    engine.value = current.comfy_url
+    workflow.value = description
+    drafts.value = records
+    if (!form.value.engine_url) {
+      form.value.engine_url = engine.value
+      baseline.value = JSON.stringify({
+        ...JSON.parse(baseline.value),
+        engine_url: engine.value,
+      })
+    }
+  } catch (cause) {
+    if (request.isCurrent() && !request.signal.aborted) error.value = message(cause)
+  }
+}
+
+function chooseSize(event: Event) {
+  const [width, height] = (event.target as HTMLSelectElement).value.split('×').map(Number)
+  if (width && height) Object.assign(form.value, { width, height })
+}
+
+function confirmReplace() {
+  return !dirty.value || window.confirm('目前的 Krea 2 草稿尚未保存。要載入另一組設定嗎？')
+}
+
+function apply(value: Krea2Form, id = '', saved = false) {
+  const { workflow_id, engine_url, title, prompt, seed, width, height } = value
+  form.value = { workflow_id, engine_url, title, prompt, seed, width, height }
+  randomSeed.value = false
+  draftId.value = id
+  if (saved) baseline.value = JSON.stringify(form.value)
+  notice.value = '已載入設定。'
+}
+
+function chooseDraft(event: Event) {
+  const select = event.target as HTMLSelectElement
+  const selected = drafts.value.find((item) => item.id === select.value)
+  if (selected && confirmReplace()) apply(selected, selected.id, true)
+  else select.value = draftId.value
+}
+
+async function saveDraft(asNew = false) {
+  if (busy.value || !form.value.engine_url || !seedValid.value) return
+  const saved = asNew ? undefined : drafts.value.find((item) => item.id === draftId.value)
+  const payload = { ...form.value }
+  busy.value = true
+  error.value = ''
+  try {
+    const value = saved
+      ? await api<Draft>('krea2/drafts/' + saved.id, 'PUT', {
+          ...payload,
+          revision: saved.revision,
+        })
+      : await api<Draft>('krea2/drafts', 'POST', payload)
+    drafts.value = [value, ...drafts.value.filter((item) => item.id !== value.id)]
+    draftId.value = value.id
+    baseline.value = JSON.stringify(payload)
+    notice.value = '草稿已保存。'
+  } catch (cause) {
+    error.value = message(cause)
+  } finally {
+    busy.value = false
+  }
+}
+
+function clearPending() {
+  localStorage.removeItem(pendingKey)
+  pending.value = null
+}
+
+async function send(original: Pending) {
+  busy.value = true
+  error.value = ''
+  notice.value = ''
+  try {
+    const value = await submitOnce<Job>({ path: 'krea2/generate', body: original }, clearPending)
+    rememberJob(value)
+  } catch (cause) {
+    error.value = message(cause)
+    if (
+      cause instanceof ApiError &&
+      cause.detail &&
+      typeof cause.detail === 'object' &&
+      'job_id' in cause.detail &&
+      cause.detail.job_id === original.request_id
+    ) {
+      const saved = await api<Job>('jobs/' + original.request_id).catch(() => null)
+      if (saved) rememberJob(saved)
+    }
+  } finally {
+    busy.value = false
+    nav?.refreshOverview()
+  }
+}
+
+function generate() {
+  if (!canGenerate.value) return
+  const seed = randomSeed.value
+    ? crypto.getRandomValues(new BigUint64Array(1))[0].toString()
+    : BigInt(form.value.seed).toString()
+  const original = { ...form.value, seed, request_id: crypto.randomUUID() }
+  try {
+    localStorage.setItem(pendingKey, JSON.stringify(original))
+    pending.value = original
+  } catch {
+    error.value = '無法保存原請求 ID，請檢查瀏覽器儲存空間。'
+    return
+  }
+  void send(original)
+}
+
+async function refreshJob() {
+  const id = job.value?.id
+  if (!id || busy.value) return
+  try {
+    rememberJob(await api<Job>('jobs/' + id + '/refresh', 'POST'))
+    error.value = ''
+  } catch (cause) {
+    error.value = message(cause)
+  }
+}
+
+async function loadPreview(id = completed.value?.id) {
+  if (!active || !id || preview.value?.jobId === id) return
+  const request = previews.begin()
+  previewError.value = ''
+  let image = ''
+  try {
+    const [original, response, manifest] = await Promise.all([
+      api<{ settings: Krea2Form }>(
+        'krea2/jobs/' + id + '/creation-settings',
+        'GET',
+        undefined,
+        request.signal,
+      ),
+      apiResponse('jobs/' + id + '/results/0/image', {
+        signal: request.signal,
+      }),
+      api<{ items: { saved: boolean }[] }>(
+        'jobs/' + id + '/results',
+        'GET',
+        undefined,
+        request.signal,
+      ),
+    ])
+    image = URL.createObjectURL(await response.blob())
+    const candidate = new Image()
+    candidate.src = image
+    await candidate.decode()
+    if (!request.isCurrent()) return
+    if (preview.value) URL.revokeObjectURL(preview.value.image)
+    preview.value = {
+      jobId: id,
+      settings: original.settings,
+      image,
+      width: candidate.naturalWidth,
+      height: candidate.naturalHeight,
+      imported: !!manifest.items[0]?.saved,
+    }
+    image = ''
+  } catch (cause) {
+    if (request.isCurrent() && !request.signal.aborted) previewError.value = message(cause)
+  } finally {
+    if (image) URL.revokeObjectURL(image)
+  }
+}
+
+async function importPreview() {
+  const current = preview.value
+  if (busy.value || !current) return
+  busy.value = true
+  error.value = ''
+  try {
+    const result = await api<{
+      imported: unknown[]
+      existing: unknown[]
+      errors: { message: string }[]
+    }>('jobs/' + current.jobId + '/artworks', 'POST')
+    if (!result.imported.length && !result.existing.length)
+      throw new Error(result.errors[0]?.message || '作品匯入失敗。')
+    current.imported = true
+    notice.value = '已匯入作品庫。'
+  } catch (cause) {
+    error.value = message(cause)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function restoreArtwork() {
+  const target = props.restoreRequest
+  if (!active || !target || target.token === restoredToken) return
+  if (!confirmReplace()) {
+    restoredToken = target.token
+    return
+  }
+  const request = restores.begin()
+  try {
+    const result = await api<{ settings: Krea2Form }>(
+      'krea2/artworks/' + target.artworkId + '/creation-settings',
+      'GET',
+      undefined,
+      request.signal,
+    )
+    if (request.isCurrent()) {
+      restoredToken = target.token
+      apply(result.settings)
+    }
+  } catch (cause) {
+    if (request.isCurrent() && !request.signal.aborted) error.value = message(cause)
+  }
+}
+
+watch(
+  () => props.restoreRequest,
+  () => void restoreArtwork(),
+  { flush: 'post' },
+)
+watch(
+  () => completed.value?.id,
+  (id) => void loadPreview(id),
+)
+watch(
+  () => nav?.target.value,
+  (target) => {
+    if (target?.job.workflow_id === krea2WorkflowId) rememberJob(target.job)
+  },
+)
+
+onActivated(() => {
+  active = true
+  try {
+    pending.value = JSON.parse(localStorage.getItem(pendingKey) || 'null')
+  } catch {
+    error.value = '無法讀取原請求，請檢查瀏覽器儲存。'
+  }
+  const target = nav?.target.value?.job
+  if (target?.workflow_id === krea2WorkflowId && !focusedId.value) rememberJob(target)
+  void load()
+  if (nav?.drawerOpen.value)
+    void loadJobs().catch((cause) => {
+      if (active) error.value = message(cause)
+    })
+  void loadPreview()
+  void restoreArtwork()
+})
+onDeactivated(() => {
+  active = false
+  reads.cancel()
+  previews.cancel()
+  restores.cancel()
+})
+onBeforeUnmount(() => {
+  reads.dispose()
+  previews.dispose()
+  restores.dispose()
+  if (preview.value) URL.revokeObjectURL(preview.value.image)
+})
+</script>
+
+<template>
+  <section class="krea-workspace" aria-label="Krea 2 創作工作台">
+    <form class="krea-settings" @submit.prevent="generate">
+      <div class="krea-settings-scroll" tabindex="0" role="region" aria-label="Krea 2 設定">
+        <h2>Krea 2 Turbo</h2>
+        <label class="krea-field">
+          提示詞
+          <textarea
+            v-model="form.prompt"
+            rows="7"
+            maxlength="20000"
+            placeholder="描述主體、構圖、光線或畫風"
+          />
+        </label>
+        <div class="krea-row">
+          <label class="krea-field">
+            比例與尺寸
+            <select :value="size" :disabled="!workflow" @change="chooseSize">
+              <option
+                v-for="[width, height] in workflow?.sizes || []"
+                :key="`${width}×${height}`"
+                :value="`${width}×${height}`"
+              >
+                {{ width === height ? '方幅' : width < height ? '直幅' : '橫幅' }}
+                · {{ width }} × {{ height }}
+              </option>
+            </select>
+          </label>
+          <label class="krea-field">
+            Seed 模式
+            <select v-model="randomSeed">
+              <option :value="true">隨機</option>
+              <option :value="false">固定</option>
+            </select>
+          </label>
+        </div>
+        <label v-if="!randomSeed" class="krea-field">
+          固定 seed
+          <input
+            v-model="form.seed"
+            inputmode="numeric"
+            maxlength="20"
+            :aria-invalid="!seedValid"
+          />
+          <span v-if="!seedValid" class="muted">請輸入 0 至 18446744073709551615。</span>
+        </label>
+        <details v-if="workflow" class="krea-details">
+          <summary>取樣與模型元件</summary>
+          <p>
+            {{ workflow.sampling.steps }} 步 · CFG {{ workflow.sampling.cfg }} ·
+            {{ workflow.sampling.sampler_name }}／{{ workflow.sampling.scheduler }}
+          </p>
+          <ul>
+            <li v-for="component in workflow.components" :key="component.name">
+              {{ component.name }}
+            </li>
+          </ul>
+        </details>
+        <details class="krea-details">
+          <summary>草稿</summary>
+          <label class="krea-field">草稿標題<input v-model="form.title" maxlength="100" /></label>
+          <label v-if="drafts.length" class="krea-field">
+            載入草稿
+            <select :value="draftId" @change="chooseDraft">
+              <option value="" disabled>選擇草稿</option>
+              <option v-for="record in drafts" :key="record.id" :value="record.id">
+                {{ record.title }}
+              </option>
+            </select>
+          </label>
+          <div class="krea-actions">
+            <button
+              type="button"
+              class="secondary"
+              :disabled="busy || !seedValid || !form.engine_url"
+              @click="saveDraft()"
+            >
+              保存草稿
+            </button>
+            <button
+              v-if="draftId"
+              type="button"
+              class="secondary"
+              :disabled="busy || !seedValid"
+              @click="saveDraft(true)"
+            >
+              另存新草稿
+            </button>
+          </div>
+        </details>
+        <p v-if="engine && engine !== form.engine_url" class="notice warning">
+          作品使用 {{ form.engine_url }}。請確認目前的引擎設定。
+          <button type="button" class="secondary" @click="form.engine_url = engine">
+            使用目前引擎
+          </button>
+        </p>
+      </div>
+      <footer class="krea-submit">
+        <p v-if="error || job?.error" class="krea-feedback" role="alert">
+          {{ error || job?.error }}
+        </p>
+        <div class="krea-status" role="status">
+          <span
+            >{{
+              pending
+                ? busy
+                  ? '提交中'
+                  : '提交待確認'
+                : job
+                  ? jobStatusLabels[job.status] || job.status
+                  : '尚無任務'
+            }}<template v-if="job?.progress?.percent != null && job.status === 'running'">
+              · {{ job.progress.percent }}%</template
+            ></span
+          >
+          <button
+            v-if="job && !terminal(job) && !pending"
+            type="button"
+            class="secondary"
+            @click="refreshJob"
+          >
+            查詢狀態
+          </button>
+        </div>
+        <button
+          v-if="pending"
+          type="button"
+          class="primary"
+          :disabled="busy"
+          @click="send(pending)"
+        >
+          恢復原請求
+        </button>
+        <button v-else type="submit" class="primary" :disabled="!canGenerate">
+          <UiIcon name="play" /> 生成一張
+        </button>
+      </footer>
+    </form>
+    <section class="krea-preview" aria-label="Krea 2 成圖預覽">
+      <div class="krea-preview-header">
+        <h2>成圖預覽</h2>
+        <span v-if="notice" role="status">{{ notice }}</span>
+      </div>
+      <div class="krea-canvas">
+        <img v-if="preview" :src="preview.image" alt="Krea 2 生成結果" />
+        <span v-else class="muted">{{
+          job?.status === 'completed' ? '正在讀取成圖' : '生成後在這裡查看成圖'
+        }}</span>
+      </div>
+      <div v-if="previewError" class="krea-preview-error">
+        <p role="alert">{{ previewError }}</p>
+        <button type="button" class="secondary" @click="loadPreview()"> 重新讀取 </button>
+      </div>
+      <footer v-if="preview" class="krea-result">
+        <div class="krea-result-data">
+          <span>{{ preview.width }} × {{ preview.height }}</span>
+          <span
+            >Seed <strong>{{ preview.settings.seed }}</strong></span
+          >
+        </div>
+        <div class="krea-actions">
+          <button
+            type="button"
+            class="secondary"
+            @click="confirmReplace() && apply(preview.settings)"
+          >
+            沿用這張的設定
+          </button>
+          <button
+            v-if="preview.imported"
+            type="button"
+            class="secondary"
+            @click="emit('gallery', preview.jobId)"
+          >
+            開啟作品庫
+          </button>
+          <button v-else type="button" class="secondary" :disabled="busy" @click="importPreview">
+            匯入作品庫
+          </button>
+        </div>
+      </footer>
+    </section>
+  </section>
+</template>
+
+<style scoped>
+.krea-workspace {
+  display: grid;
+  grid-template-columns: clamp(18rem, 30%, 25rem) minmax(0, 1fr);
+  height: clamp(36rem, calc(100dvh - 13rem), 65rem);
+  gap: 1rem;
+}
+.krea-settings,
+.krea-preview {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #394a43;
+  border-radius: 12px;
+  background: #19231f;
+}
+.krea-settings-scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 1rem;
+  flex: 1;
+}
+.krea-workspace h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.krea-field {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.krea-field :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  padding: 0.55rem 0.6rem;
+}
+.krea-field textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+.krea-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.7rem;
+}
+.krea-details {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #394a43;
+  overflow-wrap: anywhere;
+}
+.krea-details summary {
+  cursor: pointer;
+}
+.krea-details ul {
+  padding-left: 1.2rem;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+}
+.krea-submit,
+.krea-result,
+.krea-preview-header {
+  padding: 0.75rem 1rem;
+}
+.krea-submit,
+.krea-result {
+  border-top: 1px solid #394a43;
+}
+.krea-submit .primary {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.55rem;
+  min-height: 2.7rem;
+}
+.krea-status,
+.krea-actions,
+.krea-result,
+.krea-result-data,
+.krea-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.krea-status,
+.krea-result,
+.krea-preview-header {
+  justify-content: space-between;
+}
+.krea-details .krea-actions {
+  margin-top: 0.75rem;
+}
+.krea-status,
+.krea-preview-header span,
+.krea-result-data {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+.krea-result-data strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.krea-feedback,
+.krea-preview-error {
+  color: var(--text-warning);
+  overflow-wrap: anywhere;
+}
+.krea-feedback {
+  max-height: 5.5rem;
+  overflow: auto;
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+.krea-preview-error {
+  padding: 0.65rem 1rem;
+}
+.krea-canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  background: #101613;
+  margin: 0 0.75rem 0.75rem;
+  border: 1px solid #2f4037;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.krea-canvas img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 780px) {
+  .krea-workspace {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .krea-settings-scroll {
+    max-height: 58dvh;
+  }
+  .krea-canvas {
+    min-height: clamp(16rem, 55vw, 32rem);
+  }
+  .krea-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

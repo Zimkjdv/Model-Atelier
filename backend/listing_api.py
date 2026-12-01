@@ -26,7 +26,7 @@ def install(app, host):
         model: str = Query('', max_length=2048),
         status: str = Query('', max_length=30),
         workflow: Literal[
-            'all', 'checkpoint', 'flux', 'flux-addon', 'inpaint', 'control', 'reference'
+            'all', 'checkpoint', 'flux', 'flux-addon', 'krea2', 'inpaint', 'control', 'reference'
         ] = 'all',
         purpose: Literal['', 'unspecified', 'style', 'character', 'composition'] = '',
         sort: Literal['latest', 'oldest', 'rating', 'model'] = 'latest',
