@@ -1,0 +1,16 @@
+# Krea 2 Turbo 文生圖
+
+`krea2-turbo-text2image-v1` 將固定 Turbo FP8 scaled、Qwen3-VL FP8 scaled 文字編碼器及 Qwen Image VAE 接入平台。可選 1024 × 1024、1024 × 1280、1280 × 1024，固定單張、8 步、CFG 1、Euler／simple。提示詞原文直接編碼，seed 使用十進位字串。 [實機基線與權重清冊](../validation/krea2-runtime-20261202.md)
+
+| 方法／路徑 | 用途 |
+| --- | --- |
+| GET `/api/krea2/workflow` | 讀取固定模型、採樣設定及尺寸 |
+| GET／POST `/api/krea2/drafts` | 讀取與建立 Krea 2 草稿 |
+| PUT `/api/krea2/drafts/{id}` | 用 revision 更新草稿，衝突回傳 409 |
+| POST `/api/krea2/generate` | 依表單及 request_id 提交生成 |
+| GET `/api/krea2/jobs/{id}/creation-settings` | 讀取終止任務的完整設定與元件快照 |
+| GET `/api/krea2/artworks/{id}/creation-settings` | 離線讀取作品的完整設定與元件快照 |
+
+表單包含 `engine_url`、`prompt`、`seed`、`width`、`height`，可保存草稿標題。提交使用原引擎即時節點定義核對元件檔名、節點介面及參數。工作流程與來源清冊快照隨任務保存並帶入作品。`expected_sha256` 記錄來源清冊指紋，引擎 API 預檢確認檔名與介面，本機完整驗檔可使用 K01 驗證程式。
+
+提交回應不明時，保留原 UUID 及工作流程。查詢原任務或用相同 UUID 讀回提交紀錄。任務進度、圖片、匯入和原工作流程下載沿用平台端點。讀取草稿、載入設定以及匯入已完成輸出均不會建立生成任務。 [任務 API 和生命週期](../development/frontend-api.md) · [作品庫](../features/artwork-library.md)

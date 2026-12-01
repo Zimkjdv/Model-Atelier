@@ -22,7 +22,7 @@ from backend import (
     failures,
     node_preflight,
 )
-from backend import lora_preflight, lora_records, stopping, flux_workflows
+from backend import lora_preflight, lora_records, stopping, flux_workflows, krea2_api
 from backend import (
     image_workflows,
     runtime_metadata,
@@ -855,4 +855,5 @@ def install(app, host):
     progress.install(app, host, refresh, job_lock)
     capabilities.install(app, host)
     flux_workflows.install(app, host, job_lock)
+    krea2_api.install(app, host, job_lock)
     return SimpleNamespace(job_lock=job_lock, submit_locked=submit_locked)

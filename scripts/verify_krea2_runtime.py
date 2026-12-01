@@ -12,11 +12,10 @@ from uuid import uuid4
 import httpx
 from PIL import Image
 
-from backend import compute_lease
+from backend import compute_lease, krea2_workflows
 
 ROOT = Path(__file__).resolve().parents[1]
 COMFY = ROOT / 'runtime/ComfyUI'
-PLAN = ROOT / 'models/krea2-turbo-plan.json'
 
 
 def read(client, path, **kwargs):
@@ -25,40 +24,6 @@ def read(client, path, **kwargs):
 
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-
-
-def build_workflow(plan, width, height, prefix):
-    settings = plan['generation']
-    unet, clip, vae = (Path(row['path']).name for row in plan['components'])
-    nodes = [
-        ('UNETLoader', dict(unet_name=unet, weight_dtype='default')),
-        ('CLIPLoader', dict(clip_name=clip, type='krea2', device='default')),
-        ('VAELoader', dict(vae_name=vae)),
-        ('CLIPTextEncode', dict(clip=['2', 0], text=settings['prompt'])),
-        ('ConditioningZeroOut', dict(conditioning=['4', 0])),
-        ('EmptyLatentImage', dict(width=width, height=height, batch_size=1)),
-        (
-            'KSampler',
-            dict(
-                model=['1', 0],
-                positive=['4', 0],
-                negative=['5', 0],
-                latent_image=['6', 0],
-                seed=int(settings['seed']),
-                steps=settings['steps'],
-                cfg=settings['cfg'],
-                sampler_name=settings['sampler_name'],
-                scheduler=settings['scheduler'],
-                denoise=1,
-            ),
-        ),
-        ('VAEDecode', dict(samples=['7', 0], vae=['3', 0])),
-        ('SaveImage', dict(images=['8', 0], filename_prefix=prefix)),
-    ]
-    return {
-        str(index): dict(class_type=node_type, inputs=inputs)
-        for index, (node_type, inputs) in enumerate(nodes, 1)
-    }
 
 
 def verify_components(plan):
@@ -157,7 +122,8 @@ def main():
     parser.add_argument('--port', type=int, default=8196)
     parser.add_argument('--run', action='store_true', help='Submit the fixed generation cases')
     args = parser.parse_args()
-    plan = json.loads(PLAN.read_text(encoding='utf-8'))
+    plan = krea2_workflows.PLAN
+    settings = plan['generation']
     run_id = str(uuid4())
     with httpx.Client(
         base_url=f'http://127.0.0.1:{args.port}', timeout=10, trust_env=False
@@ -166,7 +132,12 @@ def main():
         if stats['devices'][0]['type'] != 'cuda':
             raise RuntimeError('The baseline requires a CUDA device')
         weights = verify_components(plan)
-        schema = verify_nodes(client, build_workflow(plan, 1024, 1024, 'k01'))
+        schema = verify_nodes(
+            client,
+            krea2_workflows.build_workflow(
+                settings['prompt'], settings['seed'], *settings['sizes'][0]
+            ),
+        )
         print('Verified three SHA256 hashes and nine native node definitions.', flush=True)
         if not args.run:
             return
@@ -192,7 +163,9 @@ def main():
             for width, height in plan['generation']['sizes']:
                 case = output / f'{width}x{height}'
                 case.mkdir()
-                workflow = build_workflow(plan, width, height, f'k01/{run_id}/{case.name}')
+                workflow = krea2_workflows.build_workflow(
+                    settings['prompt'], settings['seed'], width, height, f'k01/{run_id}/{case.name}'
+                )
                 generate(client, case, workflow, width, height)
 
 

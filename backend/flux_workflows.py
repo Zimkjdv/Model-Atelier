@@ -1,8 +1,6 @@
 """FLUX.1 schnell split-loader workflow; no checkpoint-template fallback."""
 
-import asyncio
 import json
-import math
 from typing import Literal
 from uuid import UUID
 
@@ -12,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from backend import template_context
 
 from backend import (
-    capabilities,
+    node_preflight,
     cancellation,
     compute_lease,
     drafts,
@@ -204,75 +202,9 @@ LINK_TYPES = {
 
 
 async def preflight(client, engine_url, graph):
-    async def load(kind):
-        response = await client.get(engine_url + '/object_info/' + kind)
-        response.raise_for_status()
-        if len(response.content) > 1024 * 1024:
-            raise ValueError('FLUX 節點定義回應過大')
-        payload = response.json()
-        if not isinstance(payload, dict) or not isinstance(payload.get(kind), dict):
-            raise ValueError('ComfyUI 缺少 FLUX 必要節點：' + kind)
-        return kind, payload[kind]
-
-    kinds = dict.fromkeys(node['class_type'] for node in graph.values())
-    results = await asyncio.gather(*(load(kind) for kind in kinds), return_exceptions=True)
-    for result in results:
-        if isinstance(result, BaseException):
-            raise result
-    definitions = dict(results)
-    for node in graph.values():
-        kind, inputs = node['class_type'], node['inputs']
-        definition = definitions[kind]
-        schema = definition.get('input', {})
-        required, optional = schema.get('required'), schema.get('optional', {})
-        output_valid = definition.get('output') == OUTPUTS[kind]
-        if kind == 'SaveImage':
-            # New native SaveImage returns its IMAGE; older versions return ().
-            output_valid = (
-                definition.get('output') in ([], ['IMAGE'])
-                and definition.get('output_node') is True
-            )
-        if (
-            not isinstance(required, dict)
-            or not isinstance(optional, dict)
-            or not set(required) <= set(inputs)
-            or not set(inputs) <= set(required) | set(optional)
-            or not output_valid
-        ):
-            raise ValueError('FLUX 節點介面不相容：' + kind)
-        for field, value in inputs.items():
-            spec = (required | optional)[field]
-            if not isinstance(spec, list) or not spec:
-                raise ValueError('FLUX 輸入定義格式無效：' + kind + '.' + field)
-            expected = spec[0]
-            if isinstance(value, list):
-                valid = expected == LINK_TYPES[field]
-            elif isinstance(expected, list):
-                # Platform-owned image paths are uploaded only after preflight.
-                valid = (
-                    (type(value) is str and bool(value))
-                    if kind == 'LoadImage' and field == 'image'
-                    else value in expected
-                )
-            elif type(value) is str:
-                valid = expected == 'STRING'
-            elif type(value) in (int, float):
-                valid = expected in ('INT', 'FLOAT') and (expected != 'INT' or type(value) is int)
-                if len(spec) < 2 or not isinstance(spec[1], dict):
-                    valid = False
-                else:
-                    low, high = spec[1].get('min'), spec[1].get('max')
-                    valid = valid and type(low) in (int, float) and type(high) in (int, float)
-                    valid = (
-                        valid
-                        and all(math.isfinite(n) for n in (low, high, value))
-                        and low <= value <= high
-                    )
-            else:
-                valid = False
-            if not valid:
-                raise ValueError('FLUX 元件或參數不在引擎目前有效範圍：' + kind + '.' + field)
-    capabilities.validate_workflow(graph, capabilities.parse({'KSampler': definitions['KSampler']}))
+    await node_preflight.validate_graph(
+        client, engine_url, graph, label='FLUX', outputs=OUTPUTS, link_types=LINK_TYPES
+    )
 
 
 def architecture_guard(metadata):
