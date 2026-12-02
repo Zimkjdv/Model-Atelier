@@ -199,6 +199,12 @@ def prepare(configuration, *, root=ROOT, resume=None, study=None):
 
 
 def inspect(run_id, *, root=ROOT):
+    status, _ = inspect_with_manifest(run_id, root=root)
+    return status
+
+
+def inspect_with_manifest(run_id, *, root=ROOT):
+    """Return current run status and the inspected manifest for callers displaying it."""
     target = run_directory(run_id, root)
     manifest, state = read_json(target / 'manifest.json'), read_json(target / 'state.json')
     if environment.digest(target / 'manifest.json') != state['manifest_sha256']:
@@ -231,7 +237,7 @@ def inspect(run_id, *, root=ROOT):
         status in ('starting', 'running', 'stopping') or status == 'prepared' and launched
     ) and not process_alive:
         status = 'interrupted'
-    return dict(
+    status = dict(
         run_id=manifest['run_id'],
         status=status,
         last_recorded_status=state['status'],
@@ -240,6 +246,7 @@ def inspect(run_id, *, root=ROOT):
         manifest_sha256=state['manifest_sha256'],
         directory=str(target),
     )
+    return status, manifest
 
 
 def stop(run_id, *, root=ROOT):

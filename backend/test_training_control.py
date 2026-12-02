@@ -1,10 +1,12 @@
 import json
+import os
 import shutil
 import threading
 import time
 from pathlib import Path
-from uuid import uuid4
-from unittest.mock import patch
+from uuid import UUID, uuid4
+from unittest.mock import Mock, patch
+import psutil
 from fastapi.testclient import TestClient
 from backend import compute_lease, training_runs as runs, training_data as data
 from backend import training_control, training_artifacts
@@ -74,6 +76,93 @@ class ControlTests(RunFixture):
         result = self.wait_request(payload['request_id'])
         self.assertEqual(result['status'], 'prepared', result)
         return payload, result
+
+    def test_list_preserves_run_status_and_order_without_loading_detail_files(self):
+        service = self.app.state.context.training_control
+        stopped, folder, _ = self.saved()
+        stopped_uid = stopped['run_id']
+        compute_lease.atomic_json(folder / 'resources.json', dict(elapsed_seconds=60))
+        compute_lease.atomic_json(folder / 'artifacts.json', dict(example=True))
+        log_tail = 'x' * (65536 - 4) + 'done'
+        (folder / 'worker.log').write_bytes(b'older\n' + log_tail.encode())
+
+        def register(uid, date):
+            service.put('training_run_link:' + uid, dict(run_id=uid, updated_at=date))
+
+        register(stopped_uid, '2026-10-25')
+        expected = {}
+        missing_uid = str(UUID(int=0))
+        register(missing_uid, '2026-12-03')
+        for index, (state, observed, released) in enumerate(
+            (
+                ('completed', 'completed', True),
+                ('running', 'interrupted', True),
+                ('prepared', 'start_unknown', True),
+                ('prepared', 'starting', False),
+                ('running', 'running', False),
+            ),
+            start=1,
+        ):
+            attempt = self.prepare(self.config | dict(label=observed))
+            uid = attempt['run_id']
+            directory = Path(attempt['directory'])
+            register(uid, f'2026-11-{index:02}')
+            compute_lease.atomic_json(
+                directory / 'state.json',
+                attempt['state'] | dict(status=state),
+            )
+            if state == 'prepared':
+                service.put('training_start:' + uid, dict(requested_at='2026-12-03'))
+            if observed == 'starting':
+                service.threads['run:' + uid] = Mock(is_alive=Mock(return_value=True))
+            if observed == 'running':
+                active_uid = uid
+                compute_lease.atomic_json(
+                    directory / 'launch.json',
+                    dict(worker=dict(pid=os.getpid(), created_at=psutil.Process().create_time())),
+                )
+            expected[uid] = (observed, released)
+        order = [missing_uid, *reversed(expected), stopped_uid]
+        expected[stopped_uid] = ('stopped', True)
+
+        open_file = Path.open
+
+        def guard(path, *args, **kwargs):
+            if path.parent.name == 'checkpoints' or path.name in (
+                'resources.json',
+                'artifacts.json',
+                'worker.log',
+            ):
+                self.fail(f'Listing opened a detail file: {path.name}')
+            return open_file(path, *args, **kwargs)
+
+        with compute_lease.Reservation(self.root, 'training', active_uid):
+            with patch.object(Path, 'open', guard):
+                response = self.client.get('/api/training/control')
+            self.assertEqual(response.status_code, 200)
+            rows = response.json()['runs']
+            self.assertEqual([row['run_id'] for row in rows], order)
+            self.assertEqual(rows[0]['status'], 'unavailable')
+            self.assertIsNone(rows[0]['resources_released'])
+            self.assertEqual(rows[0]['configuration'], {'label': '原 run 暫不可讀，請保留資料檢查'})
+            for row in rows[1:]:
+                uid = row['run_id']
+                self.assertEqual((row['status'], row['resources_released']), expected[uid])
+                detail = self.client.get('/api/training/runs/' + uid).json()
+                self.assertEqual(row, {field: detail[field] for field in row})
+                self.assertEqual(
+                    set(row), {'run_id', 'status', 'resources_released', 'configuration'}
+                )
+
+        endpoint = '/api/training/runs/' + stopped_uid
+        detail = self.client.get(endpoint).json()
+        self.assertEqual(detail['checkpoints'], [{'id': 'step-1', 'step': 1}])
+        self.assertEqual(detail['resources'], {'elapsed_seconds': 60})
+        self.assertEqual(detail['artifacts'], {'example': True})
+        self.assertEqual(detail['log_tail'], log_tail)
+        report = self.client.get(endpoint + '/report', params={'include_logs': True}).json()
+        self.assertEqual(report['observation']['status'], 'stopped')
+        self.assertEqual(report['log']['text'], log_tail)
 
     def test_prepare_and_recovery_never_launch_or_change_frozen_settings(self):
         with patch.object(runs, 'launch', side_effect=AssertionError('No launch on prepare')):

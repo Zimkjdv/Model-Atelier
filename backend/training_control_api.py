@@ -74,13 +74,7 @@ def install(app, host):
         results = []
         for link in links:
             try:
-                value = service.detail(link['run_id'])
-                results.append(
-                    {
-                        k: value[k]
-                        for k in ('run_id', 'status', 'resources_released', 'configuration')
-                    }
-                )
+                results.append(service.summary(link['run_id']))
             except (OSError, ValueError, KeyError):
                 results.append(
                     dict(

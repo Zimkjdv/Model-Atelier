@@ -170,3 +170,69 @@ for (const width of [1440, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   })
 }
+
+test('run list uses summaries and loads the selected run on demand', async ({ page }) => {
+  const missing = 'b5000000-0000-4000-8000-000000000003'
+  const saved = 'b5000000-0000-4000-8000-000000000002'
+  const completed = {
+    run_id: saved,
+    status: 'completed',
+    resources_released: true,
+    configuration: { label: 'Saved run', max_steps: 3 },
+  }
+  const detailReads: string[] = []
+  await page.route('**/api/training/control', (route) =>
+    route.fulfill({
+      json: {
+        available: true,
+        exports: [],
+        requests: [],
+        runs: [
+          {
+            run_id: missing,
+            status: 'unavailable',
+            resources_released: null,
+            configuration: { label: '原 run 暫不可讀，請保留資料檢查' },
+          },
+          completed,
+        ],
+      },
+    }),
+  )
+  await page.route('**/api/training/runs/*', (route) => {
+    detailReads.push(new URL(route.request().url()).pathname.split('/').at(-1)!)
+    return route.fulfill(
+      detailReads.at(-1) === saved
+        ? {
+            json: {
+              ...completed,
+              state: { steps_completed: 3 },
+              checkpoints: [{ id: 'step-1', step: 1 }],
+              log_tail: 'Saved worker log',
+            },
+          }
+        : { status: 404, json: { detail: 'Missing run' } },
+    )
+  })
+  await page.goto('/#/training')
+  await page.getByRole('button', { name: '3 準備訓練 凍結設定', exact: true }).click()
+  await expect(page.getByLabel('已封存資料包', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '4 執行與產物 追蹤結果', exact: true }).click()
+  const runs = page.getByRole('combobox', { name: '查看 run', exact: true })
+  await expect(runs.locator('option')).toHaveText([
+    '選擇訓練紀錄',
+    '原 run 暫不可讀，請保留資料檢查 · b5000000',
+    'Saved run · b5000000',
+  ])
+  expect(detailReads).toEqual([])
+  await runs.selectOption(missing)
+  await expect(page.getByRole('alert')).toContainText('Missing run')
+  await runs.selectOption(saved)
+  await page.getByRole('button', { name: '查看日誌', exact: true }).click()
+  await expect(page.getByText('狀態：已完成 · 程序與租約已釋放', { exact: true })).toBeVisible()
+  await expect(
+    page.getByLabel('完整 checkpoint').getByRole('option', { name: 'step-1' }),
+  ).toBeAttached()
+  await expect(page.getByText('Saved worker log', { exact: true })).toBeVisible()
+  expect(detailReads).toEqual([missing, saved])
+})

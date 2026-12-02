@@ -3,6 +3,7 @@
 from contextlib import closing
 import json
 import os
+from pathlib import Path
 import socket
 import sqlite3
 import threading
@@ -95,12 +96,39 @@ class Control:
         )
         return self.detail(uid)
 
-    def detail(self, uid):
+    def _run_snapshot(self, uid):
         uid = identifier(uid)
         self.read('training_run_link:' + uid)
-        status = runs.inspect(uid, root=self.host.ROOT)
-        directory = runs.run_directory(uid, self.host.ROOT)
-        manifest = read_json(directory / 'manifest.json')
+        status, manifest = runs.inspect_with_manifest(uid, root=self.host.ROOT)
+        try:
+            start = self.read('training_start:' + uid)
+        except KeyError:
+            start = None
+        status['start_requested'] = start is not None
+        if start:
+            status['dispatch_error'] = start.get('error')
+            if status['status'] == 'prepared':
+                thread = self.threads.get('run:' + uid)
+                launching = thread is not None and thread.is_alive()
+                status.update(
+                    status='starting' if launching else 'start_unknown',
+                    resources_released=not launching,
+                )
+        return status, manifest
+
+    def summary(self, uid):
+        status, manifest = self._run_snapshot(uid)
+        return dict(
+            run_id=status['run_id'],
+            status=status['status'],
+            resources_released=status['resources_released'],
+            configuration=manifest['configuration'],
+        )
+
+    def detail(self, uid):
+        uid = identifier(uid)
+        status, manifest = self._run_snapshot(uid)
+        directory = Path(status['directory'])
         result = status | dict(
             configuration=manifest['configuration'],
             dataset=manifest['dataset'],
@@ -119,19 +147,6 @@ class Control:
                 result['checkpoints'].append(dict(id=path.stem, step=receipt['step']))
         for name in ('resources', 'artifacts'):
             result[name] = self.optional(directory, name + '.json')
-        try:
-            start = self.read('training_start:' + uid)
-        except KeyError:
-            start = None
-        result['start_requested'] = start is not None
-        if start:
-            result['dispatch_error'] = start.get('error')
-            if status['status'] == 'prepared':
-                running = self.threads.get('run:' + uid)
-                result.update(
-                    status='starting' if running and running.is_alive() else 'start_unknown',
-                    resources_released=not (running and running.is_alive()),
-                )
         path = directory / 'worker.log'
         if path.exists():
             if path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction()):

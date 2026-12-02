@@ -41,6 +41,7 @@
 | 訓練需求與資料契約，非作者圖訓練 | [T01](training-requirements-20261023.md)、[T02](training-dataset-20261023.md) |
 | 自製幾何資料的訓練與產物技術驗收 | [T03](training-runtime-20261025.md)、[T04](training-artifacts-20261025.md) |
 | 訓練工作區分階段介面與有限實機 | [T05 審查](training-workspace-20261025.md#t05-review)、[T06 控制](training-workspace-20261025.md#t06-control)、[T07 導覽](training-workspace-20261025.md#t07-navigation)、[T08 報告](training-workspace-20261025.md#t08-report) |
+| 訓練列表摘要的前後效能及讀檔次數 | [O16 原始樣本](training-list-20261203.json)、[驗收與重跑方式](../history/changelog.md#o16) |
 | 原生與容器部署，各自的能力邊界 | [D01 本機存取](local-deployment-20261025.md)、[D02 Docker 與持久化](docker-deployment-20261025.md) |
 | 遮罩瀏覽器操作與原請求故障恢復 | [V01 畫布／PNG](mask-editor-20261023.md)、[V02 v1／v2 恢復](inpaint-recovery-20261023.md) |
 | 作品、比較及設定交換的介面補驗 | [V03 作品庫](artwork-library-20261023.md)、[V04 比較／量測](comparison-measurements-20261023.md)、[V05 實際設定下載](settings-transfer-20261023.md) |

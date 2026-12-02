@@ -2,6 +2,28 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o16"></a>
+
+## 2026-12-03 · O16 訓練列表讀取摘要
+
+`GET /api/training/control` 直接讀取 run 摘要，與單筆詳情共用 manifest、原狀態、啟動標記、程序與運算租約的判定。Checkpoint 回執、資源、產物及 log 尾段由單筆詳情與報告讀取。列表回應、排序與 SQLite 資料格式沿用既有契約。 [訓練工作區](../training/workspace.md) · [摘要與詳情實作](../../backend/training_control.py)
+
+在 Windows 11 build 26300、Intel Core i7-13700K、Python 3.12.10 比較 `6bff142` 與本次變更。用隔離 SQLite 與臨時 run 建立 1／25／100 筆完成紀錄，每筆含兩個 checkpoint 回執、資源檔、產物檔及 64 KiB 日誌。透過 TestClient 對實際 ASGI 端點各量五次，另以一次請求計數四類詳情檔案開啟次數。三組前後的列表回應 SHA256 皆相同。 [逐次量測及回應 SHA256](../validation/training-list-20261203.json)
+
+| run 筆數 | 原中位數 ms | 新中位數 ms | 減少 ms | 一次列表開啟詳情檔案 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 5.408 | 4.569 | 0.839 | 5 → 0 |
+| 25 | 98.854 | 72.079 | 26.775 | 125 → 0 |
+| 100 | 392.482 | 284.675 | 107.807（27.47%） | 500 → 0 |
+
+重跑時先將量測腳本複製到基線 checkout 的 `scripts/`，再從各自的專案根目錄依序執行。基線輸出用 `o16-before.json`，新版用下方路徑。每組均計入第一筆請求，結果適用於這組本機合成資料與讀取路徑。 [量測程式](../../scripts/benchmark_training_control.py)
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.benchmark_training_control --output runtime/quality/o16-after.json
+```
+
+訓練相關的 82 項後端測試、5 項 Edge Chromium 工作區及報告測試、Vue 型別與正式建置通過。回歸涵蓋已登記的舊 run、啟動中、啟動結果不明、執行中、完成、停止、中斷及缺檔，核對列表排序、摘要與詳情狀態、完整 checkpoint 與最後 64 KiB 日誌。瀏覽器可從缺檔項目切換至可讀 run 並查看詳情。 [後端測試](../../backend/test_training_control.py) · [桌面回歸](../../frontend/tests/training-control.spec.ts)
+
 <a id="o15"></a>
 
 ## 2026-12-03 · O15 整理模型文件入口與 FLUX 安裝指南

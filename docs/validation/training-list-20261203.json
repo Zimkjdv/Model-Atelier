@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "baseline_commit": "6bff142a7f2dabf812968c7c08ab4bb5b145c22c",
+  "system": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel Core i7-13700K",
+  "python": "3.12.10",
+  "endpoint": "GET /api/training/control",
+  "mode": "In-process ASGI TestClient",
+  "fixture": {
+    "status": "completed",
+    "checkpoint_receipts_per_run": 2,
+    "log_bytes_per_run": 65536,
+    "resources_json_per_run": 1,
+    "artifacts_json_per_run": 1,
+    "timed_requests_per_count": 5,
+    "instrumented_requests_per_count": 1
+  },
+  "groups": [
+    {
+      "count": 1,
+      "response_sha256": "587be50b5eb2d308434509ebe7a4324a8372a56b5e68a3e0893d5b9d4295c6f6",
+      "before": {
+        "milliseconds": [
+          38.469,
+          5.618,
+          5.254,
+          5.255,
+          5.408
+        ],
+        "median_ms": 5.408,
+        "detail_file_opens": {
+          "checkpoints": 2,
+          "resources": 1,
+          "artifacts": 1,
+          "log": 1
+        }
+      },
+      "after": {
+        "milliseconds": [
+          16.978,
+          4.821,
+          4.569,
+          4.167,
+          4.158
+        ],
+        "median_ms": 4.569,
+        "detail_file_opens": {
+          "checkpoints": 0,
+          "resources": 0,
+          "artifacts": 0,
+          "log": 0
+        }
+      },
+      "median_saved_ms": 0.839,
+      "median_reduction_percent": 15.51
+    },
+    {
+      "count": 25,
+      "response_sha256": "fbe6f86f2621ce07fa42baae1742a96a2e6973cb02c2b66ae7a998a57028b4b6",
+      "before": {
+        "milliseconds": [
+          764.369,
+          102.267,
+          94.84,
+          98.854,
+          98.274
+        ],
+        "median_ms": 98.854,
+        "detail_file_opens": {
+          "checkpoints": 50,
+          "resources": 25,
+          "artifacts": 25,
+          "log": 25
+        }
+      },
+      "after": {
+        "milliseconds": [
+          129.751,
+          71.016,
+          72.079,
+          72.089,
+          71.756
+        ],
+        "median_ms": 72.079,
+        "detail_file_opens": {
+          "checkpoints": 0,
+          "resources": 0,
+          "artifacts": 0,
+          "log": 0
+        }
+      },
+      "median_saved_ms": 26.775,
+      "median_reduction_percent": 27.09
+    },
+    {
+      "count": 100,
+      "response_sha256": "28ee2e50b270bbf4afb29fedaa1f2ecb9fe62d978819b286a43cdbdb1927e866",
+      "before": {
+        "milliseconds": [
+          2372.383,
+          406.847,
+          388.711,
+          392.482,
+          389.455
+        ],
+        "median_ms": 392.482,
+        "detail_file_opens": {
+          "checkpoints": 200,
+          "resources": 100,
+          "artifacts": 100,
+          "log": 100
+        }
+      },
+      "after": {
+        "milliseconds": [
+          528.692,
+          282.295,
+          284.675,
+          326.576,
+          282.717
+        ],
+        "median_ms": 284.675,
+        "detail_file_opens": {
+          "checkpoints": 0,
+          "resources": 0,
+          "artifacts": 0,
+          "log": 0
+        }
+      },
+      "median_saved_ms": 107.807,
+      "median_reduction_percent": 27.47
+    }
+  ]
+}

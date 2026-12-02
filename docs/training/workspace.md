@@ -61,6 +61,8 @@ T05 將 T02 的清單審查與資料出口接到 `#/training`。原生平台側�
 
 既有 CLI run 可輸入 UUID「登記既有 run」，只讀受管理 runtime 的紀錄，不啟動或自動掃描其他 checkout。1024、長時間／多圖訓練及其他 GPU 工作負載仍需 E04 實測，不沿用 512 技術容量數字。
 
+`GET /api/training/control` 的 run 列表依登記時間由新到舊回傳 `run_id`、`status`、`resources_released` 和 `configuration`。列表從原 run 觀察啟動標記、程序與租約。若摘要所需的紀錄無法讀取，該項會顯示「原紀錄不可讀」，其餘項目可繼續選取。單筆 `GET /api/training/runs/<UUID>` 會再讀取完整 checkpoint 回執清單、資源、產物與日誌尾段。 [O16 效能與相容性驗收](../history/changelog.md#o16)
+
 ## T08 訓練報告
 
 「訓練執行」的「訓練紀錄與診斷報告」可選擇已登記 run（含紀錄不可讀的項目），按「預覽訓練報告」，確認內容後再「下載此訓練報告 JSON」。它不需開始／停止訓練，也不連接引擎；下載保存剛才預覽的原始 bytes，不重新取樣。改選 run 或日誌範圍會清空預覽，須明確重新讀取；不接受舊回應覆蓋新選擇。
