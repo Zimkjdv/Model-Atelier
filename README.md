@@ -45,6 +45,36 @@ Set-Location ..
 
 已有 RTX 3060／4080 的固定案例，更多配置與真正畫風／角色訓練品質仍需各自驗收。[實機與歷史證據](docs/README.md#實機與歷史證據) 保留各次條件與限制。模型安裝或生成成功不代表來源授權已核實，Pony 與 FLUX 的條款／上游缺口見 [模型來源文件](docs/README.md#模型與-flux)。
 
+## 目前使用的模型
+
+下表列出專案工作流程、預設設定與技術驗收使用的主要模型及配套權重。版本欄也列出部分權重的固定來源修訂。各環境實際可用的模型以平台連線檢查與模型庫同步結果為準。
+
+| 類別 | 模型 | 版本／來源修訂 | 用途 |
+| --- | --- | --- | --- |
+| 圖像生成 | [Pony Diffusion V6 XL](models/pony-v6-xl.json) | V6 XL（SDXL） | 標準文生圖與圖生圖的基底，用於動漫、角色與風景配方。 |
+| 圖像生成 | [Animagine XL 4.0 Opt](models/animagine-xl-4.0-opt.json) | 4.0 Opt（SDXL） | 動漫插畫的生成基底，也用於 Fooocus 修補與本機 LoRA 訓練驗收。 |
+| 圖像生成 | [FLUX.1 Schnell](docs/models/flux-workflow.md) | FLUX.1 Schnell（原始 BF16 權重） | 執行 FLUX 專用文生圖，也支援專用 LoRA 與原圖重繪流程。 |
+| 圖像生成 | [Krea 2 Turbo](docs/models/krea2-workflow.md) | Turbo FP8 scaled | 在簡易與進階工作台執行 8 步文生圖，支援方形、直幅與橫幅。 |
+| FLUX 元件 | [CLIP-L](models/flux1-schnell-plan.json) | FP16，`6af2a98e3f61` | 將提示詞編碼為 FLUX 的全域文字條件。 |
+| FLUX 元件 | [T5-XXL](models/flux1-schnell-plan.json) | FP8 E4M3FN scaled，`6af2a98e3f61` | 將提示詞編碼為 FLUX 的逐 token 文字條件。 |
+| FLUX 元件 | [FLUX Autoencoder](models/flux1-schnell-plan.json) | `741f7c3ce8b3` | 將生成的潛空間資料解碼為圖片，並在圖生圖時編碼輸入圖。 |
+| Krea 2 元件 | [Qwen3-VL 4B](models/krea2-turbo-plan.json) | FP8 scaled，`588feaf955b0` | 將使用者輸入的提示詞原文編碼為 Krea 2 的生成條件。 |
+| Krea 2 元件 | [Qwen Image VAE](models/krea2-turbo-plan.json) | `588feaf955b0` | 將 Krea 2 生成的潛空間資料解碼為圖片。 |
+| LoRA | [LCM LoRA SDXL](models/lcm-lora-sdxl.json) | `a18548dd4956` | 用於 SDXL 少步數取樣與加速比較。 |
+| LoRA | [IKEA Instructions LoRA SDXL](models/ikea-instructions-lora-sdxl.json) | `eaa7f67c93be` | 生成黑白說明書風格，並測試 LoRA 串接順序與強度。 |
+| LoRA | [Pixel Art LoRA SDXL](docs/models/pixel-art-lora-sdxl.md) | 上游 `5440ac9c42ab`，ComfyUI 相容副本 `key-map-v1` | 使用相容副本生成像素畫，並與其他 LoRA 組合比較。上游原始權重用於轉換與來源核對。 |
+| LoRA | [FLUX Schnell PVC Style LoRA](models/flux-schnell-pvc-style-lora.json) | `183e446eaf99` | 為 FLUX 文生圖加入 PVC 公仔風格，並測試 LoRA 強度。 |
+| LoRA | [本機訓練的 SDXL UNet LoRA](docs/training/artifacts.md) | 依訓練 run UUID 識別 | 用於幾何範例的訓練、產物回登與生成比較。 |
+| ControlNet | [SDXL Canny ControlNet](models/controlnet-canny-sdxl-1.0-fp16.json) | 1.0 FP16 | 用參考圖的邊緣線約束生成構圖。 |
+| ControlNet | [SDXL OpenPose ControlNet](models/controlnet-openpose-sdxl-1.0.json) | 1.0 FP16 | 用姿勢骨架圖引導生成時的人物姿勢。 |
+| ControlNet | [SDXL Depth ControlNet](models/controlnet-depth-sdxl-1.0-fp16.json) | 1.0 FP16 | 用深度圖引導生成時的前後層次與空間配置。 |
+| 參考圖前處理 | [DWPose 與 YOLOX-L](models/structure-preprocessors.json) | `dw-ll_ucoco_384.onnx`、`yolox_l.onnx`（`1a7144101628`） | 從參考圖偵測人物並擷取姿勢骨架，提供給 OpenPose ControlNet。 |
+| 參考圖前處理 | [Depth Anything V2 Small](models/structure-preprocessors.json) | V2 Small，`03876f8651c7` | 從參考圖估算深度圖，提供給 Depth ControlNet。 |
+| 單張圖像參考 | [IP-Adapter Plus SDXL ViT-H](models/ip-adapter-plus-sdxl-vit-h.json) | SDXL Plus ViT-H，`018e402774ae` | 根據一張參考圖的特徵，引導生成的畫風或角色外觀。 |
+| 單張圖像參考 | [CLIP Vision ViT-H/14](models/clip-vision-vit-h.json) | ViT-H/14，`018e402774ae` | 擷取參考圖的視覺特徵，供 IP-Adapter 使用。 |
+| 局部修補 | [Fooocus Inpaint Head 與 Patch](docs/features/fooocus-inpainting.md) | Head 1、Patch 2.6 | 搭配 Animagine XL 4.0 Opt，重繪原圖中使用者遮罩標記的區域。 |
+| 提示詞轉換 | [Qwen3.5 2B](docs/features/prompt-converter.md) | Ollama 預設標籤 `qwen3.5:2b` | 在本機把中文描述轉成英文圖像提示詞，供使用者預覽與套用。 |
+
 ## 文件入口
 
 | 目的 | 入口 |
