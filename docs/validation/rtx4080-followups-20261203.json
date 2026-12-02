@@ -1,0 +1,1092 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-03",
+  "timezone": "Asia/Taipei",
+  "platform_revision": "51f7163",
+  "environment": {
+    "os": "Windows 11 build 26300",
+    "ram_bytes": 68388212736,
+    "gpu": "cuda:0 NVIDIA GeForce RTX 4080 : cudaMallocAsync",
+    "cuda_vram_bytes": 17170956288,
+    "nvidia_driver": "617.42",
+    "python": "3.12.10",
+    "pytorch": "2.14.0+cu130",
+    "comfyui_version": "0.34.0",
+    "comfyui_revision": "15eb748b3ec5f8a0a2d470b7fb280e2d7579f916",
+    "edge_chromium": "158.0.4370.45"
+  },
+  "k01": {
+    "run_id": "a5340d22-5bdf-4e36-b048-43e3a42300dc",
+    "settings": {
+      "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light.",
+      "seed": "594361197674106",
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "sizes": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1280
+        ],
+        [
+          1280,
+          1024
+        ]
+      ]
+    },
+    "weights": [
+      {
+        "path": "diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+        "sha256": "eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1",
+        "size_bytes": 13141730784
+      },
+      {
+        "path": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+        "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+        "size_bytes": 5242467968
+      },
+      {
+        "path": "vae/qwen_image_vae.safetensors",
+        "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+        "size_bytes": 253806246
+      }
+    ],
+    "cases": [
+      {
+        "status": "completed",
+        "width": 1024,
+        "height": 1024,
+        "samples": [
+          {
+            "elapsed_seconds": 0,
+            "ram_used_bytes": 24987451392,
+            "vram_used_bytes": 1364721664
+          },
+          {
+            "elapsed_seconds": 0.0,
+            "ram_used_bytes": 24987471872,
+            "vram_used_bytes": 1364721664
+          },
+          {
+            "elapsed_seconds": 2.016,
+            "ram_used_bytes": 27408531456,
+            "vram_used_bytes": 3592609116
+          },
+          {
+            "elapsed_seconds": 4.016,
+            "ram_used_bytes": 31595466752,
+            "vram_used_bytes": 5848640732
+          },
+          {
+            "elapsed_seconds": 6.016,
+            "ram_used_bytes": 36157718528,
+            "vram_used_bytes": 10197782736
+          },
+          {
+            "elapsed_seconds": 8.032,
+            "ram_used_bytes": 45351817216,
+            "vram_used_bytes": 15367542992
+          },
+          {
+            "elapsed_seconds": 10.032,
+            "ram_used_bytes": 45466386432,
+            "vram_used_bytes": 14813211856
+          },
+          {
+            "elapsed_seconds": 12.032,
+            "ram_used_bytes": 45431345152,
+            "vram_used_bytes": 14609394896
+          },
+          {
+            "elapsed_seconds": 14.032,
+            "ram_used_bytes": 45419241472,
+            "vram_used_bytes": 14611885264
+          },
+          {
+            "elapsed_seconds": 16.047,
+            "ram_used_bytes": 45803540480,
+            "vram_used_bytes": 13884305858
+          },
+          {
+            "elapsed_seconds": 18.047,
+            "ram_used_bytes": 45826908160,
+            "vram_used_bytes": 13910823362
+          }
+        ],
+        "prompt_id": "05290bfc-8c4a-4fcc-a5fa-34b11c0360a6",
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "05290bfc-8c4a-4fcc-a5fa-34b11c0360a6",
+                "timestamp": 1796244252290
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [],
+                "prompt_id": "05290bfc-8c4a-4fcc-a5fa-34b11c0360a6",
+                "timestamp": 1796244252293
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "05290bfc-8c4a-4fcc-a5fa-34b11c0360a6",
+                "timestamp": 1796244268414
+              }
+            ]
+          ]
+        },
+        "sha256": "3c3ccc893b66a5de0229fc174f40853728e7835a81366ccbeb8d43d5cd7ccc79",
+        "elapsed_seconds": 18.094,
+        "ram_observed_max_bytes": 45826908160,
+        "vram_observed_max_bytes": 15367542992
+      },
+      {
+        "status": "completed",
+        "width": 1024,
+        "height": 1280,
+        "samples": [
+          {
+            "elapsed_seconds": 0,
+            "ram_used_bytes": 45830402048,
+            "vram_used_bytes": 13910823362
+          },
+          {
+            "elapsed_seconds": 0.0,
+            "ram_used_bytes": 45830402048,
+            "vram_used_bytes": 13910823362
+          },
+          {
+            "elapsed_seconds": 2.0,
+            "ram_used_bytes": 45933019136,
+            "vram_used_bytes": 15594358774
+          },
+          {
+            "elapsed_seconds": 4.75,
+            "ram_used_bytes": 45939859456,
+            "vram_used_bytes": 15167806966
+          },
+          {
+            "elapsed_seconds": 6.765,
+            "ram_used_bytes": 45928837120,
+            "vram_used_bytes": 14659723766
+          },
+          {
+            "elapsed_seconds": 8.765,
+            "ram_used_bytes": 45923606528,
+            "vram_used_bytes": 14990663158
+          },
+          {
+            "elapsed_seconds": 10.765,
+            "ram_used_bytes": 45952503808,
+            "vram_used_bytes": 14591607334
+          },
+          {
+            "elapsed_seconds": 12.765,
+            "ram_used_bytes": 45930377216,
+            "vram_used_bytes": 13738602946
+          }
+        ],
+        "prompt_id": "57d1e4c3-ad02-4841-91c3-c8b5f1d0bb6b",
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "57d1e4c3-ad02-4841-91c3-c8b5f1d0bb6b",
+                "timestamp": 1796244270391
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "prompt_id": "57d1e4c3-ad02-4841-91c3-c8b5f1d0bb6b",
+                "timestamp": 1796244270391
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "57d1e4c3-ad02-4841-91c3-c8b5f1d0bb6b",
+                "timestamp": 1796244281797
+              }
+            ]
+          ]
+        },
+        "sha256": "6e7de1f73626f873613e1a784476b13f359a1f46b5fa785feae2c7286ea9b91f",
+        "elapsed_seconds": 12.812,
+        "ram_observed_max_bytes": 45952503808,
+        "vram_observed_max_bytes": 15594358774
+      },
+      {
+        "status": "completed",
+        "width": 1280,
+        "height": 1024,
+        "samples": [
+          {
+            "elapsed_seconds": 0,
+            "ram_used_bytes": 45930418176,
+            "vram_used_bytes": 13739323842
+          },
+          {
+            "elapsed_seconds": 0.0,
+            "ram_used_bytes": 45930414080,
+            "vram_used_bytes": 13739323842
+          },
+          {
+            "elapsed_seconds": 2.016,
+            "ram_used_bytes": 45950554112,
+            "vram_used_bytes": 15667074554
+          },
+          {
+            "elapsed_seconds": 4.016,
+            "ram_used_bytes": 45951254528,
+            "vram_used_bytes": 14978884086
+          },
+          {
+            "elapsed_seconds": 6.016,
+            "ram_used_bytes": 45950898176,
+            "vram_used_bytes": 14715006454
+          },
+          {
+            "elapsed_seconds": 8.016,
+            "ram_used_bytes": 46016073728,
+            "vram_used_bytes": 14500835830
+          },
+          {
+            "elapsed_seconds": 10.031,
+            "ram_used_bytes": 45965754368,
+            "vram_used_bytes": 14764219898
+          },
+          {
+            "elapsed_seconds": 12.031,
+            "ram_used_bytes": 45932916736,
+            "vram_used_bytes": 13606662594
+          }
+        ],
+        "prompt_id": "decd771e-99cd-4270-b13d-f2d5ee58befb",
+        "history_status": {
+          "status_str": "success",
+          "completed": true,
+          "messages": [
+            [
+              "execution_start",
+              {
+                "prompt_id": "decd771e-99cd-4270-b13d-f2d5ee58befb",
+                "timestamp": 1796244283208
+              }
+            ],
+            [
+              "execution_cached",
+              {
+                "nodes": [
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                "prompt_id": "decd771e-99cd-4270-b13d-f2d5ee58befb",
+                "timestamp": 1796244283208
+              }
+            ],
+            [
+              "execution_success",
+              {
+                "prompt_id": "decd771e-99cd-4270-b13d-f2d5ee58befb",
+                "timestamp": 1796244294474
+              }
+            ]
+          ]
+        },
+        "sha256": "5ed87a78c2283cdffdcf07e2b3d45b3b7ff70ae4906b9b009194a58e1d7424e3",
+        "elapsed_seconds": 12.094,
+        "ram_observed_max_bytes": 46016073728,
+        "vram_observed_max_bytes": 15667074554
+      }
+    ]
+  },
+  "k02": {
+    "status": "passed",
+    "request": {
+      "engine_url": "http://127.0.0.1:8197",
+      "title": "RTX 4080 K02 fixed seed",
+      "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light.",
+      "seed": "18446744073709551615",
+      "width": 1024,
+      "height": 1024,
+      "request_id": "eff777a8-805e-470f-8e4d-282afe7ec567"
+    },
+    "draft_id": "6e863307-97ab-468c-a0b9-65df0abca8d3",
+    "draft_revision": 2,
+    "artwork_id": "ade5ff69-d15c-5aa1-9afe-a53954b0ae15",
+    "sha256": "88d5923d3e5d6745934c5d758db6f0f5967ccd31c858ac26813ca5bf4dbbf61f",
+    "sampling": {
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple"
+    },
+    "components": [
+      {
+        "role": "diffusion_model",
+        "category": "diffusion_models",
+        "name": "krea2_turbo_fp8_scaled.safetensors",
+        "version": "588feaf955b08b9ac4723eeb751752ab045dba71",
+        "architecture": "krea2",
+        "source_url": "https://huggingface.co/Comfy-Org/Krea-2/blob/588feaf955b08b9ac4723eeb751752ab045dba71/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+        "expected_sha256": "eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1",
+        "size_bytes": 13141730784,
+        "hash_verified": false
+      },
+      {
+        "role": "text_encoder",
+        "category": "text_encoders",
+        "name": "qwen3vl_4b_fp8_scaled.safetensors",
+        "version": "588feaf955b08b9ac4723eeb751752ab045dba71",
+        "architecture": "krea2",
+        "source_url": "https://huggingface.co/Comfy-Org/Krea-2/blob/588feaf955b08b9ac4723eeb751752ab045dba71/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+        "expected_sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+        "size_bytes": 5242467968,
+        "hash_verified": false
+      },
+      {
+        "role": "vae",
+        "category": "vae",
+        "name": "qwen_image_vae.safetensors",
+        "version": "588feaf955b08b9ac4723eeb751752ab045dba71",
+        "architecture": "krea2",
+        "source_url": "https://huggingface.co/Comfy-Org/Krea-2/blob/588feaf955b08b9ac4723eeb751752ab045dba71/vae/qwen_image_vae.safetensors",
+        "expected_sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+        "size_bytes": 253806246,
+        "hash_verified": false
+      }
+    ],
+    "seconds": 13.422,
+    "replay_dispatches": 1,
+    "offline_get_only": true
+  },
+  "k03": {
+    "passed_browser_cases": 16,
+    "synthetic_engine": true
+  },
+  "k04": {
+    "mode": "k04",
+    "browser": "158.0.4370.45",
+    "seed": "1737042383576606439",
+    "page_errors": [],
+    "submissions": [
+      {
+        "endpoint": "/api/krea2/generate",
+        "id": "44b59fd5-8e6c-44e2-af8f-51496f97cdf5",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/krea2/generate",
+        "id": "5d687018-3861-46ac-9a51-1000d66e7392",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/krea2/generate",
+        "id": "8a100fc5-ab46-4046-8ab1-a4250d898b31",
+        "seed": "1737042383576606439"
+      }
+    ],
+    "cases": [
+      {
+        "job_id": "44b59fd5-8e6c-44e2-af8f-51496f97cdf5",
+        "request": {
+          "workflow_id": "krea2-turbo-text2image-v1",
+          "engine_url": "http://127.0.0.1:8197",
+          "title": "Krea 2 草稿",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light.",
+          "seed": "1737042383576606439",
+          "width": 1024,
+          "height": 1280,
+          "request_id": "44b59fd5-8e6c-44e2-af8f-51496f97cdf5"
+        },
+        "retained_previous": false,
+        "status": "completed",
+        "sha256": "1a44f3bfadcf570fa730d1bffcf454ab94b08107134755a133b5a4693bcac319",
+        "seconds_to_preview": 23.506,
+        "artwork": {
+          "id": "ec7f9a26-5bfe-5d71-85ef-3d156c190719",
+          "title": "ModelAtelier_00002_.png",
+          "sha256": "1a44f3bfadcf570fa730d1bffcf454ab94b08107134755a133b5a4693bcac319"
+        }
+      },
+      {
+        "job_id": "5d687018-3861-46ac-9a51-1000d66e7392",
+        "request": {
+          "workflow_id": "krea2-turbo-text2image-v1",
+          "engine_url": "http://127.0.0.1:8197",
+          "title": "Krea 2 草稿",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in warm late-afternoon window light.",
+          "seed": "1737042383576606439",
+          "width": 1024,
+          "height": 1280,
+          "request_id": "5d687018-3861-46ac-9a51-1000d66e7392"
+        },
+        "retained_previous": true,
+        "status": "completed",
+        "sha256": "4a1b22076137161d7831461d29922c4d2b9fd017e72d334c74befc18cb1ac06d",
+        "seconds_to_preview": 15.586
+      },
+      {
+        "job_id": "8a100fc5-ab46-4046-8ab1-a4250d898b31",
+        "request": {
+          "workflow_id": "krea2-turbo-text2image-v1",
+          "engine_url": "http://127.0.0.1:8197",
+          "title": "Krea 2 草稿",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in warm late-afternoon window light.",
+          "seed": "1737042383576606439",
+          "width": 1280,
+          "height": 1024,
+          "request_id": "8a100fc5-ab46-4046-8ab1-a4250d898b31"
+        },
+        "retained_previous": true,
+        "status": "completed",
+        "sha256": "50ddb5e5fd284b02fecfd6a87ee7f11f18c135d7e9185a63132376266e96e24c",
+        "seconds_to_preview": 23.744
+      }
+    ],
+    "desktop": [
+      {
+        "width": 1440,
+        "height": 900,
+        "navigation_bottom": 183.796875,
+        "title_top": 211.796875
+      },
+      {
+        "width": 1280,
+        "height": 900,
+        "navigation_bottom": 183.796875,
+        "title_top": 211.796875
+      }
+    ],
+    "restored_artwork": "ec7f9a26-5bfe-5d71-85ef-3d156c190719",
+    "status": "passed"
+  },
+  "k05": {
+    "mode": "k05",
+    "browser": "158.0.4370.45",
+    "seed": "1737042383576606439",
+    "page_errors": [],
+    "submissions": [
+      {
+        "endpoint": "/api/flux/generate",
+        "id": "a4f734f0-f0d3-4f8a-bc9e-c5f37457540e",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/flux/generate",
+        "id": "9bf972f1-9293-4cc3-8a94-830f1ca0a5d3",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/flux/generate",
+        "id": "94389df2-5387-4766-870f-7492fd579eea",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/generate",
+        "id": "b2566f68-01bf-4402-be83-202ae25f20be",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/generate",
+        "id": "0d078570-f01c-4b4b-a2c4-8b4b67ee57ad",
+        "seed": "1737042383576606439"
+      },
+      {
+        "endpoint": "/api/generate",
+        "id": "01dd080c-3a21-4db0-8ac4-e43cfc9e52ca",
+        "seed": "1737042383576606439"
+      }
+    ],
+    "cases": [
+      {
+        "job_id": "a4f734f0-f0d3-4f8a-bc9e-c5f37457540e",
+        "request": {
+          "workflow_id": "flux1-schnell-text2image-v1",
+          "engine_url": "http://127.0.0.1:8197",
+          "title": "RTX 4080 K05 FLUX",
+          "diffusion_model": "flux1-schnell.safetensors",
+          "clip_l": "clip_l.safetensors",
+          "t5xxl": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+          "vae": "ae.safetensors",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light.",
+          "seed": "1737042383576606439",
+          "width": 448,
+          "height": 576,
+          "steps": 4,
+          "weight_dtype": "fp8_e4m3fn",
+          "encoder_device": "cpu",
+          "request_id": "a4f734f0-f0d3-4f8a-bc9e-c5f37457540e"
+        },
+        "retained_previous": false,
+        "status": "completed",
+        "sha256": "2c85c3e4211c4525e45b59a7f1c18e17e093d85630a19d2e426060468f8ea26c",
+        "seconds_to_preview": 39.707,
+        "artwork": {
+          "id": "7ceb1d49-56b6-507e-8c2e-faf8580bc19e",
+          "title": "ModelAtelier_00005_.png",
+          "sha256": "2c85c3e4211c4525e45b59a7f1c18e17e093d85630a19d2e426060468f8ea26c"
+        }
+      },
+      {
+        "job_id": "9bf972f1-9293-4cc3-8a94-830f1ca0a5d3",
+        "status": "completed",
+        "request": {
+          "workflow_id": "flux1-schnell-text2image-v1",
+          "engine_url": "http://127.0.0.1:8197",
+          "title": "FLUX 草稿",
+          "diffusion_model": "flux1-schnell.safetensors",
+          "clip_l": "clip_l.safetensors",
+          "t5xxl": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+          "vae": "ae.safetensors",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in warm late-afternoon window light.",
+          "seed": "1737042383576606439",
+          "width": 448,
+          "height": 576,
+          "steps": 4,
+          "weight_dtype": "fp8_e4m3fn",
+          "encoder_device": "cpu"
+        },
+        "sha256": "b51cbbb8e29e5aef76f3c840a4669766da09b7c0182865b72b48bd969d9d4947",
+        "engine_seconds": 17.874,
+        "retained_previous": null,
+        "recovered_existing": true
+      },
+      {
+        "job_id": "94389df2-5387-4766-870f-7492fd579eea",
+        "request": {
+          "workflow_id": "flux1-schnell-text2image-v1",
+          "engine_url": "http://127.0.0.1:8197",
+          "title": "RTX 4080 K05 FLUX",
+          "diffusion_model": "flux1-schnell.safetensors",
+          "clip_l": "clip_l.safetensors",
+          "t5xxl": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+          "vae": "ae.safetensors",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in warm late-afternoon window light.",
+          "seed": "1737042383576606439",
+          "width": 576,
+          "height": 448,
+          "steps": 4,
+          "weight_dtype": "fp8_e4m3fn",
+          "encoder_device": "cpu",
+          "request_id": "94389df2-5387-4766-870f-7492fd579eea"
+        },
+        "retained_previous": true,
+        "status": "completed",
+        "sha256": "409c135ac294e41d9e518e9d1d337b2fecdc9a345d1b7e0f4de64e6bea05038a",
+        "seconds_to_preview": 13.516
+      },
+      {
+        "job_id": "b2566f68-01bf-4402-be83-202ae25f20be",
+        "request": {
+          "loras": [
+            {
+              "name": "lcm_lora_sdxl.safetensors",
+              "enabled": true,
+              "strength_model": 1,
+              "strength_clip": 0
+            },
+            {
+              "name": "ikea_instructions_xl_v1_5.safetensors",
+              "enabled": true,
+              "strength_model": 1,
+              "strength_clip": 1
+            }
+          ],
+          "negative_prompt": "text, watermark, blur",
+          "steps": 4,
+          "cfg": 1,
+          "sampler_name": "lcm",
+          "scheduler": "sgm_uniform",
+          "denoise": 1,
+          "workflow_mode": "text2image",
+          "image_asset_id": null,
+          "reference_resize": "fit",
+          "title": "RTX 4080 K05 SDXL",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light.",
+          "engine_url": "http://127.0.0.1:8197",
+          "checkpoint": "animagine-xl-4.0-opt.safetensors",
+          "width": 448,
+          "height": 576,
+          "seed": "1737042383576606439",
+          "reference_ids": [],
+          "request_id": "b2566f68-01bf-4402-be83-202ae25f20be"
+        },
+        "retained_previous": false,
+        "status": "completed",
+        "sha256": "4159d3acbea8bd807d46e2493841f2861d59e9672c48b2a64810105004cc67bb",
+        "seconds_to_preview": 23.22,
+        "artwork": {
+          "id": "e762efc0-6d56-55b1-88a2-60dfa1c98d11",
+          "title": "ModelAtelier_00008_.png",
+          "sha256": "4159d3acbea8bd807d46e2493841f2861d59e9672c48b2a64810105004cc67bb"
+        }
+      },
+      {
+        "job_id": "0d078570-f01c-4b4b-a2c4-8b4b67ee57ad",
+        "request": {
+          "loras": [
+            {
+              "name": "lcm_lora_sdxl.safetensors",
+              "enabled": true,
+              "strength_model": 1,
+              "strength_clip": 0
+            },
+            {
+              "name": "ikea_instructions_xl_v1_5.safetensors",
+              "enabled": true,
+              "strength_model": 1,
+              "strength_clip": 1
+            }
+          ],
+          "negative_prompt": "text, watermark, blur",
+          "steps": 4,
+          "cfg": 1,
+          "sampler_name": "lcm",
+          "scheduler": "sgm_uniform",
+          "denoise": 1,
+          "workflow_mode": "text2image",
+          "image_asset_id": null,
+          "reference_resize": "fit",
+          "title": "RTX 4080 K05 SDXL",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in warm late-afternoon window light.",
+          "engine_url": "http://127.0.0.1:8197",
+          "checkpoint": "animagine-xl-4.0-opt.safetensors",
+          "width": 448,
+          "height": 576,
+          "seed": "1737042383576606439",
+          "reference_ids": [],
+          "request_id": "0d078570-f01c-4b4b-a2c4-8b4b67ee57ad"
+        },
+        "retained_previous": null,
+        "status": "completed",
+        "sha256": "9b730fc54476a047da389bf450ebdc03a99db1465601e2c0cfa2a333ebbc0a20",
+        "engine_seconds": 0.852,
+        "recovered_existing": true
+      },
+      {
+        "job_id": "01dd080c-3a21-4db0-8ac4-e43cfc9e52ca",
+        "request": {
+          "loras": [
+            {
+              "name": "lcm_lora_sdxl.safetensors",
+              "enabled": true,
+              "strength_model": 1,
+              "strength_clip": 0
+            },
+            {
+              "name": "ikea_instructions_xl_v1_5.safetensors",
+              "enabled": true,
+              "strength_model": 1,
+              "strength_clip": 1
+            }
+          ],
+          "negative_prompt": "text, watermark, blur",
+          "steps": 4,
+          "cfg": 1,
+          "sampler_name": "lcm",
+          "scheduler": "sgm_uniform",
+          "denoise": 1,
+          "workflow_mode": "text2image",
+          "image_asset_id": null,
+          "reference_resize": "fit",
+          "title": "RTX 4080 K05 SDXL",
+          "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in warm late-afternoon window light.",
+          "engine_url": "http://127.0.0.1:8197",
+          "checkpoint": "animagine-xl-4.0-opt.safetensors",
+          "width": 576,
+          "height": 448,
+          "seed": "1737042383576606439",
+          "reference_ids": [],
+          "request_id": "01dd080c-3a21-4db0-8ac4-e43cfc9e52ca"
+        },
+        "retained_previous": true,
+        "status": "completed",
+        "sha256": "c9ca724b7107589b9c9c1c0a709cc04e4ff8b6408e37ac7bf0653d175f4fd795",
+        "seconds_to_preview": 11.918
+      }
+    ],
+    "compared": [
+      "7ceb1d49-56b6-507e-8c2e-faf8580bc19e",
+      "e762efc0-6d56-55b1-88a2-60dfa1c98d11"
+    ],
+    "status": "passed"
+  },
+  "o13": {
+    "browser": "158.0.4370.45",
+    "viewport": [
+      1440,
+      900
+    ],
+    "asset_count": 12,
+    "original-on-card": {
+      "bytes": 260740712,
+      "requests": [
+        {
+          "asset_id": "568517f6-40c0-481f-9f1a-25261ae9b352",
+          "bytes": 21730936
+        },
+        {
+          "asset_id": "b551a208-9a54-4ce1-a4f2-32bd4047c95a",
+          "bytes": 21714588
+        },
+        {
+          "asset_id": "c7980785-d205-4bb2-9673-93e7dc623781",
+          "bytes": 21720999
+        },
+        {
+          "asset_id": "700fd4fc-4138-4236-b01c-0ec495d011a3",
+          "bytes": 21724460
+        },
+        {
+          "asset_id": "f18c525e-a190-4f9d-a10c-42add32f11fa",
+          "bytes": 21735511
+        },
+        {
+          "asset_id": "10dfb420-86b7-49cc-9caa-6c3d4c1f590f",
+          "bytes": 21715511
+        },
+        {
+          "asset_id": "77ac65bd-20e4-440a-bbff-ed074df382c3",
+          "bytes": 21735069
+        },
+        {
+          "asset_id": "fab27484-3a61-4f49-ac0f-acd7a1e202ed",
+          "bytes": 21733831
+        },
+        {
+          "asset_id": "f5ecb8bd-802d-4128-8fb6-31311c83cecd",
+          "bytes": 21745441
+        },
+        {
+          "asset_id": "67f024a4-d24e-426b-b222-f4ba0df240f8",
+          "bytes": 21719024
+        },
+        {
+          "asset_id": "216f1cb7-48a8-4ff5-aea7-9660a4e3b59f",
+          "bytes": 21713519
+        },
+        {
+          "asset_id": "5a9cf1be-b5b1-453d-a637-6a50cd0c7ef3",
+          "bytes": 21751823
+        }
+      ]
+    },
+    "thumbnail": {
+      "bytes": 2950686,
+      "requests": [
+        {
+          "asset_id": "b551a208-9a54-4ce1-a4f2-32bd4047c95a",
+          "bytes": 245885
+        },
+        {
+          "asset_id": "568517f6-40c0-481f-9f1a-25261ae9b352",
+          "bytes": 245753
+        },
+        {
+          "asset_id": "700fd4fc-4138-4236-b01c-0ec495d011a3",
+          "bytes": 245899
+        },
+        {
+          "asset_id": "c7980785-d205-4bb2-9673-93e7dc623781",
+          "bytes": 245976
+        },
+        {
+          "asset_id": "f18c525e-a190-4f9d-a10c-42add32f11fa",
+          "bytes": 245854
+        },
+        {
+          "asset_id": "10dfb420-86b7-49cc-9caa-6c3d4c1f590f",
+          "bytes": 245781
+        },
+        {
+          "asset_id": "f5ecb8bd-802d-4128-8fb6-31311c83cecd",
+          "bytes": 245923
+        },
+        {
+          "asset_id": "5a9cf1be-b5b1-453d-a637-6a50cd0c7ef3",
+          "bytes": 245827
+        },
+        {
+          "asset_id": "67f024a4-d24e-426b-b222-f4ba0df240f8",
+          "bytes": 245954
+        },
+        {
+          "asset_id": "77ac65bd-20e4-440a-bbff-ed074df382c3",
+          "bytes": 245868
+        },
+        {
+          "asset_id": "216f1cb7-48a8-4ff5-aea7-9660a4e3b59f",
+          "bytes": 246001
+        },
+        {
+          "asset_id": "fab27484-3a61-4f49-ac0f-acd7a1e202ed",
+          "bytes": 245965
+        }
+      ]
+    },
+    "status": "passed",
+    "failed-thumbnail": {
+      "response": 404,
+      "original_dimensions": [
+        3072,
+        2048
+      ],
+      "original_sha256": "db09878d7ddcd37a9c823f35aeb69bf198dd2bedaa77a52458274785b2f4f8a8",
+      "clickable": true
+    },
+    "reduction_percent": 98.868,
+    "img2img_original_hash_checks": 12
+  },
+  "o14": {
+    "synthetic_engine": true,
+    "viewport": "1440×900",
+    "executed_at": "2026-12-02T20:49:11.027Z",
+    "asset": {
+      "id": "7817f46a-f582-4f85-9397-f66695e17c92",
+      "sha256": "ce09de38bbafeda34c8ce8960140886bb013271bcf31e55f8b177cebfe2d2312"
+    },
+    "jobs": [
+      "4d487c76-4c8b-453d-9491-b5e1acc23c02",
+      "51026f69-11e6-4a65-a701-307f666f2627"
+    ],
+    "primary": {
+      "id": "ed9daae2-def7-5ea2-8e63-32b5d78873d4",
+      "job_id": "4d487c76-4c8b-453d-9491-b5e1acc23c02",
+      "sha256": "73ffc18d742a1376e58a2e779e63daa11736d5d4e5f5720452a1668698e89d80"
+    },
+    "companion": {
+      "id": "111f38b1-637f-5016-b17a-92f4d851d555",
+      "job_id": "51026f69-11e6-4a65-a701-307f666f2627"
+    },
+    "zip_original_hashes": {
+      "ed9daae2-def7-5ea2-8e63-32b5d78873d4.png": "73ffc18d742a1376e58a2e779e63daa11736d5d4e5f5720452a1668698e89d80",
+      "111f38b1-637f-5016-b17a-92f4d851d555.png": "73ffc18d742a1376e58a2e779e63daa11736d5d4e5f5720452a1668698e89d80"
+    },
+    "failed_job": {
+      "id": "f32df3dd-f158-470b-8334-6cd586d14515",
+      "status": "failed",
+      "failure_code": "execution_failed"
+    },
+    "final": {
+      "prompts": 3,
+      "input_uploads": 3,
+      "artworks": 2,
+      "page_errors": []
+    }
+  },
+  "r01": {
+    "aux_revision": "a587a4c1594524c1d2de5cd1a86cd868ff448e1c",
+    "cases": [
+      {
+        "kind": "pose",
+        "job_id": "54616a81-5582-491a-8578-66172cdd036b",
+        "artwork_id": "302e1d48-daa6-51bd-b716-e4c1fb9d41d3",
+        "artwork_sha256": "27318c9a9bb3b3ec2fc2d599443ae47bded16f26a2d48147d0086da43d233718",
+        "condition_sha256": "6e7d947df3949d01b95b9f1b6292ddded57ca1871db20a14ad8563cdf312e292",
+        "size": [
+          768,
+          768
+        ],
+        "source_sha256": "ac9081a9aa0740b19581c6d6b2c7ba90563f4fde6e1832bea2b388e107424b97",
+        "seed": "9007199254740993",
+        "controlnet": "controlnet-openpose-sdxl-1.0.safetensors",
+        "offline_get_only": true
+      },
+      {
+        "kind": "depth",
+        "job_id": "7f32cfc9-b7f9-445f-9ac3-1907a3a5e0f3",
+        "artwork_id": "216fecc6-55a1-5cf0-af13-9308cdd0e19d",
+        "artwork_sha256": "6f06a50b2c06dadd4956ef7ba8320784b09e180ef75031d3b6e740f5e13cf392",
+        "condition_sha256": "bdb0ef780849abf5aedea57f427ae9821becdf912f4c9a5d04241ad2c89213b8",
+        "size": [
+          768,
+          768
+        ],
+        "source_sha256": "ac9081a9aa0740b19581c6d6b2c7ba90563f4fde6e1832bea2b388e107424b97",
+        "seed": "9007199254740993",
+        "controlnet": "controlnet-depth-sdxl-1.0-fp16.safetensors",
+        "offline_get_only": true
+      }
+    ]
+  },
+  "f02": {
+    "run_id": "dbf50aac-2f6c-4133-86cb-9366c7243a15",
+    "status": "completed",
+    "settings": {
+      "workflow_id": "flux1-schnell-text2image-v1",
+      "engine_url": "http://127.0.0.1:8188",
+      "title": "F02 runtime observation",
+      "diffusion_model": "flux1-schnell.safetensors",
+      "clip_l": "clip_l.safetensors",
+      "t5xxl": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+      "vae": "ae.safetensors",
+      "prompt": "anime illustration, one adult woman reading a book in a quiet sunlit library, fully clothed, soft colors",
+      "seed": "9007199254740993",
+      "width": 512,
+      "height": 512,
+      "steps": 4,
+      "weight_dtype": "fp8_e4m3fn",
+      "encoder_device": "cpu"
+    },
+    "request_sha256": "cfe60a59bdec76d512ebd9817270ef0cf4a754bf75bfa3a053a0b89d9cd873d0",
+    "observation_sha256": "033b942cdc558e8ef00c77eb474784c5c89020ccff09b10be2b6d874b37f6e2c",
+    "elapsed_seconds": 28.297,
+    "stages": [
+      {
+        "name": "load_encoders_cpu",
+        "elapsed_seconds": 0.344
+      },
+      {
+        "name": "encode_positive_cpu",
+        "elapsed_seconds": 7.344
+      },
+      {
+        "name": "encode_empty_cpu",
+        "elapsed_seconds": 7.171
+      },
+      {
+        "name": "load_diffusion_fp8",
+        "elapsed_seconds": 6.735
+      },
+      {
+        "name": "sample_four_steps",
+        "elapsed_seconds": 3.907
+      },
+      {
+        "name": "load_vae",
+        "elapsed_seconds": 0.125
+      },
+      {
+        "name": "decode",
+        "elapsed_seconds": 0.281
+      }
+    ],
+    "output": {
+      "filename": "output.png",
+      "sha256": "51cdb7e855a821b10da40bb25c3c2f8ed6c84d5fc9afa56c2112ce0ae00a2e53",
+      "width": 512,
+      "height": 512,
+      "pixel_standard_deviation": 62.92937795472668,
+      "quality_verified": false
+    },
+    "casts": {
+      "observations": [
+        {
+          "component": "t5xxl",
+          "source_weight": {
+            "dtype": "torch.float16",
+            "device": "cpu"
+          },
+          "input_tensor": null,
+          "returned_weight": {
+            "dtype": "torch.float16",
+            "device": "cpu"
+          },
+          "calls": 4
+        },
+        {
+          "component": "t5xxl",
+          "source_weight": {
+            "dtype": "torch.float16",
+            "device": "cpu"
+          },
+          "input_tensor": {
+            "dtype": "torch.float32",
+            "device": "cpu"
+          },
+          "returned_weight": {
+            "dtype": "torch.float32",
+            "device": "cpu"
+          },
+          "calls": 336
+        },
+        {
+          "component": "clip_l",
+          "source_weight": {
+            "dtype": "torch.float16",
+            "device": "cpu"
+          },
+          "input_tensor": null,
+          "returned_weight": {
+            "dtype": "torch.float16",
+            "device": "cpu"
+          },
+          "calls": 2
+        },
+        {
+          "component": "clip_l",
+          "source_weight": {
+            "dtype": "torch.float16",
+            "device": "cpu"
+          },
+          "input_tensor": {
+            "dtype": "torch.float32",
+            "device": "cpu"
+          },
+          "returned_weight": {
+            "dtype": "torch.float32",
+            "device": "cpu"
+          },
+          "calls": 196
+        },
+        {
+          "component": "diffusion_model",
+          "source_weight": {
+            "dtype": "torch.float8_e4m3fn",
+            "device": "cuda:0"
+          },
+          "input_tensor": {
+            "dtype": "torch.bfloat16",
+            "device": "cuda:0"
+          },
+          "returned_weight": {
+            "dtype": "torch.bfloat16",
+            "device": "cuda:0"
+          },
+          "calls": 1856
+        }
+      ],
+      "overflow_calls": 0,
+      "scope": "observed_cast_bias_weight_calls_only_not_every_kernel_or_accumulator"
+    },
+    "resources": {
+      "host_total_bytes": 68388212736,
+      "process_rss_observed_max_bytes": 34300973056,
+      "host_used_observed_max_bytes": 55625674752,
+      "card_used_observed_max_bytes": 13832814592,
+      "torch_max_memory_allocated_bytes": 12271846912,
+      "torch_max_memory_reserved_bytes": 12406751232,
+      "sample_count": 25,
+      "retained_samples": 25,
+      "nvidia_failures": 0,
+      "note": "Process CUDA allocator maxima; RSS/card/host values are periodic shared observations, not continuous or task-exclusive minima."
+    }
+  }
+}

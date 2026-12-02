@@ -23,4 +23,4 @@ worker 先在 CPU 編碼，再載入主模型／取樣及 VAE／解碼，各階�
 
 每次新 UUID 的 `runtime/flux-runtime-checks/<UUID>/` 保存 `request.json`、`worker.log`、`observation.json`、`run.json` 及成功時的 `output.png`。worker 有 30 分鐘上限；中止／逾時只停止這次擁有的程序，等它退出才釋放租約，保留失敗回執及日誌。初始化失敗可能沒有 observation，回執明確表示缺少，不能當成零用量或成功。
 
-此項驗證一個原生節點技術配置的精度／卸載與資源，不認列完整平台生成、任務保存、離線還原及 OOM 的 F03，也不認列 F04、RTX 4080、32 GiB RAM、較大尺寸或作者品質。最低 RAM／VRAM 仍為未知。條款見 [逐元件查核](flux-component-licenses.md)。
+此項驗證一個原生節點技術配置的精度／卸載與資源。首輪實測使用 RTX 3060，RTX 4080 以同一 512² 配置補驗。F03 平台生命週期與 OOM、F04 擴充流程、32 GiB RAM、較大尺寸與作者品質各有自己的驗收範圍。最低 RAM／VRAM 仍為未知。 [RTX 4080 觀測](../validation/rtx4080-followups-20261203.md#f02-flux-固定精度與卸載) · [逐元件條款](flux-component-licenses.md)

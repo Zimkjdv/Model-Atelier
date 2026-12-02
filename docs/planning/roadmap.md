@@ -1,6 +1,6 @@
 # Model Atelier — Roadmap
 
-個人 AI 圖像創作與實驗工作台。更新日期為 2026-12-02。
+個人 AI 圖像創作與實驗工作台。更新日期為 2026-12-03。
 
 **使用範圍：本專案僅供桌面電腦使用，沒有手機使用需求。** 介面驗收以桌面瀏覽器為主。390px 是既有自動化測試用的窄視窗寬度，用於檢查縮窄視窗時的溢出與操作。
 
@@ -56,6 +56,10 @@ K03 已在 K2 工作台交付雙欄介面。 [K03 交付與隔離瀏覽器驗收
 K04 已完成桌面試用與導覽重疊修正。 [K04 交付紀錄](../history/changelog.md#k04) · [桌面實機驗收](../validation/krea2-desktop-20261202.md)
 
 K05 已依序完成 FLUX Schnell、SDXL 文生圖介面推廣。 [K05 交付紀錄](../history/changelog.md#k05) · [桌面實機與並排比較](../validation/text-workbenches-20261202.md)
+
+<a id="rtx4080-followup"></a>
+
+**RTX 4080 16 GiB 補驗已完成。** K01 三種尺寸完成出圖與資源取樣，K02–K05 通過平台生成、設定還原與桌面操作，O13 核對縮圖與原圖，O14 通過空庫到 ZIP 匯出旅程。 [補驗紀錄與範圍](../validation/rtx4080-followups-20261203.md)
 
 **後續能力按工作流程評估。** 有畫風參考需求時，可用官方 INT8 Convrot 工作流程及專用 LoRA 單獨驗證一至兩張參考圖，再設計顯示縮圖、用途及已驗證調整項目的卡片。角色一致、保留角色換裝、多圖 Moodboard、圖生圖與 RAW 訓練各需自己的驗收案例。局部修補及結構控制沿用其畫布操作，待有對應需求再試新版面。外部提示詞工具的成果可直接貼入，Gemini 整合不列為 K2 首版依賴。[官方畫風參考流程](https://docs.comfy.org/tutorials/image/krea/krea-2#krea-2-turbo-style-reference-workflow) · [外部提示詞與本地生圖案例](https://x.com/bei351009016/status/2126241713274417425)
 
@@ -147,15 +151,14 @@ K05 已依序完成 FLUX Schnell、SDXL 文生圖介面推廣。 [K05 交付紀�
 
 | 範圍 | 待評估或補驗 | 依據 |
 | --- | --- | --- |
-| RTX 4080 16 GB 補驗 | K01–K05、O13、O14 依序完成首輪後，在 RTX 4080 桌面主機逐項重走相同案例。K01 記錄出圖與資源，K02–K05 驗證平台生成、還原與桌面操作，O13 核對素材庫載圖，O14 重跑空庫到匯出案例。 | [Krea 2 計畫](#krea2-studio) · [O13／O14](#audit-20261121) |
 | 桌面人工無障礙 | 有指定桌面瀏覽器時補人工讀屏與無障礙檢查。桌面觸控設備的遮罩筆刷驗收由 V01-02 追蹤。 | [桌面介面驗收](../ui-redesign/ACCEPTANCE.md#rerun)、[V06 已驗範圍](../validation/ui-accessibility-20261023.md) |
 | 顯示偏好與任務範圍 | 視使用需求評估 N05 納入訓練／安裝、N06 全站密度與跨裝置同步。英文介面、淺色／跟隨系統是原提案後續選項。清快取需先定義資料範圍。 | [已交付 UI 範圍](../history/changelog.md#backend-backlog)、[設定規格](../ui-redesign/PLAN.md#設定) |
 | N07 分類容量補驗 | 若需驗收多磁碟與 NTFS 特殊檔案，使用實際多卷、junction、壓縮／稀疏檔核對歸屬、去重和邏輯大小。既有測試以替身覆蓋跨卷與重解析點判定。 | [N07 計量](../development/storage-scan-api.md#storage-category-api)、[掃描測試](../../backend/test_storage_categories.py) |
 | 簡易創作後續選項 | 依需求驗證更多比例、配方或流程組合。現有本機提示詞助手可手動預覽及套用英文，若要擴大適用範圍，另驗更多中文語意、生成品質及與繪圖同時使用的 RAM／耗時。 | [簡易方案第 10 節](simple-creation-plan.md#10-建議實作順序)、[提示詞驗收](../validation/prompt-converter-20261031.md) |
 | 擴充模型的授權與依賴 | 固定 PVC LoRA、像素風 LoRA（含轉換版）、IKEA LoRA、Pose／Depth 權重、IP-Adapter／ViT-H 與 Fooocus 權重仍有來源條款或依賴缺口。需要相應使用範圍時，逐個補正式條款及固定修訂證據，按清冊記錄。 | [模型清冊](../../models)、[FLUX PVC LoRA](../models/flux-extensions.md)、[像素風 LoRA](../models/pixel-art-lora-sdxl.md)、[IP-Adapter](../models/ipadapter-reference.md) |
-| FLUX 精度、量化與硬體 | 目標配置確認後另驗 RTX 4080、較大尺寸、32 GiB RAM 或不同精度／卸載。GGUF Q4 須先確認固定來源／hash／條款、量化 T5、節點與獨立流程。 | [3060 前置判斷](../models/flux-rtx3060-planning.md)、[F02 實測](../validation/flux-runtime-20261025.md)、[4080 實機範圍](../validation/rtx4080-workflows-20261026.md) |
+| FLUX 精度、量化與硬體 | RTX 4080 的固定 512²、FP8 e4m3fn／CPU 編碼器已補驗。較大尺寸、32 GiB RAM 或不同精度／卸載待指定配置。GGUF Q4 須先確認固定來源／hash／條款、量化 T5、節點與獨立流程。 | [3060 前置判斷](../models/flux-rtx3060-planning.md)、[F02 首輪](../validation/flux-runtime-20261025.md)、[4080 量測](../validation/rtx4080-followups-20261203.md#f02-flux-固定精度與卸載) |
 | FLUX 流程擴充 | Redux／IP-Adapter／身份參考、多 LoRA、LoRA＋圖生圖，以及修補與結構引導目前各有未支援範圍。選定組合後再核對模型／節點，補流程、保存／還原、原請求恢復與實測。 | [FLUX 擴充界線](../models/flux-extensions.md)、[創作目的規格](../ui-redesign/PLAN.md#創作工作台) |
-| SDXL 參考、結構與修補品質 | 按指定題材補 R05／L01 更多模型、seed、素材或提示格式。R02 可另驗 Pony、多圖／角色與畫風雙參考、LoRA／Canny 組合。R01 可另驗多人、其他尺寸／模型與 RTX 4080。R03 若選定新版，另驗 Fooocus refine 雙 latent、遮罩邊界品質及新配置。 | [動漫開發計畫](anime-style-development.md)、[參考品質](../validation/reference-adapter-20261023.md)、[結構參考](../features/structure-reference.md)、[Fooocus](../features/fooocus-inpainting.md) |
+| SDXL 參考、結構與修補品質 | 按指定題材補 R05／L01 更多模型、seed、素材或提示格式。R02 可另驗 Pony、多圖／角色與畫風雙參考、LoRA／Canny 組合。R01 的 RTX 4080 單人 768² Pose／Depth 已驗；多人、其他尺寸與模型待有指定案例。R03 若選定新版，另驗 Fooocus refine 雙 latent、遮罩邊界品質及新配置。 | [動漫開發計畫](anime-style-development.md)、[參考品質](../validation/reference-adapter-20261023.md)、[結構參考](../features/structure-reference.md)、[Fooocus](../features/fooocus-inpainting.md) |
 | 專用設定的圖片套件 | 目前的專用 JSON 使用本機素材 ID 與指紋。若要讓跨主機設定附帶原圖與遮罩，先定義檔案大小、解壓／路徑限制與逐角色 hash 驗證。 | [R07 設計](../development/specialized-workflow-formats.md#r07-專用格式設計草案) |
 | 訓練額外配置 | 依實際訓練需求補多圖、長時間、其他 rank／主機等容量與資源驗收。既有 E04 證據是 RTX 4080 的 512／1024 短程幾何技術訓練。 | [T03 實測限制](../validation/training-runtime-20261025.md)、[E04 量測](../validation/hardware-resources-20261026.md) |
 | Docker／跨系統搬移 | 有跨 OS 搬移需求時，驗證 Windows 路徑、原圖與資料包重新綁定及還原。容器 cgroup RAM 配額換算、trainer 與跨 OS GPU 租約另行評估。 | [Docker 範圍](../operations/docker.md)、[D02 驗收](../validation/docker-deployment-20261025.md) |

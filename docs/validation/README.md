@@ -29,6 +29,7 @@
 | 執行裝置回報與 CPU 模式 | [E01](execution-device-20261022.md) |
 | 原引擎連續取樣，非任務專用峰值 | [E05](resource-sampling-20261023.md) |
 | RTX 4080 基本流程 | [E02 八個流程](rtx4080-workflows-20261026.md) |
+| RTX 4080 桌面補驗 | [K01–K05、O13–O14、R01 與 F02](rtx4080-followups-20261203.md) |
 | 兩機相同配置與獨立較高負載 | [E03](hardware-comparison-20261026.md) |
 | 推論與合成訓練資源分開登記 | [E04](hardware-resources-20261026.md) |
 | Pony／FLUX 來源查核的機器可讀證據 | [M01](pony-license-audit-20261026.json)、[M02](flux-encoder-audit-20261026.json)；結論見[模型來源文件](../README.md#模型與-flux) |
