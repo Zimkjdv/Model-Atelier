@@ -1,12 +1,10 @@
 # F01：固定 FLUX 元件安裝與驗檔
 
-安裝、完整驗檔與[快速唯讀預檢／來源選型歷史](#source-selection)集中於本文件。當前操作先依下方 F01 指令；來源選型段落保留 2026-10-04／05 當時未取得權重與未驗 GPU 的事實，後續 F02–F04 證據另按原日期引用。
-
-更新日期：2026-10-25。使用平台 `.venv` 執行下列命令；下載工具不載入 Torch、不啟動引擎或生成。F01 已在本機取得固定來源並安裝、完整驗證四份權重，見 [實際證據](../validation/flux-installation-20261025.md)。不能將工具測試通過當成另一台主機權重已安裝，也不等於 GPU 可生成。
+使用平台 `.venv` 檢查來源、安裝、續傳或離線驗證固定四份權重。安裝工具在 CPU 上核對檔案，GPU 出圖有獨立的實測條件。 [安裝實測](#目前實測與下一步)
 
 ## 先確認硬體與存取
 
-本輪實際檢查為 RTX 3060 12 GiB、系統 RAM 約 63.94 GiB、磁碟約 394 GiB 可用；查詢時間的 RAM 可用約 33 GiB。這只是該次本機快照，不是部署門檻。固定四份檔案合計 27.49 GiB，下載時同一磁碟區另預留 2 GiB。原始 BF16 主模型不能完整常駐此卡 VRAM；F02 另測 FP8／卸載與品質，尚無 GPU 通過結論。依據與 4080 提醒見 [前置判斷](flux-rtx3060-planning.md)。
+固定四份權重合計 27.49 GiB。下載時每個使用的磁碟區另需預留 2 GiB，請以 `check` 的當前容量報告為準。RTX 3060 12 GiB 的 VRAM 無法完整容納原始 BF16 主模型，部署前請核對主機 RAM、磁碟與預定流程的精度／卸載設定。已有 RTX 3060 與 RTX 4080 的固定配置實測，見[下方硬體與出圖紀錄](#目前實測與下一步)。 [硬體選型依據](flux-rtx3060-planning.md)
 
 1. 用自己的帳號開啟 [BFL FLUX.1-schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell)，自行閱讀並完成頁面要求的存取條件。網頁能登入不代表本機程式已登入，也不代表固定權重已獲准存取。
 2. 在專案目錄的 PowerShell 執行官方 CLI：
@@ -57,51 +55,24 @@
 
 新安裝檔旁保存 `.provenance.json`，記錄來源、修訂、大小、SHA256、當次完整驗證與逐元件授權查核狀態，沒有憑證或 CDN 簽名 URL。側錄不能替代重新驗檔；`verify` 不靠側錄認定正確。F01 當時的 `terms_verified=false` 保留為歷史；後續新安裝依 [F02 查核](flux-component-licenses.md)記錄 BFL 已讀全文、編碼器轉檔鏈未完整核實的差別，不回填既有側錄。
 
-模型庫的「FLUX.1 接入準備」及 `scripts.flux_preflight` 保持快速唯讀，不讀登入資料、不連網、不雜湊大型檔案；其 `download_supported=false` 表示該 API 沒有下載動作，不否定這份獨立 CLI。API 的 `current_files_verified=false` 仍表示當次查詢沒有做完整 hash，不能因旁邊有舊側錄就變成 true。
+## 快速唯讀預檢
 
-## 目前實測與下一步
-
-2026-10-25 初次 `check`：未偵測 CLI 憑證，BFL 主模型／VAE HTTP 401，編碼器 HTTP 200；沒有先下載公開編碼器。使用者完成官方 CLI 登入後，四份固定來源 HEAD 均 HTTP 200，整體動態磁碟預算足夠。實際 `install` 已下載並驗證四份共 29,521,303,916 bytes，全部發布為正式檔案，沒有 GPU 載入或生成。
-
-F01 當時 16 項合成資料回歸涵蓋四元件下載／離線驗檔、完整來源門檻、跨站 token 隔離、HTTP 降級拒絕、完整 hash／拒絕覆寫、有限續傳、分角色重下、整體容量／partial／鎖及 CLI 不讀憑證的離線驗檔。合成測試不下載真實模型、不使用 GPU；真實來源與驗檔另列實際證據。F01 已先 commit／push，後續 [F02 實測](../validation/flux-runtime-20261025.md)與條款缺口分開記錄。
-
-<a id="source-selection"></a>
-
-## 固定來源、快速預檢與來源選型歷史
-
-目前狀態（2026-10-25）：已另完成 [F02 精度／資源觀察](flux-runtime-observation.md)、[F03 平台保存／受控 OOM](flux-workflow.md#generation-acceptance)及 [F04 固定 PVC LoRA／VAE 圖生圖](flux-extensions.md)。通過範圍限文件列出的 RTX 3060／64 GiB RAM、512 配置。此頁下方是來源選型歷史；快速預檢 API 的 false 欄位只表示該端點不下載、不驗檔、不生成，不否定專用工具的歷史實測。
-
-2026-10-25：新增獨立 [F01 安裝／驗檔 CLI](flux-installation.md)，使用官方本機登入與固定四元件來源，[四份實際安裝與完整 hash](../validation/flux-installation-20261025.md)已通過。以下是早期來源選型紀錄，快速預檢仍保持不連網／不驗 hash；CLI 工具測試通過不等於另一台主機已取得權重。
-
-2026-10-05 更新：分離元件庫及專用提交／草稿／JSON API 已完成，見 [流程說明](flux-workflow.md)。以下保留來源選型階段紀錄；預檢的 generation_supported=false 表示尚未確認本機權重可生成，不表示不存在專用 API。安裝與 GPU 出圖仍未驗證。
-
-2026-10-04 選定第一個 FLUX 接入目標為 BFL 的原始 BF16 `FLUX.1 [schnell]`，配套採獨立 VAE、CLIP-L 及較省記憶體的 T5-XXL FP8 scaled。此為接入選型，不是已安裝或已支援生成。
-
-作者模型卡標示 Apache-2.0、1～4 步的蒸餾模型，並提供 CPU 卸載範例。查核當時 Hugging Face repository 為 gated，需要帳號及使用條件確認；本專案不代為登入、接受條件或保存憑證。它有本地權重，與 P8 官方生成 API 服務分開。[BFL 模型卡](https://huggingface.co/black-forest-labs/FLUX.1-schnell)
-
-ComfyUI 範例使用分離的主模型、兩個文字編碼器與 VAE，並列出 T5 FP8 scaled 及主模型載入 FP8 的降低記憶體選項。本計畫先保留作者主模型原始 BF16 檔案，選定 T5 FP8 scaled；主模型執行精度、卸載及品質需在專用流程另外實測，不承諾 RTX 3060／4080 必定可跑或任何固定秒數。[ComfyUI FLUX 範例](https://comfyanonymous.github.io/ComfyUI_examples/flux/)
-
-| 元件 | 固定來源修訂 | 檔案大小 bytes | 受管理目錄 |
-| --- | --- | --- | --- |
-| `flux1-schnell.safetensors` | BFL `741f7c3ce8b383c54771c7003378a50191e9efe9` | 23,782,506,688 | `models/diffusion_models` |
-| `ae.safetensors` | BFL 同上 | 335,304,388 | `models/vae` |
-| `clip_l.safetensors` | comfyanonymous `6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5` | 246,144,152 | `models/text_encoders` |
-| `t5xxl_fp8_e4m3fn_scaled.safetensors` | comfyanonymous 同上 | 5,157,348,688 | `models/text_encoders` |
-
-完整 SHA256、精度、取得條件與來源分類保存於 `models/flux1-schnell-plan.json`。大小、修訂與雜湊來自 Hugging Face metadata API 的檔案資訊，未下載或重新驗證權重。編碼器採 ComfyUI 範例引用的整合來源，非 BFL 自製元件；該 repository 的授權標記為 Apache-2.0，不等同於所有上游元件條款已完整核對。[編碼器來源](https://huggingface.co/comfyanonymous/flux_text_encoders)
-
-四個元件合計 29,521,303,916 bytes（27.49 GiB），另每個磁碟區預留 2 GiB。2026-10-04 本機預檢：同一 C 磁碟區約 6.82 GiB 可用，需要約 29.49 GiB 的完整下載／替換預算，因此空間不足。此計畫不會自動刪除其他模型、作品或 partial。原始權重檔的磁碟大小不等於 GPU VRAM 最低需求；主模型執行時轉 FP8 也不縮小這份原始下載檔。
-
-模型庫提供「FLUX.1 接入準備」與更新按鈕。`GET /api/model-plans/flux1-schnell` 只讀固定 manifest 與受管理本機目錄，不連線引擎、不下載、不建立目錄、不雜湊大型檔案、不修改 SQLite。即使設定為遠端引擎，這份報告只代表本專案 `runtime/ComfyUI`。四個目錄名稱以本次已安裝 ComfyUI 的標準搜尋路徑核對；額外路徑／遮蔽、真正節點介面與檔案載入仍需後续專用流程檢查。
-
-同大小檔案是 `present_unverified`，大小不符為 `size_mismatch`；讀不到或路徑解析出受管理範圍為 `unknown`，不以零容量或「已安裝」代替。空間估算保守計入全部元件，不根據未驗證檔案扣除預算。預檢通過只表示磁碟預算足夠，`generation_supported`、`download_supported` 與當前檔案已驗證欄位仍為 false。
-
-PowerShell 唯讀檢查：
+模型庫的「FLUX.1 接入準備」（`GET /api/model-plans/flux1-schnell`）和下列命令都讀取受管理的本機模型目錄與磁碟容量。即使平台選用遠端引擎，預檢報告仍屬於本機。此步驟可在引擎離線時執行；磁碟估算計入全部元件及預留容量。
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.flux_preflight
 ```
 
-結束碼 0：磁碟預算足夠；2：不足或未知；1：來源／預檢錯誤。任何結果都不啟動下載或生成。
+結束碼 0 表示磁碟預算足夠，2 表示不足或未知，1 表示來源或預檢錯誤。這份報告以 `present_unverified` 標示同大小檔案，`size_mismatch` 標示大小不符，`unknown` 標示無法確定的路徑或檔案。API 的 `download_supported`、`current_files_verified`、`generation_supported` 均為 `false`，對應此端點只做本機盤點的範圍。查完容量後，可用 `install_flux check` 檢查來源存取，以 `install` 下載，以 `verify` 完整核對 SHA256。
 
-本階段驗收：300 項後端測試（299 通過、1 項既有 Windows 權限跳過）、Vue 型別／build 與本機瀏覽器驗證通過。引擎離線仍可查看四份固定版本與磁碟預檢；未新增任務、草稿或作品。後續仍需：來源條件與上游元件授權確認、安裝／完整驗檔、FLUX 專用表單與 workflow、GPU 生成與結果保存、OOM 處理、LoRA 與參考圖相容性。
+## 目前實測與下一步
+
+- 2026-10-25 的 F01 在 RTX 3060 12 GiB／約 64 GiB 系統 RAM 的主機完成來源存取、下載與四份完整 SHA256。 [安裝與離線驗檔紀錄](../validation/flux-installation-20261025.md)
+- RTX 3060 的 F02 固定案例以 512 × 512、4 步、FP8 e4m3fn 主模型及 CPU 編碼器完成原生出圖。F03、F04 另記錄平台生成保存、LoRA 與 VAE 圖生圖的配置。 [F02 原生出圖](../validation/flux-runtime-20261025.md) · [F03 平台驗收](../validation/flux-generation-20261025.md) · [F04 擴充驗收](../validation/flux-extensions-20261025.md)
+- 2026-12-03 在 RTX 4080 16 GiB 補驗相同的 F02 512 × 512 配置。更大尺寸、32 GiB 系統 RAM 及其他精度依各配置另驗。 [RTX 4080 紀錄](../validation/rtx4080-followups-20261203.md#f02-flux-固定精度與卸載)
+
+<a id="source-selection"></a>
+
+## 固定來源、快速預檢與來源選型歷史
+
+2026-10-04～05 的固定元件選型、磁碟快照及當時的驗收範圍已收錄於[早期 FLUX 整合紀錄](../validation/flux-integration.md#source-selection)。要檢查這台電腦的目錄及容量，可直接使用[快速唯讀預檢](#快速唯讀預檢)。

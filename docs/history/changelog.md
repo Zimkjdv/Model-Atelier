@@ -2,6 +2,15 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o15"></a>
+
+## 2026-12-03 · O15 整理模型文件入口與 FLUX 安裝指南
+
+- **O15-01　模型入口。** 根 README 的模型用途表與文件索引均可前往 Krea 2 專頁。架構頁說明 checkpoint 登記、內建配方及專用模型家族的接入方式。正式建置的簡易工作台顯示 Animagine XL 4.0 Opt、Pony Diffusion V6 XL、FLUX.1 [schnell] 與 Krea 2 Turbo 四個入口，離線教學可跳轉到 Krea 2 操作章節。 [模型用途](../../README.md#目前使用的模型) · [文件索引](../README.md#模型與-flux) · [架構說明](../development/architecture.md#模型與配方接入)
+- **O15-02　FLUX 現行操作與來源。** 安裝頁集中硬體及存取條件、唯讀預檢、下載／續傳和離線驗檔。2026-10-04 的選型與磁碟快照移入 2026-10-05 整合紀錄。F01 安裝、RTX 3060 原生／平台出圖及 RTX 4080 固定案例各有實測入口。 [安裝與驗檔](../models/flux-installation.md) · [早期選型](../validation/flux-integration.md#source-selection) · [GPU 實測索引](../models/flux-installation.md#目前實測與下一步)
+- **O15-03　引用盤點。** 確認原 FLUX 安裝頁七個錨點均可解析，其中 `#source-selection` 與原中文標題指向歷史入口。前端範例與 Docker 都直接引用教學資產，核對 Git 追蹤的 59 個教學圖片與配方檔案。 [舊錨點](../models/flux-installation.md#source-selection) · [前端引用](../../frontend/src/simpleExamples.ts) · [Docker 建置](../../deploy/docker/Dockerfile)
+- **O15-04　回歸。** 文件連結檢查、文件與範例共 6 項後端測試、Vue 型別與正式建置通過。19 項 Edge Chromium 案例通過，含四種視窗寬度的離線教學、範例預覽、原圖與配方 bytes，以及簡易創作四個模型入口的相關操作。 [離線教學](../guide/index.html) · [品質入口](../development/quality-checks.md#document-links) · [範例載入測試](../../frontend/tests/simple-example-loading.spec.ts)
+
 <a id="rtx4080-followup-20261203"></a>
 
 ## 2026-12-03 · RTX 4080 桌面補驗

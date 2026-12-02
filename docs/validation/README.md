@@ -21,7 +21,7 @@
 
 | 證據範圍 | 獨立紀錄 |
 | --- | --- |
-| FLUX 早期介面與缺權重拒絕，非 GPU 出圖 | [2026-10-05 整合](flux-integration.md) |
+| FLUX 早期來源選型、介面與缺權重拒絕 | [2026-10-04 選型](flux-integration.md#source-selection)、[2026-10-05 整合](flux-integration.md) |
 | FLUX 四元件實際安裝及離線完整驗檔 | [F01](flux-installation-20261025.md) |
 | FLUX 原生節點精度／卸載與取樣 | [F02 RTX 3060 固定配置](flux-runtime-20261025.md) |
 | FLUX 平台 HTTP、保存、離線與受控 CUDA OOM | [F03](flux-generation-20261025.md) |

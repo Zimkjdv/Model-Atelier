@@ -41,10 +41,13 @@
 
 ## 模型與 FLUX
 
+目前使用的模型及用途見[專案模型表](../README.md#目前使用的模型)。從下表可查各工作流程的操作、固定來源及驗收。
+
 | 主題 | 文件 |
 | --- | --- |
 | Checkpoint 與有序 LoRA | [Animagine 固定來源](models/animagine-xl-4.0-opt.md)、[LoRA 模型庫](models/lora-library.md)、[像素格式轉換](models/pixel-art-lora-sdxl.md) |
-| FLUX 硬體前置判斷與固定元件 | [3060 規劃](models/flux-rtx3060-planning.md)、[安裝與完整驗檔](models/flux-installation.md) |
+| Krea 2 Turbo | [固定元件與工作流程](models/krea2-workflow.md)、[簡易創作教學](guide/index.html#krea2) |
+| FLUX 硬體與固定元件 | [安裝與完整驗檔](models/flux-installation.md)、[早期選型紀錄](validation/flux-integration.md#source-selection)、[出圖硬體與配置](models/flux-installation.md#目前實測與下一步) |
 | FLUX 平台工作流程與擴充 | [Schnell 流程](models/flux-workflow.md)、[LoRA／圖生圖](models/flux-extensions.md)、[原生節點觀察](models/flux-runtime-observation.md) |
 | Pony 授權與依賴 | [固定來源查核](models/pony-v6-xl-license.md)、[發布者聲明補查](models/pony-v6-xl-license-followup-20261026.md) |
 | FLUX 逐元件來源與轉換鏈 | [條款記錄](models/flux-component-licenses.md)、[編碼器來源補查](models/flux-encoder-lineage-followup-20261026.md) |

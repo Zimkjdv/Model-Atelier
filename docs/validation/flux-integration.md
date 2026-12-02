@@ -2,6 +2,25 @@
 
 本輪完成三項，每項測試、commit、push 後才開始下一項：分離元件庫（307 項測試）、專用安全工作流程（318 項）、創作頁與作品還原（319 項）。最終 318 通過、1 項既有 Windows symlink 權限限制跳過；Vue 型別檢查與正式建置通過。
 
+<a id="source-selection"></a>
+
+## 2026-10-04 · 固定來源選型與磁碟預檢
+
+第一個本地 FLUX 接入目標選 BFL 原始 BF16 `FLUX.1 [schnell]`，配合獨立 VAE、CLIP-L 與 T5-XXL FP8 scaled。當時模型卡標示 Apache-2.0，描述 1～4 步蒸餾及 CPU 卸載範例，權重須先用帳號確認存取條件。ComfyUI 的分離元件範例也列出 T5 FP8 scaled 與主模型載入 FP8 的節省記憶體選項，因此保留 BFL 原始主模型檔、選用較小的 T5，將執行精度、卸載、資源和品質留待實測。 [當時採用的 BFL 模型卡](https://huggingface.co/black-forest-labs/FLUX.1-schnell) · [ComfyUI FLUX 範例](https://comfyanonymous.github.io/ComfyUI_examples/flux/) · [硬體選型補充](../models/flux-rtx3060-planning.md)
+
+| 元件 | 固定來源修訂 | 檔案大小 bytes | 受管理目錄 |
+| --- | --- | --- | --- |
+| `flux1-schnell.safetensors` | BFL `741f7c3ce8b383c54771c7003378a50191e9efe9` | 23,782,506,688 | `models/diffusion_models` |
+| `ae.safetensors` | BFL 同上 | 335,304,388 | `models/vae` |
+| `clip_l.safetensors` | comfyanonymous `6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5` | 246,144,152 | `models/text_encoders` |
+| `t5xxl_fp8_e4m3fn_scaled.safetensors` | comfyanonymous 同上 | 5,157,348,688 | `models/text_encoders` |
+
+大小、修訂與 SHA256 當時取自 Hugging Face metadata，尚未下載並完整核對。編碼器為 ComfyUI 範例引用的整合來源，該來源的 Apache-2.0 標記與上游條款分別查核。 [固定清冊](../../models/flux1-schnell-plan.json) · [編碼器來源](https://huggingface.co/comfyanonymous/flux_text_encoders) · [後續逐元件查核](../models/flux-component-licenses.md)
+
+四份權重合計 29,521,303,916 bytes（27.49 GiB），另每個磁碟區預留 2 GiB。2026-10-04 預檢同一 C 磁碟區約剩 6.82 GiB，低於約 29.49 GiB 的完整預算。使用當時的 ComfyUI 核對標準目錄，額外路徑、實際 loader 與 GPU 用量留待後續驗收。
+
+唯讀預檢階段共 300 項後端測試，299 項通過、1 項沿用 Windows 權限跳過，Vue 型別、正式建置與本機瀏覽器也通過。引擎離線仍可查看固定版本及磁碟預算，測試未新增任務、草稿或作品。2026-10-05 完成下列專用流程整合時，安裝與 GPU 出圖仍待實驗。2026-10-25 的後續 F01 才完成四份下載及完整 SHA256。 [現行安裝與預檢操作](../models/flux-installation.md) · [F01 安裝紀錄](flux-installation-20261025.md)
+
 ## 真實引擎：唯讀介面與缺模型拒絕
 
 - 本機 RTX 3060、ComfyUI 0.34.0、PyTorch 2.14.0+cu130。未載入 FLUX 權重。
