@@ -394,9 +394,12 @@ const preflightBlockers = computed(() => {
 
 <template>
   <section aria-label="FLUX 創作工作台">
-    <div class="flux-toolbar"
-      ><button class="secondary" @click="showExtensions = false">FLUX 純文生圖</button
-      ><button class="secondary" @click="openExtensions">FLUX LoRA／圖生圖</button></div
+    <div class="flux-toolbar flux-mode-switch" role="group" aria-label="FLUX 工作流程"
+      ><button class="secondary" :aria-pressed="!showExtensions" @click="showExtensions = false"
+        >FLUX 純文生圖</button
+      ><button class="secondary" :aria-pressed="showExtensions" @click="openExtensions"
+        >FLUX LoRA／圖生圖</button
+      ></div
     >
     <FluxExtensionStudio
       v-if="extensionsOpened"

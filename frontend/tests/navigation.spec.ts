@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { expandDetails } from './checkpoint-studio'
 
 for (const [mode, label, input] of [
   ['checkpoint', 'Checkpoint／SDXL', '#draft-prompt'], ['flux', 'FLUX.1 [schnell]', '#flux-prompt'],
@@ -10,7 +9,6 @@ for (const [mode, label, input] of [
   await expect(page.locator(input)).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button', { name: '創作工作台' })).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('main')).toBeFocused()
-  if (mode === 'checkpoint' || mode === 'flux') await expandDetails(page.locator('.architecture-switch'))
   await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByLabel('提交能力狀態')).toBeVisible()
   await page.reload()
@@ -22,7 +20,6 @@ test('history retains forms, focuses content, rejects malformed URL and skip lin
   const before = (await (await request.get('/qa/state')).json()).prompts
   await page.goto('/#/studio/checkpoint')
   await page.locator('#draft-prompt').fill('history keeps this form')
-  await expandDetails(page.locator('.architecture-switch'))
   await page.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true }).click()
   await page.locator('#flux-prompt').fill('separate flux form')
   await page.getByRole('button', { name: '參考素材', exact: true }).click()
@@ -83,12 +80,10 @@ for (const width of [1440, 1280]) test(`${width}px: first connection, model, exp
     await expect(page.getByRole('button', { name: '✓ 偏好模型', exact: true })).toBeDisabled()
     await page.getByRole('button', { name: '創作工作台', exact: true }).click()
     await page.getByRole('tab', { name: '進階工作台', exact: true }).click()
-    await expandDetails(page.locator('.architecture-switch'))
     await page.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true }).click()
     await expect(page.getByLabel('提交能力狀態')).toContainText('尚缺必要條件')
     await page.getByRole('button', { name: '相容性與實測', exact: true }).click()
     await expect(page.locator('.studio-validation')).toContainText('512×512／4 步')
-    await expandDetails(page.locator('.architecture-switch'))
     await page.getByRole('button', { name: 'Checkpoint／SDXL', exact: true }).click()
     await page.locator('#draft-prompt').fill('explicit fixture generation ' + width)
     await page.locator('#draft-model').selectOption('demo.safetensors')

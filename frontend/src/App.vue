@@ -303,6 +303,19 @@ const settingsItems = [
 ]
 const purposeRequest = ref<{ image: boolean; token: number } | null>(null)
 const imagePurpose = ref(false)
+const hasImagePurpose = computed(
+  () => (studioMode.value === 'checkpoint' || studioMode.value === 'flux') && imagePurpose.value,
+)
+const workflowHints = {
+  inpaint: '只修改選定的區域。',
+  control: '依照參考圖的結構創作。',
+  reference: '參考一張圖的畫風或角色特徵。',
+}
+const workflowHint = computed(() => {
+  const mode = studioMode.value
+  if (mode === 'inpaint' || mode === 'control' || mode === 'reference') return workflowHints[mode]
+  return hasImagePurpose.value ? '以一張圖片作為創作起點。' : ''
+})
 const modelRequest = ref<{ name: string; engineUrl: string; token: number } | null>(null)
 function useModel(architecture: string, name?: string, engineUrl?: string) {
   if (!navigate('創作工作台', architecture === 'flux' ? 'flux' : 'checkpoint')) return
@@ -423,6 +436,7 @@ async function testConnection() {
         class="content"
         :class="{
           'studio-content': page === '創作工作台',
+          'studio-image-purpose': page === '創作工作台' && hasImagePurpose,
           'krea-content': page === '創作工作台' && studioMode === 'krea2',
           'simple-content': page === '創作工作台' && studioMode === 'simple',
           'system-content': page === '系統資訊',
@@ -451,11 +465,7 @@ async function testConnection() {
                 "
                 @click="selectPurpose(false)"
                 ><UiIcon name="text" />文字創作</button
-              ><button
-                :aria-pressed="
-                  (studioMode === 'checkpoint' || studioMode === 'flux') && imagePurpose
-                "
-                @click="selectPurpose(true)"
+              ><button :aria-pressed="hasImagePurpose" @click="selectPurpose(true)"
                 ><UiIcon name="redraw" />圖片重繪</button
               ><button
                 :aria-pressed="studioMode === 'inpaint'"
@@ -470,45 +480,28 @@ async function testConnection() {
                 @click="navigate('創作工作台', 'reference')"
                 ><UiIcon name="reference" />風格參考</button
               ></div
-            ><p v-if="studioMode !== 'krea2'" class="workflow-hint">{{
-              studioMode === 'inpaint'
-                ? '只修改選定的區域。'
-                : studioMode === 'control'
-                  ? '依照參考圖的結構創作。'
-                  : studioMode === 'reference'
-                    ? '參考一張圖的畫風或角色特徵。'
-                    : imagePurpose
-                      ? '以一張圖片作為創作起點。'
-                      : '從一句描述開始。'
-            }}</p
-            ><details
+            ><div
               v-if="studioMode === 'checkpoint' || studioMode === 'flux' || studioMode === 'krea2'"
               class="architecture-switch"
-              ><summary>模型架構</summary
-              ><div
-                role="group"
-                aria-label="模型執行架構"
-                @click="
-                  ($event.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')
-                "
-                ><button
-                  class="secondary"
-                  :aria-pressed="studioMode === 'checkpoint'"
-                  @click="navigate('創作工作台', 'checkpoint')"
-                  >Checkpoint／SDXL</button
-                ><button
-                  class="secondary"
-                  :aria-pressed="studioMode === 'flux'"
-                  @click="navigate('創作工作台', 'flux')"
-                  >FLUX.1 [schnell]</button
-                ><button
-                  class="secondary"
-                  :aria-pressed="studioMode === 'krea2'"
-                  @click="navigate('創作工作台', 'krea2')"
-                  >Krea 2 Turbo</button
-                ></div
-              ></details
-            ></div
+              role="group"
+              aria-label="模型執行架構"
+              ><button
+                class="secondary"
+                :aria-pressed="studioMode === 'checkpoint'"
+                @click="navigate('創作工作台', 'checkpoint')"
+                >Checkpoint／SDXL</button
+              ><button
+                class="secondary"
+                :aria-pressed="studioMode === 'flux'"
+                @click="navigate('創作工作台', 'flux')"
+                >FLUX.1 [schnell]</button
+              ><button
+                class="secondary"
+                :aria-pressed="studioMode === 'krea2'"
+                @click="navigate('創作工作台', 'krea2')"
+                >Krea 2 Turbo</button
+              ></div
+            ><p v-if="workflowHint" class="workflow-hint">{{ workflowHint }}</p></div
           ></template
         >
         <KeepAlive

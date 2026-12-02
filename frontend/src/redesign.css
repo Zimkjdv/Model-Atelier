@@ -1253,18 +1253,24 @@
 }
 #app .atelier-shell .studio-content {
   --studio-settings-top: 125px;
+  --studio-image-hint-space: 0px;
   position: relative;
   max-width: none;
   padding: 0;
   height: calc(100vh - 62px);
   overflow: hidden;
 }
+#app .atelier-shell .studio-content.studio-image-purpose {
+  --studio-image-hint-space: 24px;
+}
 #app .atelier-shell .studio-navigation {
   position: absolute;
   left: 24px;
   top: 22px;
   width: 362px;
-  z-index: 5;
+  z-index: 8;
+  display: grid;
+  gap: 4px;
   background: var(--bg);
 }
 #app .atelier-shell .workflow-switch {
@@ -1304,59 +1310,38 @@
   box-shadow: 0 2px 6px #0003;
 }
 #app .atelier-shell .architecture-switch {
-  position: absolute;
-  right: 0;
-  top: 70px;
-  margin: 0;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: var(--bg);
-}
-#app .atelier-shell .architecture-switch summary {
-  min-height: 22px;
-  font-size: 12px;
-}
-#app .atelier-shell .architecture-switch[open] > div {
   display: grid;
-  gap: 6px;
-  padding: 8px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  gap: 4px;
 }
 #app .atelier-shell .architecture-switch button {
+  min-width: 0;
   font-size: 12px;
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: 28px;
+  padding: 3px 4px;
+  border-radius: 7px;
 }
 #app .atelier-shell .architecture-switch button[aria-pressed='true'] {
+  background: var(--asoft);
   border-color: var(--accent);
   color: var(--accent);
+  font-weight: 600;
 }
 #app .atelier-shell .krea-content > .studio-navigation {
   position: relative;
   inset: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  width: auto;
-  margin: 12px 16px;
+  margin: 22px 24px 12px;
 }
-#app .atelier-shell .krea-content .workflow-switch {
-  width: min(100%, 362px);
-}
-#app .atelier-shell .krea-content .architecture-switch {
-  position: relative;
-  inset: auto;
-  margin: 0;
-}
-#app .atelier-shell .krea-content .architecture-switch[open] > div {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  min-width: max-content;
+@media (min-width: 1001px) {
+  #app .atelier-shell .studio-content.krea-content {
+    display: flex;
+    flex-direction: column;
+  }
+  #app .atelier-shell .krea-content > .krea-workspace {
+    flex: 1;
+    min-height: 0;
+    max-height: 65rem;
+  }
 }
 #app .atelier-shell .studio-workbench {
   display: grid;
@@ -1370,7 +1355,7 @@
   overflow: hidden;
   height: 100%;
   border-right: 1px solid var(--line);
-  padding: var(--studio-settings-top) 24px 0;
+  padding: calc(var(--studio-settings-top) + var(--studio-image-hint-space, 0px)) 24px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1635,23 +1620,30 @@
   width: min(100%, 650px);
   margin: auto;
 }
-#app .atelier-shell .studio-content > section > .flux-toolbar {
+#app .atelier-shell .studio-content .flux-mode-switch {
   position: absolute;
   left: 24px;
-  top: 112px;
+  top: calc(130px + var(--studio-image-hint-space));
   z-index: 6;
   display: flex;
   gap: 4px;
   background: var(--bg);
   width: min(362px, calc(100% - 48px));
 }
-#app .atelier-shell .studio-content > section > .flux-toolbar button {
+#app .atelier-shell .flux-mode-switch button {
   min-height: 28px;
   font-size: 12px;
-  padding: 3px 6px;
+  padding: 3px 8px;
+  border-radius: 7px;
 }
-#app .atelier-shell .studio-content > section:has(> .flux-toolbar) .studio-settings {
-  --studio-settings-top: 164px;
+#app .atelier-shell .flux-mode-switch button[aria-pressed='true'] {
+  background: var(--asoft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+#app .atelier-shell .studio-content > section:has(> .flux-mode-switch) .studio-settings {
+  --studio-settings-top: 168px;
 }
 #app .atelier-shell .experiments-workspace {
   max-width: 1500px;
@@ -1918,24 +1910,16 @@
     height: auto;
     overflow: visible;
   }
-  #app .atelier-shell .studio-navigation {
+  #app .atelier-shell .studio-navigation,
+  #app .atelier-shell .krea-content > .studio-navigation {
     position: static;
     width: auto;
     margin: 16px;
   }
-  #app .atelier-shell .architecture-switch {
+  #app .atelier-shell .studio-content .flux-mode-switch {
     position: static;
-    margin-top: 8px;
-  }
-  #app .atelier-shell .architecture-switch[open] > div {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  #app .atelier-shell .studio-content > section > .flux-toolbar {
-    position: static;
-    flex-wrap: wrap;
     width: auto;
-    margin: 0 20px;
+    margin: 0 16px;
   }
   #app .atelier-shell .studio-workbench {
     height: auto;
@@ -2868,7 +2852,8 @@
 }
 #app .atelier-shell .workflow-hint {
   font-size: 13px;
-  margin: 8px 0 0;
+  line-height: 1.4;
+  margin: 0;
 }
 #app .atelier-shell .studio-settings .editor > h2 {
   display: none;
@@ -3260,10 +3245,6 @@
 }
 #app .atelier-shell .mask-stage {
   width: min(100%, calc((100vh - 340px) * var(--canvas-ratio)));
-}
-
-#app .atelier-shell .studio-navigation {
-  z-index: 8;
 }
 
 #app .atelier-shell .training-review-grid .image-choices {
