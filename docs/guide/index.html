@@ -27,7 +27,7 @@
         ><a href="#backup">12 整理與備份</a><a href="#help">常見問題</a></nav
       >
       <p class="side-note"
-        >更新於 2026.10.30<br />以新版 Windows 桌面介面為準<br />下載後可離線閱讀</p
+        >更新於 2026.12.02<br />以新版 Windows 桌面介面為準<br />下載後可離線閱讀</p
       ><button class="print" type="button" hidden>列印／另存 PDF</button></aside
     >
     <main id="main" tabindex="-1"
@@ -180,41 +180,78 @@
         ><div class="callout"
           ><strong>第一次使用：先選「簡易創作」</strong
           ><p
-            >創作頁第一次進入預設為簡易模式，之後記住你的選擇。選 Animagine、Pony 或 FLUX Schnell
-            模型後，再從該模型五份起始配方中選一份（共十五份），按「載入起始配方」使用唯讀原描述，或按「套用後修改」編輯英文描述，再按「生成圖片」，完成後直接「存入作品庫」。需要回到原描述及固定
+            >創作頁第一次進入預設為簡易模式，之後記住你的選擇。Animagine、Pony 和 FLUX Schnell
+            各有五份配方，<a href="#krea2">Krea 2 Turbo</a>
+            提供一份靜物攝影配方。按「載入起始配方」使用唯讀原描述，或按「套用後修改」編輯英文描述，再按「生成圖片」，完成後直接「存入作品庫」。需要回到原描述及固定
             Seed 時，按「還原配方設定」；已有修改會先要求確認。</p
           ><p
-            >缺模型或元件時，依逐項缺少／登記不匹配的名稱，按處理入口開啟模型庫對應分類，完成同步及來源登記後返回。配方與描述會保留，再按「重新檢查」。入口不會自動安裝或下載模型。</p
+            >Animagine、Pony 或 FLUX
+            缺少模型或元件時，依提示開啟模型庫對應分類，完成同步及來源登記後返回。配方與描述會保留，再按「重新檢查」。Krea
+            2 由目前的 ComfyUI 檢查固定元件與節點，安裝方式見下方。</p
           ><p
             >四步進度協助確認目前步驟；修改表單後，右側舊圖仍屬於原任務，需要再次按生成才會得到新成果。結果與作品庫的「生成與來源」可展開「起始模板」，查看版本、原配方、配方摘要及修改欄位；舊作品沒有記錄時不會推測來源。</p
           ><p
-            >三張卡都有固定正方形原配方與<a href="#examples">真實生成成果</a>，每個模型另有<a
-              href="#more-recipes"
-              >四份新增配方</a
+            >Animagine、Pony 和 FLUX 的正方形原配方均附<a href="#examples">真實生成成果</a
+            >，這三個模型各有<a href="#more-recipes">四份新增配方</a
             >。中文是配方說明，描述欄沒有自動翻譯。下方「畫風控制任務」可直接載入<a
               href="#style-tasks"
               >LoRA 或單張圖片畫風參考</a
-            >。需要其他比例或完整設定時，可按「帶到進階工作台」繼續操作。</p
+            >。需要調整完整設定時，可按「帶到進階工作台」繼續操作。</p
           ></div
         ><figure>
           <a
             class="zoom"
             href="images/simple-creation.png"
-            aria-label="放大截圖：簡易創作三卡與四步進度"
+            aria-label="放大截圖：簡易創作的四個模型入口與 Krea 2 配方"
             ><img
               src="images/simple-creation.png"
               width="1440"
-              height="900"
-              alt="簡易創作：三張真實範例卡、四步進度與描述輸入"
+              height="1360"
+              alt="簡易創作的四個模型入口，已選 Krea 2 Turbo 並載入窗光下的靜物攝影"
               loading="lazy"
             /><span class="zoom-label">點擊放大 ↗</span></a
           >
           <figcaption
-            >正式簡易介面的隔離示範：三個模型入口、模型內五份配方及兩個畫風任務。卡片使用下列真實成果；選卡與載入不會自動生成。</figcaption
+            >簡易創作的隔離示範。已選 Krea 2 Turbo
+            並載入靜物攝影配方，等待使用者按「生成圖片」。</figcaption
           >
         </figure>
+        <section id="krea2" aria-labelledby="krea2-title">
+          <h3 id="krea2-title">Krea 2 Turbo：從靜物配方開始</h3>
+          <ol class="steps">
+            <li>
+              <h4>選模型並確認引擎</h4>
+              <p
+                >在「簡易創作」的「起始配方」選「Krea 2
+                Turbo」。若顯示「元件或節點未就緒」，依畫面提示核對 ComfyUI
+                版本和三個固定元件。檢查完成後按「重新檢查」。<a
+                  href="../validation/krea2-runtime-20261202.md"
+                  >元件清冊與安裝驗證</a
+                ></p
+              >
+            </li>
+            <li>
+              <h4>載入「窗光下的靜物攝影」</h4>
+              <p
+                >按「載入起始配方」保留原描述，或按「套用後修改」自行描述主體、材質和光線。方幅 1:1
+                為 1024 × 1024，直幅 4:5 為 1024 × 1280，橫幅 5:4 為 1280 ×
+                1024。每次固定生成一張。</p
+              >
+            </li>
+            <li>
+              <h4>生成、保存或繼續編輯</h4>
+              <p
+                >按「生成圖片」，完成後可「存入作品庫」。要保存草稿或調整
+                Seed，可按「帶到進階工作台」，帶入目前的提示詞、尺寸與
+                Seed。載入配方或帶入設定時不會建立生成任務。<a href="../models/krea2-workflow.md"
+                  >Krea 2 工作流程</a
+                ></p
+              >
+            </li>
+          </ol>
+        </section>
         <!-- examples-begin --><div id="examples"
-          ><h3>三張卡的真實生成範例</h3
+          ><h3>Animagine、Pony 與 FLUX 的真實生成範例</h3
           ><p
             >2026-10-30，RTX 3060 12GB、ComfyUI 0.34.0／PyTorch 2.14.0+cu130。每卡一個原配方
             v1／固定 Seed <code>9007199254740993</code>；當次讀取完整權重核對大小與
@@ -388,7 +425,7 @@
           ></div
         ><!-- examples-end -->
         <div id="more-recipes"
-          ><h3>每個模型再加四份：完整十五份配方</h3
+          ><h3>Animagine、Pony 與 FLUX 各四份延伸配方</h3
           ><p
             >上方三份原配方保持不變；簡易創作先選模型，再選以下任一配方。全部附真實 RTX 3060
             原圖與完整配方，固定
@@ -1238,25 +1275,27 @@
           ><a
             class="zoom"
             href="images/studio.png"
-            aria-label="放大截圖：新版創作工作台：五目的、左側表單、右側舞台及底部生成區"
+            aria-label="放大截圖：進階工作台的模型切換列與 Krea 2 設定"
             ><img
               src="images/studio.png"
               width="1440"
               height="900"
-              alt="新版創作工作台：五目的、左側表單、右側舞台及底部生成區"
+              alt="進階工作台的創作方式下方可切換模型，左側顯示 Krea 2 設定，右側等候成圖"
               loading="lazy"
             /><span class="zoom-label">點擊放大 ↗</span></a
           ><figcaption
-            >進階工作台｜上方保留簡易／進階分頁，依目的選擇輸入。此隔離示範的右側尚未生成；目前表單不會改寫舊任務結果。</figcaption
+            >進階工作台的隔離示範。從簡易創作帶入 Krea 2 配方後，左側可調整提示詞、尺寸與
+            Seed，右側等候成圖。</figcaption
           ></figure
         >
         <ol class="steps"
           ><li
             ><h3>完成第一張文字創作</h3
             ><p
-              >先選「進階工作台」→「文字創作」，在創作方式下方點選 Checkpoint／SDXL 或
-              FLUX，再選相容模型或固定元件。填入畫面描述，選輸出比例；需要自訂尺寸、Seed、步數、取樣器或
-              LoRA 時展開「進階設定」。</p
+              >先選「進階工作台」→「文字創作」，在創作方式下方點選 Checkpoint／SDXL、FLUX.1
+              [schnell] 或 Krea 2 Turbo。選 Krea 2 時，填入提示詞，選定尺寸與 Seed
+              模式，按「生成一張」，完成後可「匯入作品庫」。Checkpoint／SDXL 與 FLUX
+              依所選流程提供各自的進階設定。</p
             ><div class="example"
               ><strong>描述範例</strong
               ><p>mountain landscape, soft afternoon sunlight, a winding path, illustration</p
@@ -1268,13 +1307,13 @@
           <li
             ><h3>先處理預檢，再明確生成</h3
             ><p
-              >欄位錯誤會顯示在對應欄位下方；引擎離線、缺少元件等阻擋則附處理入口。完成檢查後按「生成圖片」。表單顯示可提交，仍會在提交時重新核對引擎與元件。</p
+              >依欄位與連線提示處理錯誤，完成檢查後按生成按鈕。平台在提交時會核對引擎與元件。Krea 2 的進度顯示在設定欄底部，可按「查詢狀態」更新。</p
             ></li
           >
           <li
             ><h3>查看結果，匯入作品庫</h3
             ><p
-              >完成任務後，右側顯示原任務輸出。用「任務與歷史資訊」查看任務及保存入口，或前往作品庫按「匯入任務結果」，選取已完成任務後明確匯入。只切頁、保存草稿或載入設定都不會自動生成，也不會自動把未匯入結果變成作品。</p
+              >完成任務後，右側顯示原任務輸出。可用工作台的保存入口，或前往作品庫按「匯入任務結果」選取已完成的任務。只切頁、保存草稿或載入設定不會自動生成。</p
             ></li
           ></ol
         >
@@ -1291,8 +1330,8 @@
                   </svg>
                   文字創作</th
                 ><td
-                  >描述 → 模型 → 尺寸 → 生成。Checkpoint 與 FLUX
-                  的元件、參數及支援配置分開核對。</td
+                  >模型 → 描述 → 尺寸 → 生成。依 Checkpoint／SDXL、FLUX 或
+                  <a href="#krea2">Krea 2 Turbo</a> 的工作流程核對所需元件與設定。</td
                 ></tr
               >
               <tr
@@ -2020,7 +2059,9 @@
           ><summary>網頁開得了，為什麼不能生成？</summary
           ><p
             >平台與引擎是兩個服務。查看右上連線狀態與底部預檢，再到「設定 →
-            引擎連線」測試／保存；到對應模型分類同步，依提示補齊模型架構或元件。歷史模型清單不是現在在線的證明。</p
+            引擎連線」測試／保存。其他模型可到對應分類同步。Krea 2 請依<a href="#krea2"
+              >元件檢查步驟</a
+            >補齊固定權重與節點。</p
           ></details
         >
         <details
