@@ -41,6 +41,68 @@ async function register(request: APIRequestContext, manifest = animagine) {
   await request.post('/api/engine/capabilities/sync')
 }
 
+test('selected family is ready without unrelated catalogs and a slow earlier selection', async ({
+  page,
+  request,
+}) => {
+  await register(request)
+  await request.post('/qa/krea2')
+  await request.post('/qa/simple-style')
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  const originalFlux = await (await request.get('/api/flux/components')).json()
+  let releaseFlux = () => {}
+  const fluxGate = new Promise<void>((resolve) => (releaseFlux = resolve))
+  const requests: string[] = []
+  const relevant = new Set([
+    '/api/models',
+    '/api/engine/capabilities',
+    '/api/flux/components',
+    '/api/reference-components',
+    '/api/krea2/readiness',
+    '/api/loras',
+  ])
+  page.on('request', (read) => {
+    const path = new URL(read.url()).pathname
+    if (relevant.has(path)) requests.push(path)
+  })
+  await page.route('**/api/flux/components', async (route) => {
+    await fluxGate
+    await route.fulfill({ json: originalFlux }).catch(() => {})
+  })
+  try {
+    await page.goto('/#/studio/simple')
+    const load = page.getByRole('button', { name: '載入起始配方', exact: true })
+    const cards = page.getByRole('group', { name: '起始配方', exact: true })
+    await expect(load).toBeEnabled()
+    expect(requests.slice().sort()).toEqual(['/api/engine/capabilities', '/api/models'])
+    const fluxRequested = page.waitForRequest('**/api/flux/components')
+    await cards.getByRole('button').filter({ hasText: 'FLUX 插畫實驗' }).click()
+    await fluxRequested
+    await expect(load).toBeDisabled()
+    await cards.getByRole('button', { name: /Krea 2 Turbo/ }).click()
+    await expect(load).toBeEnabled()
+    expect(requests.slice(2)).toEqual(['/api/flux/components', '/api/krea2/readiness'])
+    releaseFlux()
+    await page
+      .getByRole('group', { name: '畫風控制任務' })
+      .getByRole('button', { name: /參考一張圖片的畫風/ })
+      .click()
+    await expect(load).toBeEnabled()
+    expect(requests.slice(4).sort()).toEqual([
+      '/api/engine/capabilities',
+      '/api/models',
+      '/api/reference-components',
+    ])
+    await load.click()
+    await expect(page.locator('#simple-prompt')).toHaveValue(/bookshop/)
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+  } finally {
+    releaseFlux()
+    await request.post('/qa/krea2?enabled=false')
+    await request.post('/qa/simple-style?enabled=false')
+  }
+})
+
 test('first creation opens simple mode, remembers selection and keeps explicit advanced URLs', async ({
   page,
   request,

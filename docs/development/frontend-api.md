@@ -21,6 +21,8 @@ requestScope.ts 的 begin 取消上一個查詢並提供 signal／isCurrent；ca
 
 App 保留設定 epoch／網址對照；各工作台分別區分清單、profile、還原等讀取，KeepAlive 離開時取消、返回時重讀，卸載後不採用晚到回覆。原引擎／模型及 restore token 檢查仍保留。作品庫清單與筆記重讀也有 scope，409 保存衝突繼續保留未保存筆記與評分。
 
+簡易工作台進入或切卡時只讀所選配方的引擎狀態與必要目錄。Checkpoint 讀模型目錄與取樣能力，LoRA 配方再讀 LoRA 目錄，單圖參考再讀參考元件。FLUX 讀分離元件，Krea 2 讀專用 readiness。未選的家族在選取後檢查；切卡或離開會取消前次讀取。資料發布前再次確認目前引擎網址，表單照原值保留。 [家族配方模組](../../frontend/src/simpleRecipeFamilies.ts) · [載入驗收](../history/changelog.md#o18)
+
 非同步讀取取消與[未保存內容保護](#unsaved-changes)分開處理；瀏覽器記憶體不是持久化草稿。
 
 ## 提交與未知結果

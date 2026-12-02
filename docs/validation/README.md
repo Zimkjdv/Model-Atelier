@@ -11,6 +11,7 @@
 | 多 LoRA 與品質條件 | [原 4 步載入](animagine-multi-lora-rtx3060.md)、[8 步順序比較](animagine-multi-lora-quality-rtx3060.md)、[單一 LoRA 強度／seed](animagine-style-strength-rtx3060.md)、[更多畫風矩陣](style-matrix-20261023.md) |
 | 固定案例與跨模型觀察 | [通用插畫四案例](general-illustration-suite-rtx3060.md)、[動漫品質基準](anime-baseline-20261023.md) |
 | 版本化清冊與 18 份已發布配方的指紋比對 | [O17 機器可讀證據](simple-recipe-registry-20261203.json)、[交付紀錄](../history/changelog.md#o17) |
+| 簡易創作按所選家族讀取及首次可操作量測 | [O18 逐次數據](simple-recipe-loading-20261203.json)、[交付紀錄](../history/changelog.md#o18) |
 | 圖生圖及 denoise 比較 | [Checkpoint 圖生圖](checkpoint-image2image-rtx3060.md)、[兩模型比較與關聯](image-comparison-rtx3060.md) |
 | 局部修補 | [一般 v1](checkpoint-inpaint-rtx3060.md)、[內側羽化 v2](inpaint-feather-rtx3060.md)、[Fooocus v3 與品質限制](fooocus-inpainting-20261023.md) |
 | Canny 原生條件及 CPU 差異 | [v1](checkpoint-canny-rtx3060.md)、[v2 同次邊緣](canny-edges-rtx3060.md)、[CPU／GPU 預覽比對](canny-preview-rtx3060.md)、[Pony v2 有序 LoRA](pony-canny-v2-20261023.md) |

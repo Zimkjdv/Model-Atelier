@@ -2,6 +2,25 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o18"></a>
+
+## 2026-12-03 · O18 簡易創作按所選家族讀取
+
+配方可用狀態、缺件、套用、進階表單和設定還原端點集中在家族模組。工作台處理選卡、編輯、未保存保護與回饋。選卡後只讀目前家族所需資料；晚到的舊回應由讀取 scope 拒絕，發佈前核對目前引擎網址。 [前端通訊契約](../development/frontend-api.md) · [家族模組](../../frontend/src/simpleRecipeFamilies.ts)
+
+以 Edge 158、1440 × 900、100 件合成資料比較 `64c5de9` 與本次版本，每版各 11 次新瀏覽器 context。從首頁進入模型庫再到簡易工作台，等待已登記的 Animagine 配方可按「載入」。 [逐次量測](../validation/simple-recipe-loading-20261203.json)
+
+| 指標（中位數） | 改前 | 改後 |
+| --- | ---: | ---: |
+| 首頁可見 ms | 127 | 117 |
+| 首頁解碼後 JS bytes | 243,908 | 243,908 |
+| 進簡易工作台到可載入 ms | 147 | 153 |
+| 同區間完成的 API 請求 | 11 | 8 |
+
+首次選中 checkpoint 時不讀 FLUX、LoRA 和參考元件目錄。共用的引擎狀態、任務、模型和取樣資料照常讀取。本機中位數未縮短。以延遲 FLUX 目錄的瀏覽器測試確認可立即切到 Krea 2 並等自己的 readiness，之後進單圖參考只補查 checkpoint、取樣與參考元件；選卡與載入合計零生成 POST。正式建置及 32 項 Edge 回歸通過，涵蓋引擎切換、離頁返回、離線、未保存轉交和原 UUID 恢復。 [瀏覽器案例](../../frontend/tests/simple-creation.spec.ts)
+
+重跑時在各版本的 `frontend` 完成正式建置，使用同一[量測腳本](../../frontend/benchmark-workspaces.mjs)執行 `node benchmark-workspaces.mjs before --recipe` 與 `node benchmark-workspaces.mjs after --recipe`。完整原始報告存於 `runtime/quality/o18-before.json` 與 `o18-after.json`。
+
 <a id="o17"></a>
 
 ## 2026-12-03 · O17 內建配方採用版本化清冊

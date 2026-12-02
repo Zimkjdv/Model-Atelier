@@ -1,0 +1,419 @@
+{
+  "browser": "158.0.4370.45",
+  "os": "win32 10.0.26300",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "viewport": "1440x900",
+  "fixture_count": 100,
+  "repeats": 11,
+  "baseline_commit": "64c5de9f2648f4ea9343816cc47b257178043ac5",
+  "condition": "Edge loopback, a new browser context per repetition; Animagine pre-registered in the synthetic engine",
+  "before": {
+    "median": {
+      "first": {
+        "ms": 127,
+        "js_requests": 1,
+        "js_decoded_bytes": 243908,
+        "js_transfer_bytes": 244208
+      },
+      "studio": {
+        "ms": 147,
+        "api_requests": 11,
+        "js_requests": 7,
+        "js_decoded_bytes": 122145,
+        "js_transfer_bytes": 124245
+      }
+    },
+    "observations": [
+      {
+        "first_ms": 171,
+        "studio_ms": 138,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 126,
+        "studio_ms": 154,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 130,
+        "studio_ms": 147,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 129,
+        "studio_ms": 160,
+        "api_requests": 13,
+        "studio_requests": [
+          "/api/flux/components",
+          "/api/settings",
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 127,
+        "studio_ms": 150,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 127,
+        "studio_ms": 145,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 133,
+        "studio_ms": 155,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 123,
+        "studio_ms": 147,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 124,
+        "studio_ms": 142,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 122,
+        "studio_ms": 144,
+        "api_requests": 11,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 128,
+        "studio_ms": 161,
+        "api_requests": 16,
+        "studio_requests": [
+          "/api/settings",
+          "/api/engine",
+          "/api/controlnets",
+          "/api/loras",
+          "/api/loras/compatibility",
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/flux/components",
+          "/api/engine/capabilities",
+          "/api/loras",
+          "/api/reference-components",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      }
+    ]
+  },
+  "after": {
+    "median": {
+      "first": {
+        "ms": 117,
+        "js_requests": 1,
+        "js_decoded_bytes": 243908,
+        "js_transfer_bytes": 244208
+      },
+      "studio": {
+        "ms": 153,
+        "api_requests": 8,
+        "js_requests": 7,
+        "js_decoded_bytes": 123205,
+        "js_transfer_bytes": 125305
+      }
+    },
+    "observations": [
+      {
+        "first_ms": 154,
+        "studio_ms": 219,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 121,
+        "studio_ms": 156,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 114,
+        "studio_ms": 235,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 122,
+        "studio_ms": 151,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 116,
+        "studio_ms": 239,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 116,
+        "studio_ms": 141,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 117,
+        "studio_ms": 142,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 116,
+        "studio_ms": 159,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 125,
+        "studio_ms": 153,
+        "api_requests": 9,
+        "studio_requests": [
+          "/api/settings",
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 115,
+        "studio_ms": 144,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      },
+      {
+        "first_ms": 126,
+        "studio_ms": 141,
+        "api_requests": 8,
+        "studio_requests": [
+          "/api/library/jobs",
+          "/api/settings",
+          "/api/engine",
+          "/api/models",
+          "/api/engine/capabilities",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031",
+          "/api/jobs/ab538f23-a8e0-582b-9c63-aee129f9f031/results",
+          "/api/settings"
+        ]
+      }
+    ]
+  }
+}

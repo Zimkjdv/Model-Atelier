@@ -5,47 +5,35 @@ import {
   onBeforeUnmount,
   onDeactivated,
   onMounted,
-  reactive,
   ref,
   nextTick,
 } from 'vue'
 import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
-import { newCreation, type CreationForm } from './creationSettings'
-import { newFlux, type FluxCatalog, type FluxForm } from './fluxSettings'
-import { krea2WorkflowId, newKrea2, type Krea2Form, type Krea2Readiness } from './krea2Settings'
 import {
   generationFieldProblems,
   fieldLabels,
   vFieldError,
-  type FieldLimits,
   type PreflightBlocker,
 } from './generationPreflight'
-import { validateProfile, type ModelProfile } from './modelProfiles'
-import type { EngineReport } from './environmentTypes'
 import { terminal, type Job } from './jobEvents'
 import { useUnsavedChanges } from './unsavedChanges'
 import {
-  matchSimpleModel,
-  simpleFluxComponents,
   simpleTemplates,
   simpleModelTemplates,
   simpleStyleTemplates,
-  simpleReferenceParts,
-  type ListedModel,
   type SimpleTemplateId,
-  type SimpleTemplate,
 } from './simpleCreation'
 import GenerationPanel from './GenerationPanel.vue'
 import PromptConverter from './PromptConverter.vue'
 import StudioPreview from './StudioPreview.vue'
 import TemplateSnapshot from './TemplateSnapshot.vue'
+import { referenceProblem } from './adapterSettings'
 import {
-  newReference,
-  referenceProblem,
-  type ReferenceForm,
-  type ReferenceCatalog,
-} from './adapterSettings'
+  restoreSimpleRecipe,
+  useSimpleRecipeFamilies,
+  type SimpleForm,
+} from './simpleRecipeFamilies'
 import type { ReferenceAsset } from './referenceSettings'
 import AssetChoices from './AssetChoices.vue'
 import SimpleStyleExample from './SimpleStyleExample.vue'
@@ -58,94 +46,48 @@ import { presetEvidence } from './presetEvidence'
 import { templateSelection, type TemplateSelection, type TemplateContext } from './templateContext'
 
 const emit = defineEmits<{
-  advanced: [
-    settings: CreationForm | FluxForm | ReferenceForm | Krea2Form,
-    selection?: TemplateSelection | null,
-  ]
+  advanced: [settings: SimpleForm, selection?: TemplateSelection | null]
   models: [category?: 'checkpoint' | 'flux' | 'lora' | 'reference']
   settings: []
   gallery: [jobId: string]
 }>()
-type Catalog = {
-  engine_url: string
-  models: ListedModel[]
-  synced_at: string | null
-  sync_error: string | null
-}
-type Capabilities = {
-  engine_url: string
-  engine_matches: boolean
-  available: boolean
-  stale: boolean
-  sampler_names: string[]
-  schedulers: string[]
-  bounds?: FieldLimits['bounds']
-}
 const selectedId = ref<SimpleTemplateId>(simpleModelTemplates[0]!.id)
 const selected = computed(() => simpleTemplates.find((item) => item.id === selectedId.value)!)
 const selectedExample = computed(() => simpleExampleFor(selectedId.value, selected.value.version))
 const variants = computed(() =>
   simpleTemplates.filter((item) => item.modelId === selected.value.modelId),
 )
-const checkpoint = reactive(newCreation())
-const flux = reactive(newFlux())
-const krea2 = reactive(newKrea2())
-const reference = reactive(newReference())
-const kreaReadiness = ref<Krea2Readiness | null>(null)
-const needsProfile = computed(
-  () => selected.value.family === 'checkpoint' || selected.value.family === 'reference',
-)
-const form = computed(() =>
-  selected.value.family === 'flux'
-    ? flux
-    : selected.value.family === 'krea2'
-      ? krea2
-      : selected.value.family === 'reference'
-        ? reference
-        : checkpoint,
-)
-function prefillDescription() {
-  Object.assign(form.value, {
-    title: selected.value.title,
-    prompt: selected.value.prompt,
-    seed: selected.value.seed,
-  })
-  if ('negative_prompt' in form.value) form.value.negative_prompt = selected.value.negative
-}
+const {
+  form,
+  checkpoint,
+  flux,
+  reference,
+  kreaReadiness,
+  needsProfile,
+  engine,
+  engineUrl,
+  capabilities,
+  profile,
+  modelFor,
+  styleLora,
+  fluxMatches,
+  referenceMatches,
+  availability: familyAvailability,
+  requirements,
+  repairCategory,
+  prefillDescription,
+  aspectRatios,
+  applyRecipe,
+  readProfile,
+  refreshInventory,
+  clearInventory,
+  generationWorkflow,
+  advancedForm,
+} = useSimpleRecipeFamilies(selected)
 prefillDescription()
-const aspectRatios = computed(() =>
-  selected.value.family === 'krea2'
-    ? (kreaReadiness.value?.sizes || []).map(([width, height]) => ({
-        label: width === height ? '1:1' : width < height ? '4:5' : '5:4',
-        width,
-        height,
-      }))
-    : [
-        {
-          label: '1:1',
-          width: selected.value.family === 'flux' ? 512 : 1024,
-          height: selected.value.family === 'flux' ? 512 : 1024,
-        },
-        { label: '3:4', width: 768, height: 1024 },
-        { label: '16:9', width: 1280, height: 720 },
-      ],
-)
 const assets = ref<ReferenceAsset[]>([])
 const uploadBusy = ref(false)
 const uploadInput = ref<HTMLInputElement | null>(null)
-const loraCatalog = ref<{
-  engine_url: string
-  loras: ListedModel[]
-  synced_at: string | null
-  sync_error: string | null
-} | null>(null)
-const referenceCatalog = ref<ReferenceCatalog | null>(null)
-const catalog = ref<Catalog | null>(null)
-const fluxCatalog = ref<FluxCatalog | null>(null)
-const engine = ref<EngineReport | null>(null)
-const capabilities = ref<Capabilities | null>(null)
-const engineUrl = ref('')
-const profile = ref<ModelProfile | null>(null)
 const loadedId = ref<SimpleTemplateId | null>(null)
 const editing = ref(false)
 const selection = computed<TemplateSelection | null>(() =>
@@ -155,6 +97,7 @@ const baseline = ref('')
 const error = ref('')
 const message = ref('')
 const loading = ref(false)
+const checking = ref(false)
 const generating = ref(false)
 const pending = ref(false)
 const saving = ref(false)
@@ -218,97 +161,8 @@ const step = computed(() =>
               : 2,
 )
 
-function requirements() {
-  const status = availability(selectedId.value)
-  if (loading.value)
-    return [{ key: 'loading', label: '正在檢查模型與引擎…', action: 'refresh' as const }]
-  if (!engine.value || engine.value.url !== engineUrl.value || !engine.value.connected)
-    return [
-      {
-        key: 'engine',
-        label: '先啟動 ComfyUI，確認連線後按「重新檢查」。',
-        action: 'settings' as const,
-      },
-    ]
-  if (selected.value.family === 'krea2')
-    return status === '可載入配方'
-      ? []
-      : [
-          {
-            key: 'krea2',
-            label: kreaReadiness.value?.message || '請重新檢查 Krea 2 的固定模型元件與節點。',
-            action: 'refresh' as const,
-          },
-        ]
-  const inventory = selected.value.family === 'flux' ? fluxCatalog.value : catalog.value
-  const items: { key: string; label: string; action: 'models' | 'refresh' | 'settings' }[] = []
-  if (!inventory?.synced_at || inventory.sync_error)
-    items.push({
-      key: 'sync',
-      label: '清單尚未同步或更新失敗，請到模型庫同步此分類。',
-      action: 'models',
-    })
-  const expected =
-    selected.value.family === 'flux'
-      ? fluxMatches.value.map((part) => ({
-          key: part.role,
-          filename: part.filename,
-          found: !!part.model,
-          listed: fluxCatalog.value?.groups[part.category]?.some(
-            (item) => item.listed && item.name === part.filename,
-          ),
-        }))
-      : [
-          {
-            key: 'checkpoint',
-            filename: selected.value.manifest!.filename,
-            found: !!modelFor(selectedId.value),
-            listed: catalog.value?.models.some(
-              (item) => item.listed && item.name === selected.value.manifest!.filename,
-            ),
-          },
-        ]
-  for (const part of expected)
-    if (!part.found)
-      items.push({
-        key: part.key,
-        label: part.listed
-          ? `${part.filename}：已列在清單，請核對版本與模型登記。`
-          : `${part.filename}：清單中尚未找到相符項目，請先安裝並同步。`,
-        action: 'models',
-      })
-  if (selected.value.task === 'lora' && !styleLora.value)
-    items.push({
-      key: 'lora',
-      label: selected.value.lora!.filename + '：請安裝固定原生鍵名版本、同步 LoRA 並核對登記。',
-      action: 'models',
-    })
-  if (selected.value.task === 'reference')
-    for (const part of referenceMatches.value)
-      if (!part.model)
-        items.push({
-          key: part.role,
-          label: part.filename + '：請同步參考元件並核對雜湊及相容系列。',
-          action: 'models',
-        })
-  if (!items.length && status !== '可載入配方')
-    items.push({ key: 'unknown', label: status + '，請重新檢查。', action: 'refresh' })
-  return items
-}
 function repair(action: 'models' | 'settings' | 'refresh') {
-  if (action === 'models')
-    emit(
-      'models',
-      !modelFor(selectedId.value) && selected.value.family !== 'flux'
-        ? 'checkpoint'
-        : selected.value.task === 'lora'
-          ? 'lora'
-          : selected.value.task === 'reference'
-            ? 'reference'
-            : selected.value.family === 'flux'
-              ? 'flux'
-              : 'checkpoint',
-    )
+  if (action === 'models') emit('models', repairCategory())
   else if (action === 'settings') emit('settings')
   else void refresh(true)
 }
@@ -342,154 +196,35 @@ async function preview(value: Job | null) {
   }
 }
 
-function modelFor(id: SimpleTemplateId) {
-  const template = simpleTemplates.find((item) => item.id === id)!
-  return template.manifest && catalog.value?.engine_url === engineUrl.value
-    ? matchSimpleModel(catalog.value.models, template.manifest, 'sdxl')
-    : undefined
+function availability(id: SimpleTemplateId) {
+  return checking.value && id === selectedId.value ? '檢查中' : familyAvailability(id)
 }
-const fluxMatches = computed(() =>
-  simpleFluxComponents.map((part) => ({
-    ...part,
-    model:
-      fluxCatalog.value?.engine_url === engineUrl.value
-        ? matchSimpleModel(
-            fluxCatalog.value.groups[part.category] || [],
-            part,
-            part.role === 'diffusion_model' ? 'flux' : undefined,
-          )
-        : undefined,
-  })),
+const canLoad = computed(
+  () => !checking.value && availability(selectedId.value) === '可載入配方' && !locked.value,
 )
-function loraFor(template: SimpleTemplate) {
-  return template.lora && loraCatalog.value?.engine_url === engineUrl.value
-    ? matchSimpleModel(loraCatalog.value.loras, template.lora, 'sdxl')
-    : undefined
-}
-const styleLora = computed(() => loraFor(selected.value))
-function referencesFor(template: SimpleTemplate) {
-  return simpleReferenceParts(template).map((part) => ({
-    ...part,
-    model:
-      referenceCatalog.value?.engine_url === engineUrl.value
-        ? matchSimpleModel(
-            referenceCatalog.value.components
-              .filter((item) => item.role === part.role && item.family === part.family)
-              .map((item) => ({ ...item, listed: item.listed === true })),
-            part,
-            part.architecture,
-          )
-        : undefined,
-  }))
-}
-const referenceMatches = computed(() => referencesFor(selected.value))
-function availability(id: SimpleTemplateId): string {
-  if (loading.value) return '檢查中'
-  if (!engine.value || engine.value.url !== engineUrl.value) return '狀態未知'
-  if (!engine.value.connected) return '引擎離線'
-  const template = simpleTemplates.find((item) => item.id === id)!
-  if (template.family === 'krea2') {
-    const status = kreaReadiness.value
-    if (!status || status.engine_url !== engineUrl.value || status.id !== krea2WorkflowId)
-      return '元件待檢查'
-    return status.ready ? '可載入配方' : '元件或節點未就緒'
-  }
-  if (template.family === 'flux') {
-    if (!fluxCatalog.value?.synced_at || fluxCatalog.value.sync_error) return '元件清單待同步'
-    return fluxMatches.value.every((part) => part.model) ? '可載入配方' : '缺少相符元件登記'
-  }
-  if (!catalog.value?.synced_at || catalog.value.sync_error) return '模型清單待同步'
-  if (!modelFor(id)) return '缺少相符模型登記'
-  if (
-    template.task === 'lora' &&
-    (!loraCatalog.value?.synced_at || loraCatalog.value.sync_error || !loraFor(template))
-  )
-    return '缺少相符 LoRA 登記'
-  if (
-    template.task === 'reference' &&
-    (!referenceCatalog.value?.synced_at ||
-      referenceCatalog.value.sync_error ||
-      referencesFor(template).some((item) => !item.model))
-  )
-    return '缺少相符參考元件'
-  return '可載入配方'
-}
-const canLoad = computed(() => availability(selectedId.value) === '可載入配方' && !locked.value)
 
 async function refresh(explicit = false) {
   if (!active || loading.value) return
   const read = reads.begin()
-  loading.value = true
+  checking.value = true
+  profiles.cancel()
   error.value = ''
   profile.value = null
   try {
-    const settings = await apiJson<{ comfy_url: string }>('settings', { signal: read.signal })
-    const results = await Promise.allSettled([
-      apiJson<EngineReport>('engine', { signal: read.signal }),
-      apiJson<Catalog>('models', { signal: read.signal }),
-      apiJson<FluxCatalog>('flux/components', { signal: read.signal }),
-      apiJson<Capabilities>('engine/capabilities' + (explicit ? '/sync' : ''), {
-        method: explicit ? 'POST' : 'GET',
-        signal: read.signal,
-      }),
-      apiJson<NonNullable<typeof loraCatalog.value>>('loras', { signal: read.signal }),
-      apiJson<ReferenceCatalog>('reference-components', { signal: read.signal }),
-      selected.value.family === 'krea2'
-        ? apiJson<Krea2Readiness>('krea2/readiness', { signal: read.signal })
-        : Promise.resolve(null),
-    ])
-    const latest = await apiJson<{ comfy_url: string }>('settings', { signal: read.signal })
+    const warning = await refreshInventory(explicit, read)
     if (!read.isCurrent()) return
-    if (latest.comfy_url !== settings.comfy_url)
-      throw new Error('引擎設定已變更，請重新檢查；目前描述已保留。')
-    engineUrl.value = latest.comfy_url
-    engine.value = results[0].status === 'fulfilled' ? results[0].value : null
-    catalog.value = results[1].status === 'fulfilled' ? results[1].value : null
-    fluxCatalog.value = results[2].status === 'fulfilled' ? results[2].value : null
-    capabilities.value = results[3].status === 'fulfilled' ? results[3].value : null
-    loraCatalog.value = results[4].status === 'fulfilled' ? results[4].value : null
-    referenceCatalog.value = results[5].status === 'fulfilled' ? results[5].value : null
-    if (selected.value.family === 'krea2')
-      kreaReadiness.value = results[6].status === 'fulfilled' ? results[6].value : null
-    if (engine.value?.diagnostics?.matches_selected_engine === false) engine.value = null
-    if (catalog.value?.engine_url !== engineUrl.value) catalog.value = null
-    if (fluxCatalog.value?.engine_url !== engineUrl.value) fluxCatalog.value = null
-    if (results.some((result) => result.status === 'rejected'))
-      error.value = '部分可用狀態讀取失敗，請重新檢查；無法確認的項目不會視為就緒。'
-    if (loadedId.value && needsProfile.value) await refreshProfile()
-    if (previewJob.value && !previewTemplateJob.value) void preview(previewJob.value)
+    error.value = warning || ''
+    if (loadedId.value && needsProfile.value) await readProfile(profiles.begin())
+    if (read.isCurrent() && previewJob.value && !previewTemplateJob.value)
+      void preview(previewJob.value)
   } catch (cause) {
     if (read.isCurrent()) {
-      engine.value = null
-      catalog.value = null
-      fluxCatalog.value = null
-      capabilities.value = null
-      kreaReadiness.value = null
+      clearInventory()
       error.value = cause instanceof Error ? cause.message : '無法讀取可用狀態。'
     }
   } finally {
-    if (read.isCurrent()) loading.value = false
+    if (read.isCurrent()) checking.value = false
   }
-}
-async function refreshProfile() {
-  const read = profiles.begin()
-  const model = modelFor(selectedId.value)
-  profile.value = null
-  if (!model) return null
-  const query = new URLSearchParams({ engine_url: engineUrl.value, name: model.name })
-  const result = validateProfile(
-    await apiJson<ModelProfile>('models/profile?' + query, { signal: read.signal }),
-  )
-  if (!read.isCurrent()) return null
-  if (
-    result.engine_url !== engineUrl.value ||
-    result.name !== model.name ||
-    result.preset?.id !== selected.value.presetId ||
-    !result.compatibility.allows_submission
-  )
-    throw new Error('模型預設與此配方不符，請到模型庫核對登記；目前內容已保留。')
-  profile.value = result
-  return result
 }
 function selectTemplate(id: SimpleTemplateId) {
   if (locked.value || loading.value || id === selectedId.value) return
@@ -507,7 +242,7 @@ function selectTemplate(id: SimpleTemplateId) {
   previewReads.cancel()
   previewTemplate.value = null
   previewTemplateJob.value = ''
-  if (selected.value.family === 'krea2') void refresh()
+  void refresh()
 }
 async function loadTemplate(edit = false) {
   if (!canLoad.value || loading.value) return
@@ -517,57 +252,9 @@ async function loadTemplate(edit = false) {
   error.value = ''
   try {
     const template = selected.value
-    if (template.family === 'flux') {
-      const parts = Object.fromEntries(
-        fluxMatches.value.map((part) => [part.role, part.model!.name]),
-      )
-      Object.assign(flux, newFlux(engineUrl.value), parts, {
-        title: template.title,
-        prompt: template.prompt,
-        seed: template.seed,
-        weight_dtype: 'fp8_e4m3fn',
-        encoder_device: 'cpu',
-      })
-    } else if (template.family === 'krea2') {
-      const [width, height] = kreaReadiness.value!.sizes[0]!
-      Object.assign(krea2, newKrea2(engineUrl.value), {
-        title: template.title,
-        prompt: template.prompt,
-        seed: template.seed,
-        width,
-        height,
-      })
-    } else {
-      const result = await refreshProfile()
-      if (!active || epoch !== templateEpoch || !result?.preset) return
-      const target = template.family === 'reference' ? reference : checkpoint
-      const inputId = reference.image_asset_id
-      Object.assign(
-        target,
-        template.family === 'reference' ? newReference() : newCreation(),
-        result.preset.settings,
-        {
-          engine_url: engineUrl.value,
-          checkpoint: result.name,
-          title: template.title,
-          prompt: template.prompt,
-          negative_prompt: template.negative,
-          seed: template.seed,
-        },
-      )
-      if (template.task === 'lora') {
-        checkpoint.loras = [
-          { name: styleLora.value!.name, enabled: true, strength_model: 1, strength_clip: 1 },
-        ]
-      }
-      if (template.task === 'reference') {
-        reference.image_asset_id = inputId
-        reference.reference_ids = inputId ? [inputId] : []
-        for (const part of referenceMatches.value)
-          reference[part.role === 'ipadapter' ? 'ipadapter_name' : 'clip_vision_name'] =
-            part.model!.name
-      }
-    }
+    const preset = needsProfile.value ? await readProfile(profiles.begin()) : null
+    if (!active || epoch !== templateEpoch) return
+    applyRecipe(template, preset)
     loadedId.value = template.id
     editing.value = edit
     baseline.value = JSON.stringify(form.value)
@@ -658,7 +345,7 @@ const fieldProblems = computed(() => {
   return problems
 })
 const readiness = computed(() => {
-  if (loading.value) return []
+  if (loading.value || checking.value) return []
   const missing = requirements()
   if (missing.length) return missing.map((item) => ({ ...item, field: '' }))
   if (!loadedId.value)
@@ -703,7 +390,7 @@ function randomSeed() {
 }
 function transfer() {
   if (!loadedId.value || locked.value || loading.value) return
-  emit('advanced', JSON.parse(JSON.stringify(form.value)), selection.value)
+  emit('advanced', advancedForm(), selection.value)
 }
 function chooseReference(id: string | null) {
   reference.image_asset_id = id
@@ -777,12 +464,7 @@ async function restoreJob(id: string) {
   error.value = ''
   const read = restores.begin()
   try {
-    const family = selected.value.family
-    const prefix = family === 'flux' || family === 'krea2' ? family + '/' : ''
-    const value = await apiJson<{
-      settings: CreationForm | FluxForm | ReferenceForm | Krea2Form
-      template_context?: TemplateContext | null
-    }>(prefix + 'jobs/' + id + '/creation-settings', { signal: read.signal })
+    const value = await restoreSimpleRecipe(selected.value.family, id, read.signal)
     if (read.isCurrent())
       emit('advanced', value.settings, templateSelection(value.template_context))
   } catch (cause) {
@@ -799,7 +481,7 @@ onMounted(() => {
 })
 onActivated(() => {
   active = true
-  if (mounted && !loading.value) void refresh()
+  if (mounted && !loading.value && !checking.value) void refresh()
 })
 onDeactivated(() => {
   active = false
@@ -810,6 +492,7 @@ onDeactivated(() => {
   previewReads.cancel()
   previewTemplateJob.value = ''
   loading.value = false
+  checking.value = false
 })
 onBeforeUnmount(() => {
   active = false
@@ -842,7 +525,7 @@ onBeforeUnmount(() => {
           <span class="simple-step-label">{{ label }}</span>
         </li>
       </ol>
-      <button class="secondary" :disabled="loading || locked" @click="refresh(true)"
+      <button class="secondary" :disabled="loading || checking || locked" @click="refresh(true)"
         >重新檢查</button
       >
     </div>
@@ -1108,19 +791,11 @@ onBeforeUnmount(() => {
           submit-target="#simple-submit"
           :form="form"
           :template-selection="selection"
-          :workflow="
-            selected.family === 'flux'
-              ? 'flux'
-              : selected.family === 'reference'
-                ? 'reference'
-                : selected.family === 'krea2'
-                  ? 'krea2'
-                  : undefined
-          "
+          :workflow="generationWorkflow"
           :field-problems="fieldProblems"
           :blockers="blockers"
           :blocked-reason="blockers[0]?.message"
-          :disabled="loading || saving || uploadBusy"
+          :disabled="loading || checking || saving || uploadBusy"
           @preview="preview"
           @submitted="submitted"
           @busy="generating = $event"
