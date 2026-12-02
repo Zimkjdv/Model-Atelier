@@ -204,19 +204,14 @@ for (const width of [1440, 390])
 
 test('missing style dependencies are explicit and repair opens their model category', async ({
   page,
+  request,
 }) => {
-  await page.route('**/api/loras', async (route) => {
-    const response = await route.fetch()
-    const body = await response.json()
-    body.loras = []
-    await route.fulfill({ json: body })
-  })
-  await page.route('**/api/reference-components', async (route) => {
-    const response = await route.fetch()
-    const body = await response.json()
-    body.components = []
-    await route.fulfill({ json: body })
-  })
+  const loras = await (await request.get('/api/loras')).json()
+  const reference = await (await request.get('/api/reference-components')).json()
+  await page.route('**/api/loras', (route) => route.fulfill({ json: { ...loras, loras: [] } }))
+  await page.route('**/api/reference-components', (route) =>
+    route.fulfill({ json: { ...reference, components: [] } }),
+  )
   await page.goto('/#/studio/simple')
   for (const [task, filename, tab] of [
     ['lora', 'pixel_art_lora_sdxl_comfy_v1.safetensors', 'LoRA'],

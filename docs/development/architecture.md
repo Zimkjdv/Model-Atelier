@@ -100,11 +100,13 @@ FLUX 文生圖與附加流程共用 `backend.schemas.Settings` 的引擎 URL 驗
 
 ### 模型與配方接入
 
-同架構的相容 checkpoint 可沿用模型庫的同步、登記及標準工作流程。內建配方由 `models/` 下的配方 JSON 提供，目前需同步核對後端 `template_context` 的 ID／版本及前端簡易模式的型別與分組。不同家族以專用工作流程定義節點圖、元件角色、允許參數與還原路徑，並透過共用的生成面板、任務及作品機制接入。 [模型登記](../../backend/catalog.py) · [後端配方解析](../../backend/template_context.py) · [簡易配方清冊](../../frontend/src/simpleCreation.ts) · [現行模型與用途](../../README.md#目前使用的模型)
+同架構的相容 checkpoint 可沿用模型庫的同步、登記及標準工作流程。內建配方的共同索引是 `models/simple-recipe-registry.json`，其 `sources` 按顯示順序列出配方檔。後端驗證 `template_id` 與 `template_version` 的組合，前端在 Vite 建置時核對同一批檔案，按 `model_id` 分組並顯示每個 ID 的最高版本。不同家族以專用工作流程定義節點圖、元件角色、允許參數與還原路徑。 [模型登記](../../backend/catalog.py) · [配方索引](../../models/simple-recipe-registry.json) · [後端清冊](../../backend/recipe_registry.py) · [前端建置核對](../../frontend/recipeCatalog.mjs)
+
+既有家族新增配方時，在索引指向的 JSON 加上新 ID、正整數版本、家族、文字與十進位 seed 字串。模型內的配方以 `model_id` 指向分組入口，省略時用自己的 ID 作為入口。Checkpoint／單圖參考配方以 `manifest_file` 指定 `models/` 下的權重清冊，並以 `presetId` 對應模型設定檔；LoRA／單圖參考再指定附加元件的清冊。FLUX／Krea 2 沿用各自固定的元件計畫。套用配方異動時重新建置前端並重啟平台，讓兩邊讀取同一版本的檔案。 [配方欄位實例](../../models/simple-creation-extra-templates-v1.json) · [畫風配方](../../models/simple-style-templates-v1.json)
 
 LoRA 模板核對固定基底與單一原生 LoRA 的 SHA256、架構及雙強度。單張圖像參考模板固定 SDXL Plus ViT-H 組合，透過 adapter API 提交。參考素材 ID 由使用者選擇，素材與預處理的不可變快照隨任務及作品保存。ReferenceStudio 的簡易轉交與任務還原均保留模板來源，草稿／交換依各專用流程的格式支援處理。 [專用流程格式](specialized-workflow-formats.md)
 
-配方內容以版本識別；變更已發佈配方時應新增版本及對應解析支援，不沿用舊版本改寫內容。Checkpoint 取樣參數目前沿用 profile，配方摘要亦涵蓋解析後參數；若 profile 改變造成起始配方變化，也需更新模板版本。歷史快照永遠讀原紀錄，不以現在的登記或證據文件取代。前端來源顯示、進階草稿與設定還原保留 ID／版本，重新生成建立新快照，不能把起始來源當作品質驗收。
+發布新版本時，以同一 ID 新增一筆較高版本，保留已發布版本的檔案路徑、配方內容與解析後的起始參數。後端以指定的版本精確查詢，找不到此組合回 422。原始來源路徑、參數及元件需求都參與 SHA256；Checkpoint profile 若改變解析後參數，舊版仍須保留原參數。歷史快照讀取原紀錄，草稿與設定還原保留 ID／版本。範例依 ID／版本配對，v2 起使用 `<id>-v<version>.png` 和同名 JSON。 [發布前後比對](../validation/simple-recipe-registry-20261203.json) · [版本相容測試](../../backend/test_template_context.py)
 
 ## 資料位置與約束
 

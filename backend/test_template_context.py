@@ -1,7 +1,9 @@
 """Recipe origin is server-authored, immutable, replay-bound and preserved offline."""
 
 import copy
+import hashlib
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,8 +12,11 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from backend import jobs, template_context
+from backend import jobs, recipe_registry, template_context
 from scripts.browser_fixture import ENGINE, fixture
+
+EXTRA_REGISTRY = 'models/simple-creation-extra-templates-v1.json'
+STYLE_REGISTRY = 'models/simple-style-templates-v1.json'
 
 
 class TemplateContextTests(unittest.TestCase):
@@ -30,8 +35,8 @@ class TemplateContextTests(unittest.TestCase):
         self.client.__exit__(None, None, None)
         self.temp.cleanup()
 
-    def checkpoint(self, name='animagine'):
-        choice = dict(template_id=name, template_version=1)
+    def checkpoint(self, name='animagine', version=1):
+        choice = dict(template_id=name, template_version=version)
         source = template_context.recipe(choice)
         self.client.put(
             '/api/models/metadata',
@@ -172,9 +177,9 @@ class TemplateContextTests(unittest.TestCase):
             jobs.update(database, job['id'], template_context=None)
 
     def test_every_new_model_recipe_has_its_own_immutable_source_and_exact_seed(self):
-        entries = json.loads(
-            (template_context.ROOT / template_context.EXTRA_REGISTRY).read_text(encoding='utf-8')
-        )['templates']
+        entries = json.loads((template_context.ROOT / EXTRA_REGISTRY).read_text(encoding='utf-8'))[
+            'templates'
+        ]
         self.assertEqual(len(entries), 12)
         self.assertEqual(
             {
@@ -206,7 +211,7 @@ class TemplateContextTests(unittest.TestCase):
                 else:
                     job = self.submit(self.checkpoint(entry['id']))
                 self.assertFalse(job['template_context']['modified'])
-                self.assertEqual(job['template_context']['source'], template_context.EXTRA_REGISTRY)
+                self.assertEqual(job['template_context']['source'], EXTRA_REGISTRY)
                 self.assertEqual(job['template_context']['selection'], source['selection'])
                 self.assertEqual(job['template_context']['baseline']['seed'], entry['seed'])
                 digests.add(job['template_context']['recipe_sha256'])
@@ -223,7 +228,7 @@ class TemplateContextTests(unittest.TestCase):
                 path = '/api/reference/generate' if id == 'style-reference' else '/api/generate'
                 job = self.submit(body, path)
                 self.assertFalse(job['template_context']['modified'])
-                self.assertEqual(job['template_context']['source'], template_context.STYLE_REGISTRY)
+                self.assertEqual(job['template_context']['source'], STYLE_REGISTRY)
                 self.assertEqual(
                     self.submit(body, path)['template_context'], job['template_context']
                 )
@@ -251,3 +256,106 @@ class TemplateContextTests(unittest.TestCase):
         body = self.checkpoint('style-reference')
         self.assertEqual(self.client.post('/api/generate', json=body).status_code, 409)
         self.assertEqual(self.client.get('/qa/state').json()['prompts'], 0)
+
+    def test_new_and_old_versions_keep_separate_snapshots_and_restore_offline(self):
+        body = self.checkpoint()
+        body['seed'] = '18446744073709551615'
+        job = self.submit(body)
+        draft = self.client.post(
+            '/api/drafts', json={key: val for key, val in body.items() if key != 'request_id'}
+        ).json()
+        self.client.post('/api/jobs/' + job['id'] + '/refresh')
+        artwork = self.client.post('/api/jobs/' + job['id'] + '/artworks').json()['imported'][0]
+
+        root = Path(self.temp.name) / 'new-release'
+        shutil.copytree(template_context.ROOT / 'models', root / 'models')
+        source = root / 'models/simple-creation-templates-v1.json'
+        original = json.loads(source.read_text(encoding='utf-8'))['templates'][0]
+        extra = root / EXTRA_REGISTRY
+        catalog = json.loads(extra.read_text(encoding='utf-8'))
+        catalog['templates'] += [
+            dict(original, version=2, prompt='Version two'),
+            dict(original, id='o17-fixture', model_id='animagine', prompt='New recipe'),
+        ]
+        extra.write_text(json.dumps(catalog, ensure_ascii=False), encoding='utf-8')
+        with patch.object(template_context, 'ROOT', root):
+            second = self.submit(self.checkpoint(version=2))['template_context']
+            self.assertEqual(second['baseline']['prompt'], 'Version two')
+            self.assertNotEqual(second['recipe_sha256'], job['template_context']['recipe_sha256'])
+            added = self.submit(self.checkpoint('o17-fixture'))['template_context']
+            self.assertFalse(added['modified'])
+            self.assertEqual(added['source'], EXTRA_REGISTRY)
+            self.assertEqual(added['baseline']['prompt'], 'New recipe')
+            unknown = body | dict(
+                template_selection=dict(template_id='animagine', template_version=3)
+            )
+            self.assertEqual(self.client.post('/api/generate', json=unknown).status_code, 422)
+            wrong_version = body | dict(template_selection=second['selection'])
+            self.assertEqual(self.client.post('/api/generate', json=wrong_version).status_code, 409)
+
+            # Ordinary SDXL checkpoint selection and submission do not require a recipe.
+            self.client.put(
+                '/api/models/metadata',
+                json=dict(
+                    engine_url=ENGINE, name='demo.safetensors', architecture='sdxl', sha256='f' * 64
+                ),
+            ).raise_for_status()
+            self.client.put(
+                '/api/models/selection',
+                json=dict(
+                    engine_url=ENGINE,
+                    name='demo.safetensors',
+                ),
+            ).raise_for_status()
+            standard = body | dict(request_id=str(uuid4()))
+            standard.pop('template_selection')
+            self.assertIsNone(self.submit(standard)['template_context'])
+
+            self.client.post('/qa/engine/offline')
+            self.assertEqual(self.submit(body)['template_context'], job['template_context'])
+            self.assertEqual(self.client.get('/api/drafts').json()[0], draft)
+            for url in (
+                f'/api/jobs/{job["id"]}/creation-settings?result=true',
+                f'/api/artworks/{artwork["id"]}/creation-settings',
+            ):
+                restored = self.client.get(url).raise_for_status().json()
+                self.assertEqual(restored['template_context'], job['template_context'])
+                self.assertEqual(restored['settings']['seed'], body['seed'])
+            self.assertEqual(job['template_context']['changed_fields'], ['seed'])
+
+
+class RecipeRegistryTests(unittest.TestCase):
+    def test_published_v1_recipes_keep_their_frozen_identity(self):
+        evidence = template_context.ROOT / 'docs/validation/simple-recipe-registry-20261203.json'
+        for published in json.loads(evidence.read_text(encoding='utf-8'))['published']:
+            with self.subTest(selection=published['selection']):
+                source = template_context.recipe(published['selection'])
+                digest = hashlib.sha256(
+                    json.dumps(
+                        source, ensure_ascii=False, sort_keys=True, separators=(',', ':')
+                    ).encode()
+                ).hexdigest()
+                self.assertEqual(source['source'], published['source'])
+                self.assertEqual(digest, published['recipe_sha256'])
+
+    def test_invalid_recipe_registry_names_the_source_and_failure(self):
+        original = template_context.ROOT / EXTRA_REGISTRY
+        cases = (
+            ('duplicate recipe', lambda rows: rows.append(rows[0])),
+            ('family', lambda rows: rows[0].update(family='unknown')),
+            (
+                'missing-weight.json',
+                lambda rows: rows[0].update(manifest_file='missing-weight.json'),
+            ),
+            ('unknown group', lambda rows: rows[0].update(model_id='no-model')),
+            ('version', lambda rows: rows[0].update(version=0)),
+        )
+        for message, change in cases:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                shutil.copytree(template_context.ROOT / 'models', root / 'models')
+                content = json.loads(original.read_text(encoding='utf-8'))
+                change(content['templates'])
+                (root / EXTRA_REGISTRY).write_text(json.dumps(content), encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, f'(?s){EXTRA_REGISTRY}.*{message}'):
+                    recipe_registry.load(root)

@@ -26,20 +26,31 @@ const images = import.meta.glob<string>('../../docs/guide/images/examples/*.png'
   query: '?url',
   import: 'default',
 })
-const recipes = import.meta.glob<string>('../../docs/guide/examples/*-v1.json', {
+const recipes = import.meta.glob<string>('../../docs/guide/examples/*-v*.json', {
   eager: true,
   query: '?url',
   import: 'default',
 })
-export const simpleExamples = Object.fromEntries(
+const simpleExamples = Object.fromEntries(
   ([...JSON.parse(source).examples, ...JSON.parse(extraSource).examples] as Example[]).map(
     (item) => [
-      item.template_id,
+      `${item.template_id}:${item.template_version}`,
       {
         ...item,
-        image: images['../../docs/guide/images/examples/' + item.template_id + '.png'],
-        download: recipes['../../docs/guide/examples/' + item.template_id + '-v1.json'],
+        image:
+          images[
+            item.template_version === 1
+              ? `../../docs/guide/images/examples/${item.template_id}.png`
+              : `../../docs/guide/images/examples/${item.template_id}-v${item.template_version}.png`
+          ],
+        download:
+          recipes[`../../docs/guide/examples/${item.template_id}-v${item.template_version}.json`],
       },
     ],
   ),
-) as Partial<Record<SimpleTemplateId, Example & { image: string; download: string }>>
+) as Partial<Record<string, Example & { image: string; download: string }>>
+
+export function simpleExampleFor(id: SimpleTemplateId, version: number) {
+  const example = simpleExamples[`${id}:${version}`]
+  return example?.image && example.download ? example : undefined
+}

@@ -4,41 +4,31 @@ import hashlib
 import json
 from copy import deepcopy
 from pathlib import Path
-from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from backend import krea2_workflows, model_profiles
+from backend import krea2_workflows, model_profiles, recipe_registry
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = 'models/simple-creation-templates-v1.json'
-EXTRA_REGISTRY = 'models/simple-creation-extra-templates-v1.json'
-STYLE_REGISTRY = 'models/simple-style-templates-v1.json'
 
 
 class Selection(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    template_id: Literal[
-        'animagine',
-        'pony',
-        'flux',
-        'krea2',
-        'animagine-cafe',
-        'animagine-adventurer',
-        'animagine-kimono',
-        'animagine-library',
-        'pony-traveler',
-        'pony-station',
-        'pony-cat',
-        'pony-city',
-        'flux-workshop',
-        'flux-island',
-        'flux-traveler',
-        'flux-robot',
-        'style-lora',
-        'style-reference',
-    ]
-    template_version: int = Field(strict=True, ge=1, le=1)
+    template_id: str = Field(strict=True, max_length=100, pattern=recipe_registry.ID)
+    template_version: int = Field(strict=True, ge=1, le=recipe_registry.MAX_VERSION)
+
+    @model_validator(mode='after')
+    def known_recipe(self):
+        self.entry()
+        return self
+
+    def entry(self):
+        entries = recipe_registry.load(ROOT)
+        key = (self.template_id, self.template_version)
+        try:
+            return entries[key]
+        except KeyError as exc:
+            raise ValueError(f'找不到配方 {self.template_id} v{self.template_version}') from exc
 
 
 def selection(value):
@@ -52,19 +42,10 @@ def matches(context, selected):
 
 
 def recipe(selected):
-    chosen = selection(selected)
-    entries = [
-        (filename, item)
-        for filename in (REGISTRY, EXTRA_REGISTRY, STYLE_REGISTRY)
-        for item in json.loads((ROOT / filename).read_text(encoding='utf-8'))['templates']
-    ]
-    filename, entry = next(
-        (filename, item)
-        for filename, item in entries
-        if item['id'] == chosen['template_id'] and item['version'] == chosen['template_version']
-    )
-    baseline = dict(prompt=entry['prompt'], seed=entry['seed'])
-    if entry['family'] == 'krea2':
+    chosen = Selection.model_validate(selected)
+    filename, entry = chosen.entry()
+    baseline = dict(prompt=entry.prompt, seed=entry.seed)
+    if entry.family == 'krea2':
         width, height = krea2_workflows.SIZES[0]
         baseline.update(width=width, height=height)
         requirements = [
@@ -76,14 +57,12 @@ def recipe(selected):
             )
         ]
         workflow = krea2_workflows.WORKFLOW_ID
-    elif entry['family'] != 'flux':
-        manifest = json.loads(
-            (ROOT / 'models' / entry['manifest_file']).read_text(encoding='utf-8')
-        )
+    elif entry.family != 'flux':
+        manifest = recipe_registry.read_model(ROOT, entry.manifest_file)
         preset = model_profiles.preset(dict(architecture='sdxl', sha256=manifest['sha256']))
         baseline.update(
             preset['settings'],
-            negative_prompt=entry['negative'],
+            negative_prompt=entry.negative,
             loras=[],
             workflow_mode='text2image',
             image_asset_id=None,
@@ -91,19 +70,14 @@ def recipe(selected):
         )
         requirements = [dict(role='checkpoint', sha256=manifest['sha256'], architecture='sdxl')]
         workflow = 'checkpoint-text2image-v1'
-        if entry.get('task') == 'lora':
-            lora = json.loads(
-                (ROOT / 'models' / entry['lora_manifest']).read_text(encoding='utf-8')
-            )
+        if entry.task == 'lora':
+            lora = recipe_registry.read_model(ROOT, entry.lora_manifest)
             baseline['loras'] = [
                 dict(name=lora['filename'], enabled=True, strength_model=1.0, strength_clip=1.0)
             ]
             requirements.append(dict(role='lora', sha256=lora['sha256'], architecture='sdxl'))
-        elif entry.get('task') == 'reference':
-            parts = [
-                json.loads((ROOT / 'models' / name).read_text(encoding='utf-8'))
-                for name in entry['reference_manifests']
-            ]
+        elif entry.task == 'reference':
+            parts = [recipe_registry.read_model(ROOT, name) for name in entry.reference_manifests]
             baseline.pop('image_asset_id')
             baseline.pop('reference_ids')
             baseline.update(
@@ -121,7 +95,7 @@ def recipe(selected):
             )
             workflow = 'checkpoint-ipadapter-reference-v1'
     else:
-        plan = json.loads((ROOT / 'models/flux1-schnell-plan.json').read_text(encoding='utf-8'))
+        plan = recipe_registry.read_model(ROOT, 'flux1-schnell-plan.json')
         requirements = [
             dict(role=part['role'], sha256=part['sha256']) for part in plan['components']
         ]
@@ -130,13 +104,13 @@ def recipe(selected):
         )
         workflow = 'flux1-schnell-text2image-v1'
     return dict(
-        selection=chosen,
-        title=entry['title'],
-        model=entry['model'],
-        family=entry['family'],
+        selection=chosen.model_dump(mode='json'),
+        title=entry.title,
+        model=entry.model,
+        family=entry.family,
         source=filename,
-        reference=entry['reference'],
-        quality_note=entry['note'],
+        reference=entry.reference,
+        quality_note=entry.note,
         workflow_id=workflow,
         baseline=baseline,
         requirements=requirements,

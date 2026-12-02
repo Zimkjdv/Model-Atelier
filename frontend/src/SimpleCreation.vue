@@ -31,10 +31,10 @@ import {
   simpleTemplates,
   simpleModelTemplates,
   simpleStyleTemplates,
-  simpleStyleLora,
   simpleReferenceParts,
   type ListedModel,
   type SimpleTemplateId,
+  type SimpleTemplate,
 } from './simpleCreation'
 import GenerationPanel from './GenerationPanel.vue'
 import PromptConverter from './PromptConverter.vue'
@@ -53,7 +53,7 @@ import referenceDemoImage from '../../docs/guide/images/examples/reference-sourc
 import SimpleExample from './SimpleExample.vue'
 import SimpleExampleImage from './SimpleExampleImage.vue'
 import UiIcon from './UiIcon.vue'
-import { simpleExamples, simpleExamplePreviews } from './simpleExamples'
+import { simpleExampleFor, simpleExamplePreviews } from './simpleExamples'
 import { presetEvidence } from './presetEvidence'
 import { templateSelection, type TemplateSelection, type TemplateContext } from './templateContext'
 
@@ -81,8 +81,9 @@ type Capabilities = {
   schedulers: string[]
   bounds?: FieldLimits['bounds']
 }
-const selectedId = ref<SimpleTemplateId>('animagine')
+const selectedId = ref<SimpleTemplateId>(simpleModelTemplates[0]!.id)
 const selected = computed(() => simpleTemplates.find((item) => item.id === selectedId.value)!)
+const selectedExample = computed(() => simpleExampleFor(selectedId.value, selected.value.version))
 const variants = computed(() =>
   simpleTemplates.filter((item) => item.modelId === selected.value.modelId),
 )
@@ -204,7 +205,9 @@ const step = computed(() =>
     ? 1
     : generating.value || pending.value
       ? 3
-      : !resultMatchesForm.value || previewTemplate.value?.selection.template_id !== loadedId.value
+      : !resultMatchesForm.value ||
+          previewTemplate.value?.selection.template_id !== loadedId.value ||
+          previewTemplate.value?.selection.template_version !== selection.value?.template_version
         ? 2
         : savedJob.value === previewJob.value?.id
           ? 4
@@ -277,7 +280,7 @@ function requirements() {
   if (selected.value.task === 'lora' && !styleLora.value)
     items.push({
       key: 'lora',
-      label: simpleStyleLora.filename + '：請安裝固定原生鍵名版本、同步 LoRA 並核對登記。',
+      label: selected.value.lora!.filename + '：請安裝固定原生鍵名版本、同步 LoRA 並核對登記。',
       action: 'models',
     })
   if (selected.value.task === 'reference')
@@ -358,13 +361,14 @@ const fluxMatches = computed(() =>
         : undefined,
   })),
 )
-const styleLora = computed(() =>
-  loraCatalog.value?.engine_url === engineUrl.value
-    ? matchSimpleModel(loraCatalog.value.loras, simpleStyleLora, 'sdxl')
-    : undefined,
-)
-const referenceMatches = computed(() =>
-  simpleReferenceParts.map((part) => ({
+function loraFor(template: SimpleTemplate) {
+  return template.lora && loraCatalog.value?.engine_url === engineUrl.value
+    ? matchSimpleModel(loraCatalog.value.loras, template.lora, 'sdxl')
+    : undefined
+}
+const styleLora = computed(() => loraFor(selected.value))
+function referencesFor(template: SimpleTemplate) {
+  return simpleReferenceParts(template).map((part) => ({
     ...part,
     model:
       referenceCatalog.value?.engine_url === engineUrl.value
@@ -376,35 +380,36 @@ const referenceMatches = computed(() =>
             part.architecture,
           )
         : undefined,
-  })),
-)
+  }))
+}
+const referenceMatches = computed(() => referencesFor(selected.value))
 function availability(id: SimpleTemplateId): string {
   if (loading.value) return '檢查中'
   if (!engine.value || engine.value.url !== engineUrl.value) return '狀態未知'
   if (!engine.value.connected) return '引擎離線'
-  if (id === 'krea2') {
+  const template = simpleTemplates.find((item) => item.id === id)!
+  if (template.family === 'krea2') {
     const status = kreaReadiness.value
     if (!status || status.engine_url !== engineUrl.value || status.id !== krea2WorkflowId)
       return '元件待檢查'
     return status.ready ? '可載入配方' : '元件或節點未就緒'
   }
-  if (simpleTemplates.find((item) => item.id === id)?.family === 'flux') {
+  if (template.family === 'flux') {
     if (!fluxCatalog.value?.synced_at || fluxCatalog.value.sync_error) return '元件清單待同步'
     return fluxMatches.value.every((part) => part.model) ? '可載入配方' : '缺少相符元件登記'
   }
   if (!catalog.value?.synced_at || catalog.value.sync_error) return '模型清單待同步'
   if (!modelFor(id)) return '缺少相符模型登記'
-  const template = simpleTemplates.find((item) => item.id === id)!
   if (
     template.task === 'lora' &&
-    (!loraCatalog.value?.synced_at || loraCatalog.value.sync_error || !styleLora.value)
+    (!loraCatalog.value?.synced_at || loraCatalog.value.sync_error || !loraFor(template))
   )
     return '缺少相符 LoRA 登記'
   if (
     template.task === 'reference' &&
     (!referenceCatalog.value?.synced_at ||
       referenceCatalog.value.sync_error ||
-      referenceMatches.value.some((item) => !item.model))
+      referencesFor(template).some((item) => !item.model))
   )
     return '缺少相符參考元件'
   return '可載入配方'
@@ -502,7 +507,7 @@ function selectTemplate(id: SimpleTemplateId) {
   previewReads.cancel()
   previewTemplate.value = null
   previewTemplateJob.value = ''
-  if (id === 'krea2') void refresh()
+  if (selected.value.family === 'krea2') void refresh()
 }
 async function loadTemplate(edit = false) {
   if (!canLoad.value || loading.value) return
@@ -852,7 +857,7 @@ onBeforeUnmount(() => {
         @click="selectTemplate(item.id)"
       >
         <SimpleExampleImage
-          v-if="simpleExamplePreviews[item.id]"
+          v-if="item.version === 1 && simpleExamplePreviews[item.id]"
           class="simple-card-image"
           :src="simpleExamplePreviews[item.id]"
           alt=""
@@ -912,11 +917,7 @@ onBeforeUnmount(() => {
     <div class="simple-workbench">
       <section class="simple-editor panel" aria-label="簡易創作設定">
         <h3>{{ selected.title }}</h3
-        ><p
-          >原配方 v{{ selected.version }}；{{
-            simpleExamples[selectedId]?.environment || selected.note
-          }}</p
-        >
+        ><p>原配方 v{{ selected.version }}；{{ selectedExample?.environment || selected.note }}</p>
         <div class="simple-load-actions">
           <button class="primary" :disabled="!canLoad || loading" @click="loadTemplate(false)">
             {{ loadedId ? '還原配方設定' : '載入起始配方' }}
@@ -1064,12 +1065,17 @@ onBeforeUnmount(() => {
           <pre>{{ JSON.stringify(form, null, 2) }}</pre>
         </details>
         <SimpleExample
-          v-if="simpleExamples[selectedId]"
+          v-if="selectedExample"
           :key="selectedId"
           :id="selectedId"
+          :version="selected.version"
           :modified="modified"
         />
-        <SimpleStyleExample v-if="selected.task" :key="selected.task" :task="selected.task" />
+        <SimpleStyleExample
+          v-if="selected.task && selected.version === 1 && selected.id === 'style-' + selected.task"
+          :key="selected.task"
+          :task="selected.task"
+        />
         <details v-if="selected.family === 'reference'" class="simple-recipe"
           ><summary>選擇其他已上傳素材</summary
           ><AssetChoices

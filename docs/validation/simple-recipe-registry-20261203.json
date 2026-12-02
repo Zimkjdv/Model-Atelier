@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-03",
+  "baseline_commit": "51526634046fdbe76ee5631b4a8c93eabed5ce0d",
+  "compared_fields": [
+    "selection",
+    "source",
+    "baseline",
+    "requirements",
+    "recipe_sha256"
+  ],
+  "published": [
+    {
+      "selection": {
+        "template_id": "animagine",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-templates-v1.json",
+      "recipe_sha256": "9628b7c17a504bb4b989490ecf24c5c1a9ed0278d60654a11f8bc461c6664925"
+    },
+    {
+      "selection": {
+        "template_id": "pony",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-templates-v1.json",
+      "recipe_sha256": "6cf80d7190fbab185c43c08854fa29f4f336e5ef265980e5c33c984025ed911e"
+    },
+    {
+      "selection": {
+        "template_id": "flux",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-templates-v1.json",
+      "recipe_sha256": "7890e8d4e60c8b17805c56512449cedf94f5ecb31b9caa5983f58a70f1207660"
+    },
+    {
+      "selection": {
+        "template_id": "krea2",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-templates-v1.json",
+      "recipe_sha256": "283b2725bc88a707c65de78c7ebcea5d24406c6dd08acc9fdee520480e404cb7"
+    },
+    {
+      "selection": {
+        "template_id": "animagine-cafe",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "d497abf096dd4f121c359049b755221c3c09664dbe8475905958fd671e27f049"
+    },
+    {
+      "selection": {
+        "template_id": "animagine-adventurer",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "1725c6b5df2426c92724fa7c31b8f50d7125645c971e2b8485ea111bf4b642f6"
+    },
+    {
+      "selection": {
+        "template_id": "animagine-kimono",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "9483de3910b9e194468251f3528c84eb6a9339170fc3f2c0f0c5f491734fc597"
+    },
+    {
+      "selection": {
+        "template_id": "animagine-library",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "91e555e2faafbb10eca7da80cf44036ee614b7013c55c933206f5f880d2e66e9"
+    },
+    {
+      "selection": {
+        "template_id": "pony-traveler",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "4b893002c50345632efbd3a1bf8968011969d9515edc13782b0c279086904f50"
+    },
+    {
+      "selection": {
+        "template_id": "pony-station",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "7ae5fa0c81916920b323d897f7333d315a52f2290500269e2a031b6876babae7"
+    },
+    {
+      "selection": {
+        "template_id": "pony-cat",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "43fd9c2642ea8a17eb72cb636dfbbdb5cab51bfda7054cf99933e361adf3c7df"
+    },
+    {
+      "selection": {
+        "template_id": "pony-city",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "6fe9e87c74ecaca8eb4682c8266b3694aa69abbd70473a6c4ce7e6eaf338fa19"
+    },
+    {
+      "selection": {
+        "template_id": "flux-workshop",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "407b220e369f0ea5e990a677cc1460bfc49cd70bc9114eace6dc6b9700ec3a4d"
+    },
+    {
+      "selection": {
+        "template_id": "flux-island",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "5956c1793ffdcac0782f28f8776d8c1b734f6ddcfb40dfcbd440cc479ccb7946"
+    },
+    {
+      "selection": {
+        "template_id": "flux-traveler",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "8273d512aa04e581ded9ec90b75602bb64248e3bd2d427db60a47d67b82f3e7b"
+    },
+    {
+      "selection": {
+        "template_id": "flux-robot",
+        "template_version": 1
+      },
+      "source": "models/simple-creation-extra-templates-v1.json",
+      "recipe_sha256": "d8c35151190e6b6c8813a14888a4dc4db711732dae9ae45fbd2120b75d0b7cef"
+    },
+    {
+      "selection": {
+        "template_id": "style-lora",
+        "template_version": 1
+      },
+      "source": "models/simple-style-templates-v1.json",
+      "recipe_sha256": "2db52c132cb937f5753fb5019c9f9b0ce1b3b4b21427875d59f96b744020af03"
+    },
+    {
+      "selection": {
+        "template_id": "style-reference",
+        "template_version": 1
+      },
+      "source": "models/simple-style-templates-v1.json",
+      "recipe_sha256": "a1f70c33891a7e6fc03d63fa571a995f77c96d24db216c2641106c833199eed4"
+    }
+  ]
+}

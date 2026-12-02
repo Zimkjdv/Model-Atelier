@@ -77,7 +77,10 @@ class Input(BaseModel):
     def verified_size(self):
         if (self.width, self.height) not in krea2_workflows.SIZES:
             raise ValueError('請選擇 Krea 2 已驗收的尺寸')
-        if self.template_selection is not None and self.template_selection.template_id != 'krea2':
+        if (
+            self.template_selection is not None
+            and self.template_selection.entry()[1].family != 'krea2'
+        ):
             raise ValueError('起始配方與 Krea 2 工作流程不符')
         return self
 

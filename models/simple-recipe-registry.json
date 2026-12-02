@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "sources": [
+    "simple-creation-templates-v1.json",
+    "simple-creation-extra-templates-v1.json",
+    "simple-style-templates-v1.json"
+  ]
+}

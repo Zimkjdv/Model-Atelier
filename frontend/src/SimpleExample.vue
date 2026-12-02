@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { simpleExamples } from './simpleExamples'
+import { simpleExampleFor } from './simpleExamples'
 import { computed, ref } from 'vue'
 import type { SimpleTemplateId } from './simpleCreation'
 import SimpleExampleImage from './SimpleExampleImage.vue'
 
-const props = defineProps<{ id: SimpleTemplateId; modified: boolean }>()
-const example = computed(() => simpleExamples[props.id])
+const props = defineProps<{ id: SimpleTemplateId; version: number; modified: boolean }>()
+const example = computed(() => simpleExampleFor(props.id, props.version))
 const open = ref(false)
 
 function onToggle(event: Event) {
@@ -38,7 +38,7 @@ function onToggle(event: Event) {
       >這是固定環境的一張成果，不保證目前環境、其他 Seed
       或題材有相同結果，也不代表指定角色或作者畫風通過。</p
     >
-    <a :href="example.download" :download="id + '-example-v1.json'"
+    <a :href="example.download" :download="id + '-example-v' + version + '.json'"
       >下載完整配方與實測紀錄（JSON）</a
     >
     <p class="footnote"

@@ -28,7 +28,7 @@
 !docs/
 !docs/guide/
 !docs/guide/examples/
-!docs/guide/examples/*-v1.json
+!docs/guide/examples/*-v*.json
 !docs/guide/images/
 !docs/guide/images/examples/
 !docs/guide/images/examples/*.png
