@@ -16,13 +16,14 @@ import animagineSource from '../../models/animagine-xl-4.0-opt.json?raw'
 import fluxSource from '../../models/flux1-schnell-plan.json?raw'
 import type { CreationForm } from './creationSettings'
 import type { FluxForm } from './fluxSettings'
+import type { Krea2Form } from './krea2Settings'
 
 type Manifest = { filename: string; sha256: string }
 export type { SimpleModelId, SimpleTemplateId } from './templateContext'
-export type SimpleFamily = 'checkpoint' | 'flux' | 'reference'
+export type SimpleFamily = 'checkpoint' | 'flux' | 'reference' | 'krea2'
 export type SimpleTransfer = {
   token: number
-  settings: CreationForm | FluxForm | ReferenceForm
+  settings: CreationForm | FluxForm | ReferenceForm | Krea2Form
   templateSelection?: TemplateSelection | null
 }
 export type SimpleTemplate = {
@@ -57,7 +58,7 @@ export const simpleTemplates: SimpleTemplate[] = [
   manifest: item.manifest_file ? manifests[item.manifest_file] : undefined,
 }))
 export const simpleModelTemplates = simpleTemplates.filter((item) =>
-  ['animagine', 'pony', 'flux'].includes(item.id),
+  ['animagine', 'pony', 'flux', 'krea2'].includes(item.id),
 )
 export const simpleStyleTemplates = simpleTemplates.filter((item) => item.task)
 export const simpleStyleLora: Manifest = JSON.parse(loraSource)

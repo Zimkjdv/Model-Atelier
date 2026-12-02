@@ -55,6 +55,7 @@ import {
 } from './inpaintSettings'
 import { imageWorkflowId } from './referenceSettings'
 import { fluxWorkflowId, type FluxForm } from './fluxSettings'
+import { krea2PendingKey, type Krea2Form } from './krea2Settings'
 import { fluxExtensionSubmission, type FluxExtensionForm } from './fluxExtensions'
 import {
   generationFamily,
@@ -68,10 +69,17 @@ import TextWorkbenchStatus from './TextWorkbenchStatus.vue'
 const props = withDefaults(
   defineProps<{
     templateSelection?: TemplateSelection | null
-    form: CreationForm | FluxForm | FluxExtensionForm | InpaintForm | ControlForm | ReferenceForm
+    form:
+      | CreationForm
+      | FluxForm
+      | FluxExtensionForm
+      | InpaintForm
+      | ControlForm
+      | ReferenceForm
+      | Krea2Form
     experiment?: ExperimentLoad | null
     specializedWorkflowId?: string
-    workflow?: 'flux' | 'flux-addon' | 'inpaint' | 'control' | 'reference'
+    workflow?: 'flux' | 'flux-addon' | 'inpaint' | 'control' | 'reference' | 'krea2'
     fieldProblems?: FieldProblems
     blockers?: PreflightBlocker[]
     blockedReason?: string
@@ -88,6 +96,7 @@ const pendingKey = {
   checkpoint: 'atelier-pending-submission',
   flux: 'atelier-pending-flux-submission',
   'flux-addon': 'atelier-pending-flux-addon-submission',
+  krea2: krea2PendingKey,
   inpaint: 'atelier-pending-inpaint-submission',
   control: 'atelier-pending-control-submission',
   reference: 'atelier-pending-reference-submission',
@@ -106,7 +115,8 @@ const missingModel = computed(() =>
           (props.workflow === 'inpaint' &&
             !('mask_asset_id' in props.form && props.form.mask_asset_id))
         : !!checkpointForm.value.reference_ids.length)
-    : !('diffusion_model' in props.form && props.form.diffusion_model),
+    : props.workflow !== 'krea2' &&
+      !('diffusion_model' in props.form && props.form.diffusion_model),
 )
 const emit = defineEmits<{
   preview: [job: Job | null]
@@ -301,6 +311,7 @@ function freezeCurrentSubmission(): Record<string, unknown> {
 }
 function frozenSubmissionDescriptor(frozen: Record<string, unknown>) {
   if (props.workflow === 'flux-addon') return fluxExtensionSubmission(frozen)
+  if (props.workflow === 'krea2') return { path: '/api/krea2/generate', body: frozen }
   // Versioned adapters choose the original endpoint from the frozen marker.
   if (props.workflow === 'control') return controlSubmission(frozen)
   if (props.workflow === 'reference') return referenceSubmission(frozen)
@@ -540,13 +551,16 @@ onBeforeUnmount(() => window.clearInterval(timer))
                   ? '圖生圖'
                   : '文生圖'
         }}
-        · {{ form.steps }} steps · {{ checkpointForm.sampler_name }} /
+        · {{ checkpointForm.steps }} steps · {{ checkpointForm.sampler_name }} /
         {{ checkpointForm.scheduler }} · CFG {{ checkpointForm.cfg }} · denoise
         {{ checkpointForm.denoise }} · 每次 1 張。工作流程與精確 seed 會保存到本機。</p
       >
-      <p v-else class="footnote"
+      <p v-else-if="'diffusion_model' in form" class="footnote"
         >FLUX.1 [schnell] · {{ form.steps }} steps · Euler / simple · CFG 1 · 每次 1
         張。完整流程與四元件快照會保存到本機；目前表單、元件檔案與引擎未自動驗證。</p
+      >
+      <p v-else class="footnote"
+        >Krea 2 Turbo · 每次生成一張。固定取樣設定、精確 Seed 與三個元件的來源快照會隨任務保存。</p
       >
       <p v-if="!imageMode && checkpointForm?.reference_ids.length" class="notice warning"
         >文生圖不使用參考素材，請先取消選取，或切換圖生圖流程。</p
@@ -773,6 +787,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
             job.status === 'failed' ||
             ((workflow === 'flux' ||
               workflow === 'flux-addon' ||
+              workflow === 'krea2' ||
               job.workflow_id === imageWorkflowId ||
               isInpaintWorkflow(job.workflow_id) ||
               isControlWorkflow(job.workflow_id) ||

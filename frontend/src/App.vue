@@ -21,9 +21,6 @@ import { generationFamily, generationNavigation } from './generationNavigation'
 import type { Job } from './jobEvents'
 import type { SimpleTransfer } from './simpleCreation'
 import type { TemplateSelection } from './templateContext'
-import type { CreationForm } from './creationSettings'
-import type { FluxForm } from './fluxSettings'
-import type { ReferenceForm } from './adapterSettings'
 import type { HostSystem as System } from './systemTypes'
 
 const SimpleCreation = lazyWorkspace(() => import('./SimpleCreation.vue'))
@@ -119,16 +116,19 @@ const creationModeItems = [
 ]
 let simpleTransferToken = 0
 function transferSimple(
-  settings: CreationForm | FluxForm | ReferenceForm,
+  settings: SimpleTransfer['settings'],
   templateSelection?: TemplateSelection | null,
 ) {
   const family =
-    'diffusion_model' in settings
-      ? 'flux'
-      : 'ipadapter_name' in settings
-        ? 'reference'
-        : 'checkpoint'
+    'workflow_id' in settings && settings.workflow_id === krea2WorkflowId
+      ? 'krea2'
+      : 'diffusion_model' in settings
+        ? 'flux'
+        : 'ipadapter_name' in settings
+          ? 'reference'
+          : 'checkpoint'
   if (!navigate('創作工作台', family)) return
+  if (family === 'krea2') krea2RestoreRequest.value = null
   const image = 'checkpoint' in settings && settings.workflow_mode === 'image2image'
   imagePurpose.value = image
   purposeRequest.value = { image, token: Date.now() }
@@ -548,6 +548,7 @@ async function testConnection() {
             @assets="navigate('參考素材')"
             @gallery="navigate('作品庫', studioMode, $event)" /><Krea2Studio
             v-else-if="page === '創作工作台' && studioMode === 'krea2'"
+            :simple-request="simpleTransfer"
             :restore-request="krea2RestoreRequest"
             @gallery="openJobGallery" /><InpaintStudio
             v-else-if="page === '創作工作台' && studioMode === 'inpaint'"

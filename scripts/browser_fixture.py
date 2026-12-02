@@ -193,6 +193,12 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
             return httpx.Response(
                 200, content=raw.getvalue(), headers={'content-type': 'image/png'}
             )
+        if state.get('krea2') and request.url.path.startswith('/object_info/'):
+            from scripts.krea2_fixture import definitions
+
+            nodes = definitions()
+            if name in nodes:
+                return httpx.Response(200, json={name: nodes[name]})
         if state.get('simple_style') and request.url.path.startswith('/object_info/'):
             if name == 'LoraLoader':
                 weight = json.loads(
@@ -406,6 +412,11 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
     @wrapper.post('/qa/simple-creation')
     def prepare_simple_creation(enabled: bool = True):
         state['simple_creation'] = enabled
+        return {'synthetic_only': True}
+
+    @wrapper.post('/qa/krea2')
+    def prepare_krea2(enabled: bool = True):
+        state['krea2'] = enabled
         return {'synthetic_only': True}
 
     style_catalogs = None

@@ -13,6 +13,7 @@ import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { newCreation, type CreationForm } from './creationSettings'
 import { newFlux, type FluxCatalog, type FluxForm } from './fluxSettings'
+import { krea2WorkflowId, newKrea2, type Krea2Form, type Krea2Readiness } from './krea2Settings'
 import {
   generationFieldProblems,
   fieldLabels,
@@ -51,13 +52,14 @@ import SimpleStyleExample from './SimpleStyleExample.vue'
 import referenceDemoImage from '../../docs/guide/images/examples/reference-source.png?url'
 import SimpleExample from './SimpleExample.vue'
 import SimpleExampleImage from './SimpleExampleImage.vue'
+import UiIcon from './UiIcon.vue'
 import { simpleExamples, simpleExamplePreviews } from './simpleExamples'
 import { presetEvidence } from './presetEvidence'
 import { templateSelection, type TemplateSelection, type TemplateContext } from './templateContext'
 
 const emit = defineEmits<{
   advanced: [
-    settings: CreationForm | FluxForm | ReferenceForm,
+    settings: CreationForm | FluxForm | ReferenceForm | Krea2Form,
     selection?: TemplateSelection | null,
   ]
   models: [category?: 'checkpoint' | 'flux' | 'lora' | 'reference']
@@ -86,13 +88,20 @@ const variants = computed(() =>
 )
 const checkpoint = reactive(newCreation())
 const flux = reactive(newFlux())
+const krea2 = reactive(newKrea2())
 const reference = reactive(newReference())
+const kreaReadiness = ref<Krea2Readiness | null>(null)
+const needsProfile = computed(
+  () => selected.value.family === 'checkpoint' || selected.value.family === 'reference',
+)
 const form = computed(() =>
   selected.value.family === 'flux'
     ? flux
-    : selected.value.family === 'reference'
-      ? reference
-      : checkpoint,
+    : selected.value.family === 'krea2'
+      ? krea2
+      : selected.value.family === 'reference'
+        ? reference
+        : checkpoint,
 )
 function prefillDescription() {
   Object.assign(form.value, {
@@ -103,15 +112,23 @@ function prefillDescription() {
   if ('negative_prompt' in form.value) form.value.negative_prompt = selected.value.negative
 }
 prefillDescription()
-const aspectRatios = computed(() => [
-  {
-    label: '1:1',
-    width: selected.value.family === 'flux' ? 512 : 1024,
-    height: selected.value.family === 'flux' ? 512 : 1024,
-  },
-  { label: '3:4', width: 768, height: 1024 },
-  { label: '16:9', width: 1280, height: 720 },
-])
+const aspectRatios = computed(() =>
+  selected.value.family === 'krea2'
+    ? (kreaReadiness.value?.sizes || []).map(([width, height]) => ({
+        label: width === height ? '1:1' : width < height ? '4:5' : '5:4',
+        width,
+        height,
+      }))
+    : [
+        {
+          label: '1:1',
+          width: selected.value.family === 'flux' ? 512 : 1024,
+          height: selected.value.family === 'flux' ? 512 : 1024,
+        },
+        { label: '3:4', width: 768, height: 1024 },
+        { label: '16:9', width: 1280, height: 720 },
+      ],
+)
 const assets = ref<ReferenceAsset[]>([])
 const uploadBusy = ref(false)
 const uploadInput = ref<HTMLInputElement | null>(null)
@@ -210,6 +227,16 @@ function requirements() {
         action: 'settings' as const,
       },
     ]
+  if (selected.value.family === 'krea2')
+    return status === '可載入配方'
+      ? []
+      : [
+          {
+            key: 'krea2',
+            label: kreaReadiness.value?.message || '請重新檢查 Krea 2 的固定模型元件與節點。',
+            action: 'refresh' as const,
+          },
+        ]
   const inventory = selected.value.family === 'flux' ? fluxCatalog.value : catalog.value
   const items: { key: string; label: string; action: 'models' | 'refresh' | 'settings' }[] = []
   if (!inventory?.synced_at || inventory.sync_error)
@@ -355,6 +382,12 @@ function availability(id: SimpleTemplateId): string {
   if (loading.value) return '檢查中'
   if (!engine.value || engine.value.url !== engineUrl.value) return '狀態未知'
   if (!engine.value.connected) return '引擎離線'
+  if (id === 'krea2') {
+    const status = kreaReadiness.value
+    if (!status || status.engine_url !== engineUrl.value || status.id !== krea2WorkflowId)
+      return '元件待檢查'
+    return status.ready ? '可載入配方' : '元件或節點未就緒'
+  }
   if (simpleTemplates.find((item) => item.id === id)?.family === 'flux') {
     if (!fluxCatalog.value?.synced_at || fluxCatalog.value.sync_error) return '元件清單待同步'
     return fluxMatches.value.every((part) => part.model) ? '可載入配方' : '缺少相符元件登記'
@@ -396,6 +429,9 @@ async function refresh(explicit = false) {
       }),
       apiJson<NonNullable<typeof loraCatalog.value>>('loras', { signal: read.signal }),
       apiJson<ReferenceCatalog>('reference-components', { signal: read.signal }),
+      selected.value.family === 'krea2'
+        ? apiJson<Krea2Readiness>('krea2/readiness', { signal: read.signal })
+        : Promise.resolve(null),
     ])
     const latest = await apiJson<{ comfy_url: string }>('settings', { signal: read.signal })
     if (!read.isCurrent()) return
@@ -408,12 +444,14 @@ async function refresh(explicit = false) {
     capabilities.value = results[3].status === 'fulfilled' ? results[3].value : null
     loraCatalog.value = results[4].status === 'fulfilled' ? results[4].value : null
     referenceCatalog.value = results[5].status === 'fulfilled' ? results[5].value : null
+    if (selected.value.family === 'krea2')
+      kreaReadiness.value = results[6].status === 'fulfilled' ? results[6].value : null
     if (engine.value?.diagnostics?.matches_selected_engine === false) engine.value = null
     if (catalog.value?.engine_url !== engineUrl.value) catalog.value = null
     if (fluxCatalog.value?.engine_url !== engineUrl.value) fluxCatalog.value = null
     if (results.some((result) => result.status === 'rejected'))
       error.value = '部分可用狀態讀取失敗，請重新檢查；無法確認的項目不會視為就緒。'
-    if (loadedId.value && selected.value.family !== 'flux') await refreshProfile()
+    if (loadedId.value && needsProfile.value) await refreshProfile()
     if (previewJob.value && !previewTemplateJob.value) void preview(previewJob.value)
   } catch (cause) {
     if (read.isCurrent()) {
@@ -421,6 +459,7 @@ async function refresh(explicit = false) {
       catalog.value = null
       fluxCatalog.value = null
       capabilities.value = null
+      kreaReadiness.value = null
       error.value = cause instanceof Error ? cause.message : '無法讀取可用狀態。'
     }
   } finally {
@@ -463,6 +502,7 @@ function selectTemplate(id: SimpleTemplateId) {
   previewReads.cancel()
   previewTemplate.value = null
   previewTemplateJob.value = ''
+  if (id === 'krea2') void refresh()
 }
 async function loadTemplate(edit = false) {
   if (!canLoad.value || loading.value) return
@@ -482,6 +522,15 @@ async function loadTemplate(edit = false) {
         seed: template.seed,
         weight_dtype: 'fp8_e4m3fn',
         encoder_device: 'cpu',
+      })
+    } else if (template.family === 'krea2') {
+      const [width, height] = kreaReadiness.value!.sizes[0]!
+      Object.assign(krea2, newKrea2(engineUrl.value), {
+        title: template.title,
+        prompt: template.prompt,
+        seed: template.seed,
+        width,
+        height,
       })
     } else {
       const result = await refreshProfile()
@@ -536,14 +585,18 @@ const blockers = computed<PreflightBlocker[]>(() => {
   if (form.value.engine_url && form.value.engine_url !== engineUrl.value)
     issues.push({ message: '配方來自不同引擎，請核對後重新載入配方。', action: 'settings' })
   if (availability(selectedId.value) !== '可載入配方')
-    issues.push({
-      message: availability(selectedId.value) + '；請在模型庫同步並核對架構及 SHA256。',
-      action: 'models',
-    })
-  if (selected.value.family !== 'flux' && loadedId.value && !profile.value)
+    issues.push(
+      selected.value.family === 'krea2'
+        ? { message: '請確認 Krea 2 所需元件與節點。', action: 'refresh' }
+        : {
+            message: availability(selectedId.value) + '；請在模型庫同步並核對架構及 SHA256。',
+            action: 'models',
+          },
+    )
+  if (needsProfile.value && loadedId.value && !profile.value)
     issues.push({ message: '模型預設尚未確認，請重新檢查。', action: 'refresh' })
   if (
-    selected.value.family !== 'flux' &&
+    needsProfile.value &&
     loadedId.value &&
     (!capabilities.value?.available ||
       capabilities.value.stale ||
@@ -553,7 +606,7 @@ const blockers = computed<PreflightBlocker[]>(() => {
     issues.push({ message: '原引擎取樣選項尚未確認或已過期，請重新檢查。', action: 'refresh' })
   if (
     loadedId.value &&
-    selected.value.family !== 'flux' &&
+    needsProfile.value &&
     modelFor(selectedId.value)?.name !== ('checkpoint' in form.value ? form.value.checkpoint : '')
   )
     issues.push({ message: '配方模型已不在相符登記中，請核對後重新載入。', action: 'models' })
@@ -592,7 +645,7 @@ const fieldProblems = computed(() => {
     c?.available && c.engine_matches && !c.stale && c.engine_url === form.value.engine_url
   const problems = generationFieldProblems(
     form.value,
-    selected.value.family !== 'flux' && reliable
+    needsProfile.value && reliable
       ? { bounds: c.bounds, samplers: c.sampler_names, schedulers: c.schedulers }
       : {},
   )
@@ -719,9 +772,10 @@ async function restoreJob(id: string) {
   error.value = ''
   const read = restores.begin()
   try {
-    const prefix = selected.value.family === 'flux' ? 'flux/' : ''
+    const family = selected.value.family
+    const prefix = family === 'flux' || family === 'krea2' ? family + '/' : ''
     const value = await apiJson<{
-      settings: CreationForm | FluxForm | ReferenceForm
+      settings: CreationForm | FluxForm | ReferenceForm | Krea2Form
       template_context?: TemplateContext | null
     }>(prefix + 'jobs/' + id + '/creation-settings', { signal: read.signal })
     if (read.isCurrent())
@@ -798,10 +852,14 @@ onBeforeUnmount(() => {
         @click="selectTemplate(item.id)"
       >
         <SimpleExampleImage
+          v-if="simpleExamplePreviews[item.id]"
           class="simple-card-image"
           :src="simpleExamplePreviews[item.id]"
           alt=""
         />
+        <span v-else class="simple-card-image simple-card-icon" aria-hidden="true">
+          <UiIcon name="studio" :size="42" />
+        </span>
         <span class="simple-card-model">{{ item.model }}</span
         ><strong>{{ item.title }}</strong> <span>{{ item.description }}</span
         ><small
@@ -935,15 +993,17 @@ onBeforeUnmount(() => {
               JSON.stringify([
                 selectedId,
                 form.engine_url,
-                'checkpoint' in form ? form.checkpoint : 'flux',
+                'checkpoint' in form ? form.checkpoint : selected.family,
               ])
             "
             :profile="
               selected.modelId === 'pony'
                 ? 'pony'
-                : selected.modelId === 'flux'
-                  ? 'flux'
-                  : 'animagine'
+                : selected.modelId === 'krea2'
+                  ? 'general'
+                  : selected.modelId === 'flux'
+                    ? 'flux'
+                    : 'animagine'
             "
             :disabled="locked"
             @apply="form.prompt = $event"
@@ -987,7 +1047,12 @@ onBeforeUnmount(() => {
         <div id="simple-submit" class="simple-submit"></div>
         <details v-if="loadedId" class="simple-recipe"
           ><summary>查看完整設定</summary>
-          <p class="footnote"
+          <p v-if="selected.family === 'krea2' && kreaReadiness" class="footnote">
+            {{ kreaReadiness.sampling.steps }} 步 · CFG {{ kreaReadiness.sampling.cfg }} ·
+            {{ kreaReadiness.sampling.sampler_name }}／{{ kreaReadiness.sampling.scheduler }} ·
+            單張生成
+          </p>
+          <p v-else class="footnote"
             >配方版本 v1 · 登記匹配不代表目前權重已驗檔；新增範例的觀察另見下方紀錄。</p
           >
           <template v-if="profile?.preset && selected.family === 'checkpoint'">
@@ -1042,7 +1107,9 @@ onBeforeUnmount(() => {
               ? 'flux'
               : selected.family === 'reference'
                 ? 'reference'
-                : undefined
+                : selected.family === 'krea2'
+                  ? 'krea2'
+                  : undefined
           "
           :field-problems="fieldProblems"
           :blockers="blockers"
@@ -1197,7 +1264,7 @@ onBeforeUnmount(() => {
 }
 .simple-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -1279,6 +1346,14 @@ onBeforeUnmount(() => {
 }
 .simple-card-image {
   height: clamp(110px, 11vw, 164px);
+}
+.simple-card-icon {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--bg);
 }
 .simple-card-model,
 .simple-card small {

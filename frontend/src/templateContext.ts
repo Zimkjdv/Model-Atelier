@@ -1,4 +1,4 @@
-export type SimpleModelId = 'animagine' | 'pony' | 'flux'
+export type SimpleModelId = 'animagine' | 'pony' | 'flux' | 'krea2'
 export type SimpleGroupId = SimpleModelId | 'style-lora' | 'style-reference'
 export type SimpleTemplateId =
   | SimpleModelId

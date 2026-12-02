@@ -26,6 +26,14 @@
       "reference": "docs/models/flux-workflow.md",
       "prompt": "An anime background illustration of a small wooden cabin beside a peaceful mountain lake, pine forest, soft morning sunlight, clean lines, gentle colors, no people.",
       "negative": "", "seed": "9007199254740993"
+    },
+    {
+      "id": "krea2", "version": 1, "title": "窗光下的靜物攝影", "model": "Krea 2 Turbo", "family": "krea2",
+      "description": "用自然語句描述靜物、材質與光線，從藍色茶壺開始。",
+      "note": "沿用 RTX 3060 實測的 Krea 2 Turbo FP8 scaled 配置。",
+      "reference": "docs/validation/krea2-runtime-20261202.md",
+      "prompt": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light.",
+      "negative": "", "seed": "594361197674106"
     }
   ]
 }

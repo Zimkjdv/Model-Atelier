@@ -58,7 +58,7 @@ test('first creation opens simple mode, remembers selection and keeps explicit a
   )
   await expect(
     page.getByRole('group', { name: '起始配方', exact: true }).getByRole('button'),
-  ).toHaveCount(3)
+  ).toHaveCount(4)
   await page.getByRole('tab', { name: '進階工作台', exact: true }).click()
   await expect(page.locator('#draft-prompt')).toBeVisible()
   await page.getByRole('navigation').getByRole('button', { name: '系統資訊', exact: true }).click()
@@ -72,6 +72,82 @@ test('first creation opens simple mode, remembers selection and keeps explicit a
   await page.goBack()
   await expect(page.locator('#draft-prompt')).toBeVisible()
   expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+})
+
+test('Krea 2 recipe checks prerequisites, recovers the original request and preserves settings', async ({
+  page,
+  request,
+}) => {
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  await request.post('/qa/krea2?enabled=false')
+  try {
+    await page.setViewportSize({ width: 390, height: 850 })
+    await page.goto('/#/studio/simple')
+    const card = page
+      .getByRole('group', { name: '起始配方', exact: true })
+      .getByRole('button', { name: /Krea 2 Turbo/ })
+    await card.click()
+    await expect(card).toContainText('元件或節點未就緒')
+    const load = page.getByRole('button', { name: '套用後修改', exact: true })
+    await expect(load).toBeDisabled()
+    await expect(page.getByRole('button', { name: '生成圖片', exact: true })).toBeDisabled()
+
+    await request.post('/qa/krea2')
+    await page.getByRole('button', { name: '重新檢查', exact: true }).click()
+    await expect(card).toContainText('可載入配方')
+    await load.click()
+    const ratios = page.getByRole('group', { name: '比例', exact: true })
+    await expect(ratios.getByRole('button')).toHaveText(['1:1', '4:5', '5:4'])
+    await ratios.getByRole('button', { name: '4:5' }).click()
+    const description = 'A blue ceramic teapot and a lemon on a white table.'
+    await page.locator('#simple-prompt').fill(description)
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+
+    const requests: Record<string, unknown>[] = []
+    await page.route('**/api/krea2/generate', async (route) => {
+      requests.push(route.request().postDataJSON())
+      const response = await route.fetch()
+      expect(response.ok()).toBeTruthy()
+      if (requests.length === 1) await route.abort()
+      else await route.fulfill({ response })
+    })
+    await page.getByRole('button', { name: '生成圖片', exact: true }).click()
+    await page.getByRole('button', { name: '恢復原提交請求', exact: true }).click()
+    await expect(page.getByRole('button', { name: '生成圖片', exact: true })).toBeEnabled()
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toEqual(requests[0])
+    expect(requests[0]).toMatchObject({
+      workflow_id: 'krea2-turbo-text2image-v1',
+      template_selection: { template_id: 'krea2', template_version: 1 },
+      prompt: description,
+      seed: '594361197674106',
+      width: 1024,
+      height: 1280,
+    })
+    const id = requests[0]!.request_id
+    await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+    await page.getByRole('button', { name: '更新任務狀態', exact: true }).click()
+    await expect(page.getByRole('img', { name: '所選任務的生成結果' })).toBeVisible()
+    await page.getByRole('button', { name: '存入作品庫', exact: true }).click()
+    await expect(page.getByRole('button', { name: '已存入作品庫', exact: true })).toBeDisabled()
+    const original = await request.get(`/api/krea2/jobs/${id}/creation-settings`)
+    expect(original.ok()).toBeTruthy()
+    expect((await original.json()).template_context).toMatchObject({
+      selection: { template_id: 'krea2', template_version: 1 },
+      modified: true,
+      changed_fields: ['height', 'prompt'],
+    })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+
+    await page.getByRole('button', { name: '帶到進階工作台', exact: true }).click()
+    await expect(page).toHaveURL(/#\/studio\/krea2$/)
+    await expect(page.getByLabel('提示詞')).toHaveValue(description)
+    await expect(page.getByLabel('固定 seed')).toHaveValue('594361197674106')
+    await expect(page.getByLabel('比例與尺寸')).toHaveValue('1024×1280')
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before + 1)
+  } finally {
+    await request.post('/qa/krea2?enabled=false')
+  }
 })
 
 test('unknown model, unavailable engine and incomplete FLUX never silently load a substitute', async ({

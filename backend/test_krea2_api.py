@@ -4,25 +4,10 @@ from uuid import uuid4
 
 import httpx
 
-from backend import jobs, krea2_api, test_api, test_flux_catalog, test_flux_workflows
+from backend import jobs, krea2_workflows, test_api, test_flux_catalog
+from scripts.krea2_fixture import definitions
 
 ENGINE = test_flux_catalog.ENGINE
-
-
-def definitions():
-    value = test_flux_workflows.definitions()
-    unet, clip, vae = (item['name'] for item in krea2_api.components())
-    value['UNETLoader']['input']['required']['unet_name'] = [[unet]]
-    value['VAELoader']['input']['required']['vae_name'] = [[vae]]
-    value['CLIPLoader'] = dict(
-        input=dict(required=dict(clip_name=[[clip]], type=[['krea2']], device=[['default']])),
-        output=['CLIP'],
-    )
-    value['ConditioningZeroOut'] = dict(
-        input=dict(required=dict(conditioning=['CONDITIONING'])), output=['CONDITIONING']
-    )
-    value['EmptyLatentImage'] = value.pop('EmptySD3LatentImage')
-    return value
 
 
 class Krea2ApiTests(unittest.TestCase):
@@ -38,6 +23,59 @@ class Krea2ApiTests(unittest.TestCase):
             height=1280,
             request_id=str(uuid4()),
         )
+
+    def test_recipe_readiness_checks_live_nodes_without_reserving_or_dispatching(self):
+        nodes = definitions()
+        remote = test_flux_catalog.remote_for(nodes)
+        with patch.object(self.host, 'http_client', return_value=remote):
+            ready = self.client.get('/api/krea2/readiness')
+            nodes['CLIPLoader']['input']['required']['clip_name'] = [[]]
+            blocked = self.client.get('/api/krea2/readiness')
+        self.assertEqual(ready.status_code, 200, ready.text)
+        self.assertTrue(ready.json()['ready'])
+        self.assertEqual(ready.json()['engine_url'], ENGINE)
+        self.assertFalse(blocked.json()['ready'])
+        self.assertIn('clip_name', blocked.json()['message'])
+        self.assertEqual(jobs.list_all(self.db), [])
+        remote.post.assert_not_awaited()
+
+    def test_krea2_recipe_is_frozen_in_jobs_and_preserved_in_drafts(self):
+        source = krea2_workflows.PLAN['generation']
+        selection = dict(template_id='krea2', template_version=1)
+        payload = self.request() | dict(
+            prompt=source['prompt'],
+            seed=source['seed'],
+            width=1024,
+            height=1024,
+            template_selection=selection,
+        )
+        remote = test_flux_catalog.remote_for(definitions())
+        remote.post.return_value = httpx.Response(
+            200,
+            json={'prompt_id': payload['request_id']},
+            request=httpx.Request('POST', ENGINE + '/prompt'),
+        )
+        with patch.object(self.host, 'http_client', return_value=remote):
+            job = self.client.post('/api/krea2/generate', json=payload)
+            replay = self.client.post('/api/krea2/generate', json=payload)
+            different_recipe = {
+                key: value for key, value in payload.items() if key != 'template_selection'
+            }
+            conflict = self.client.post('/api/krea2/generate', json=different_recipe)
+        self.assertEqual(job.status_code, 200, job.text)
+        self.assertEqual(job.json()['status'], 'queued')
+        recipe = job.json()['template_context']
+        self.assertEqual(recipe['selection'], selection)
+        self.assertFalse(recipe['modified'])
+        self.assertEqual(replay.json(), job.json())
+        self.assertEqual(conflict.status_code, 409)
+        remote.post.assert_awaited_once()
+        draft = self.client.post(
+            '/api/krea2/drafts',
+            json={key: value for key, value in payload.items() if key != 'request_id'},
+        )
+        self.assertEqual(draft.status_code, 200, draft.text)
+        self.assertEqual(draft.json()['template_selection'], selection)
 
     def test_lost_receipt_preserves_exact_workflow_and_single_dispatch(self):
         payload = self.request()

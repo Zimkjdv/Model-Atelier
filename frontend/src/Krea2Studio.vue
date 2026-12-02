@@ -6,27 +6,26 @@ import TextWorkbenchStatus from './TextWorkbenchStatus.vue'
 import TextResultActions from './TextResultActions.vue'
 import { submitOnce } from './generationRequest'
 import { mergeJob, terminal, useJobEvents, type Job } from './jobEvents'
-import { krea2WorkflowId, type Krea2Form } from './krea2Settings'
+import {
+  krea2PendingKey as pendingKey,
+  krea2WorkflowId,
+  newKrea2,
+  type Krea2Form,
+  type Krea2RestoredSettings,
+  type Krea2Workflow,
+} from './krea2Settings'
+import type { SimpleTransfer } from './simpleCreation'
+import { templateSelection } from './templateContext'
 import { createRequestScope } from './requestScope'
 import UiIcon from './UiIcon.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 
 const props = defineProps<{
   restoreRequest?: { artworkId: string; token: number } | null
+  simpleRequest?: SimpleTransfer | null
 }>()
 const emit = defineEmits<{ gallery: [jobId: string] }>()
 type Draft = Krea2Form & { id: string; revision: number }
-type Workflow = {
-  id: string
-  sizes: [number, number][]
-  sampling: {
-    steps: number
-    cfg: number
-    sampler_name: string
-    scheduler: string
-  }
-  components: { name: string }[]
-}
 type Pending = Krea2Form & { request_id: string }
 type Preview = {
   jobId: string
@@ -37,27 +36,18 @@ type Preview = {
   imported: boolean
 }
 
-const pendingKey = 'atelier-pending-krea2-submission'
 const nav = inject(generationNavigation, null)
 const reads = createRequestScope()
 const previews = createRequestScope()
 const restores = createRequestScope()
-const form = ref<Krea2Form>({
-  workflow_id: krea2WorkflowId,
-  engine_url: '',
-  title: 'Krea 2 草稿',
-  prompt: '',
-  seed: '0',
-  width: 1024,
-  height: 1024,
-})
+const form = ref(newKrea2())
 const baseline = ref(JSON.stringify(form.value))
 const dirty = computed(() => JSON.stringify(form.value) !== baseline.value)
 const randomSeed = ref(true)
 const drafts = ref<Draft[]>([])
 const draftId = ref('')
 const engine = ref('')
-const workflow = ref<Workflow | null>(null)
+const workflow = ref<Krea2Workflow | null>(null)
 const busy = ref(false)
 const error = ref('')
 const notice = ref('')
@@ -68,6 +58,7 @@ const focusedId = ref('')
 const pending = ref<Pending | null>(null)
 let active = false
 let restoredToken = 0
+let appliedSimpleToken = 0
 
 useUnsavedChanges(dirty, busy)
 
@@ -130,7 +121,7 @@ async function load() {
   try {
     const [current, description, records] = await Promise.all([
       api<{ comfy_url: string }>('settings', 'GET', undefined, request.signal),
-      api<Workflow>('krea2/workflow', 'GET', undefined, request.signal),
+      api<Krea2Workflow>('krea2/workflow', 'GET', undefined, request.signal),
       api<Draft[]>('krea2/drafts', 'GET', undefined, request.signal),
     ])
     if (!request.isCurrent()) return
@@ -160,12 +151,41 @@ function confirmReplace() {
 }
 
 function apply(value: Krea2Form, id = '', saved = false) {
-  const { workflow_id, engine_url, title, prompt, seed, width, height } = value
-  form.value = { workflow_id, engine_url, title, prompt, seed, width, height }
+  const { workflow_id, engine_url, title, prompt, seed, width, height, template_selection } = value
+  form.value = {
+    workflow_id,
+    engine_url,
+    title,
+    prompt,
+    seed,
+    width,
+    height,
+    ...(template_selection ? { template_selection } : {}),
+  }
   randomSeed.value = false
   draftId.value = id
   if (saved) baseline.value = JSON.stringify(form.value)
   notice.value = '已載入設定。'
+}
+
+function restoredForm(result: Krea2RestoredSettings) {
+  const selection = templateSelection(result.template_context)
+  return { ...result.settings, ...(selection ? { template_selection: selection } : {}) }
+}
+
+function applySimpleRequest() {
+  const request = props.simpleRequest
+  if (!active || !request || request.token === appliedSimpleToken || busy.value) return
+  appliedSimpleToken = request.token
+  const { settings } = request
+  if (!('workflow_id' in settings) || settings.workflow_id !== krea2WorkflowId) return
+  if (pending.value || !confirmReplace()) return
+  apply({
+    ...settings,
+    ...(request.templateSelection ? { template_selection: request.templateSelection } : {}),
+  })
+  error.value = ''
+  notice.value = '簡易配方已帶入 Krea 2 工作台。'
 }
 
 function chooseDraft(event: Event) {
@@ -263,7 +283,7 @@ async function loadPreview(id = completed.value?.id) {
   let image = ''
   try {
     const [original, response, manifest] = await Promise.all([
-      api<{ settings: Krea2Form }>(
+      api<Krea2RestoredSettings>(
         'krea2/jobs/' + id + '/creation-settings',
         'GET',
         undefined,
@@ -287,7 +307,7 @@ async function loadPreview(id = completed.value?.id) {
     if (preview.value) URL.revokeObjectURL(preview.value.image)
     preview.value = {
       jobId: id,
-      settings: original.settings,
+      settings: restoredForm(original),
       image,
       width: candidate.naturalWidth,
       height: candidate.naturalHeight,
@@ -332,7 +352,7 @@ async function restoreArtwork() {
   }
   const request = restores.begin()
   try {
-    const result = await api<{ settings: Krea2Form }>(
+    const result = await api<Krea2RestoredSettings>(
       'krea2/artworks/' + target.artworkId + '/creation-settings',
       'GET',
       undefined,
@@ -340,7 +360,7 @@ async function restoreArtwork() {
     )
     if (request.isCurrent()) {
       restoredToken = target.token
-      apply(result.settings)
+      apply(restoredForm(result))
     }
   } catch (cause) {
     if (request.isCurrent() && !request.signal.aborted) error.value = message(cause)
@@ -352,6 +372,7 @@ watch(
   () => void restoreArtwork(),
   { flush: 'post' },
 )
+watch([() => props.simpleRequest, busy], applySimpleRequest, { flush: 'post' })
 watch(
   () => completed.value?.id,
   (id) => void loadPreview(id),
@@ -370,6 +391,7 @@ onActivated(() => {
   } catch {
     error.value = '無法讀取原請求，請檢查瀏覽器儲存。'
   }
+  applySimpleRequest()
   const target = nav?.target.value?.job
   if (target?.workflow_id === krea2WorkflowId && !focusedId.value) rememberJob(target)
   void load()

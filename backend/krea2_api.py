@@ -19,6 +19,7 @@ from backend import (
     krea2_workflows,
     node_preflight,
     runtime_metadata,
+    template_context,
 )
 from backend.schemas import Settings
 
@@ -57,6 +58,7 @@ class Input(BaseModel):
     seed: str = Field(default='0', strict=True, pattern=r'^[0-9]{1,20}$')
     width: int = Field(default=1024, strict=True)
     height: int = Field(default=1024, strict=True)
+    template_selection: template_context.Selection | None = None
 
     @field_validator('engine_url')
     @classmethod
@@ -75,6 +77,8 @@ class Input(BaseModel):
     def verified_size(self):
         if (self.width, self.height) not in krea2_workflows.SIZES:
             raise ValueError('請選擇 Krea 2 已驗收的尺寸')
+        if self.template_selection is not None and self.template_selection.template_id != 'krea2':
+            raise ValueError('起始配方與 Krea 2 工作流程不符')
         return self
 
     def graph(self):
@@ -141,11 +145,12 @@ def restore(item, host):
     except (KeyError, TypeError, ValueError) as exc:
         raise HTTPException(422, '此工作流程無法完整還原至 Krea 2 表單。') from exc
     return dict(
-        settings=value.model_dump(),
+        settings=value.model_dump(exclude_none=True),
         sampling=krea2_workflows.SAMPLING,
         engine_matches=item['engine_url'] == host.engine_url(),
         component_metadata=item.get('component_metadata'),
         runtime_metadata=item.get('runtime_metadata'),
+        template_context=item.get('template_context'),
     )
 
 
@@ -162,6 +167,8 @@ async def submit(host, value):
             WORKFLOW_ID,
             value.engine_url,
             graph,
+        ) or not template_context.matches(
+            existing.get('template_context'), value.template_selection
         ):
             raise HTTPException(409, '此請求 ID 已用於其他工作流程')
         diagnostics.record_job('submission_recovered', existing)
@@ -186,6 +193,8 @@ async def submit(host, value):
             [],
             workflow_id=WORKFLOW_ID,
             component_metadata=metadata,
+            generation_settings=value.model_dump(exclude={'request_id', 'template_selection'}),
+            template_selection=value.template_selection,
         )
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -271,6 +280,32 @@ def install(app, host, job_lock):
             batch_size=1,
         )
 
+    @app.get('/api/krea2/readiness')
+    async def readiness():
+        engine_url = host.engine_url()
+        sample = krea2_workflows.PLAN['generation']
+        graph = krea2_workflows.build_workflow(
+            sample['prompt'], sample['seed'], *krea2_workflows.SIZES[0]
+        )
+        message = None
+        async with host.http_client(timeout=5, trust_env=False) as client:
+            try:
+                await node_preflight.validate_graph(
+                    client,
+                    engine_url,
+                    graph,
+                    label='Krea 2',
+                    outputs=OUTPUTS,
+                    link_types=LINK_TYPES,
+                )
+            except httpx.HTTPError:
+                message = '無法讀取 ComfyUI 的 Krea 2 節點。請檢查引擎連線與版本。'
+            except ValueError as exc:
+                message = str(exc)
+        if engine_url != host.engine_url():
+            message = '引擎設定已變更，請重新檢查。'
+        return dict(**description(), engine_url=engine_url, ready=message is None, message=message)
+
     @app.get('/api/krea2/drafts')
     def list_drafts():
         return drafts.list_all(host.DB, prefix=DRAFT_PREFIX)
@@ -279,7 +314,7 @@ def install(app, host, job_lock):
         try:
             return drafts.save(
                 host.DB,
-                value.model_dump(exclude={'revision'}),
+                value.model_dump(exclude={'revision'}, exclude_none=True),
                 draft_id,
                 value.revision,
                 prefix=DRAFT_PREFIX,

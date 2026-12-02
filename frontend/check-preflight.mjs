@@ -1,13 +1,20 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import ts from 'typescript'
-const code = ts.transpileModule(
-  await fs.readFile(new URL('./src/generationPreflight.ts', import.meta.url), 'utf8'),
-  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } },
-).outputText
-const { generationFieldProblems: check } = await import(
-  'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+async function source(name) {
+  return ts.transpileModule(await fs.readFile(new URL('./src/' + name, import.meta.url), 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+  }).outputText
+}
+const moduleUrl = (code) => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+const krea2Module = moduleUrl(await source('krea2Settings.ts'))
+const code = (await source('generationPreflight.ts')).replace(
+  "'./krea2Settings'",
+  JSON.stringify(krea2Module),
 )
+const { generationFieldProblems: check } = await import(moduleUrl(code))
+const { newKrea2 } = await import(krea2Module)
+assert.deepEqual(check(newKrea2()), {})
 const base = {
   title: 'Existing parameters',
   prompt: '',

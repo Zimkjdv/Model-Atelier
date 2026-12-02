@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend import model_profiles
+from backend import krea2_workflows, model_profiles
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = 'models/simple-creation-templates-v1.json'
@@ -22,6 +22,7 @@ class Selection(BaseModel):
         'animagine',
         'pony',
         'flux',
+        'krea2',
         'animagine-cafe',
         'animagine-adventurer',
         'animagine-kimono',
@@ -63,7 +64,19 @@ def recipe(selected):
         if item['id'] == chosen['template_id'] and item['version'] == chosen['template_version']
     )
     baseline = dict(prompt=entry['prompt'], seed=entry['seed'])
-    if entry['family'] != 'flux':
+    if entry['family'] == 'krea2':
+        width, height = krea2_workflows.SIZES[0]
+        baseline.update(width=width, height=height)
+        requirements = [
+            dict(role=role, expected_sha256=part['sha256'], architecture='krea2')
+            for role, part in zip(
+                ('diffusion_model', 'text_encoder', 'vae'),
+                krea2_workflows.PLAN['components'],
+                strict=True,
+            )
+        ]
+        workflow = krea2_workflows.WORKFLOW_ID
+    elif entry['family'] != 'flux':
         manifest = json.loads(
             (ROOT / 'models' / entry['manifest_file']).read_text(encoding='utf-8')
         )
@@ -137,7 +150,8 @@ def freeze(selected, settings, metadata, components, workflow_id, loras=None):
         raise ValueError('模板來源需要完整創作設定，不能附加到任意原始流程')
     source = recipe(selected)
     is_flux = 'diffusion_model' in settings
-    if (source['family'] == 'flux') != is_flux:
+    is_krea2 = workflow_id == krea2_workflows.WORKFLOW_ID
+    if (source['family'] == 'flux') != is_flux or (source['family'] == 'krea2') != is_krea2:
         raise ValueError('模板來源與目前工作流程家族不符')
     if source['family'] == 'reference' and workflow_id != source['workflow_id']:
         raise ValueError('圖片畫風模板需要專用的單張參考流程')

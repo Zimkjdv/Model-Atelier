@@ -1,4 +1,5 @@
 import type { Directive } from 'vue'
+import { krea2WorkflowId } from './krea2Settings'
 
 export type FieldProblems = Record<string, string>
 export type PreflightBlocker = { message: string; action?: 'settings' | 'models' | 'refresh' }
@@ -64,7 +65,7 @@ export function generationFieldProblems(input: object, limits: FieldLimits = {})
     for (const key of ['diffusion_model', 'clip_l', 't5xxl', 'vae']) required(key)
     if (value.clip_l && value.clip_l === value.t5xxl)
       errors.t5xxl = 'CLIP-L 與 T5 必須使用不同元件。'
-  } else required('checkpoint')
+  } else if (value.workflow_id !== krea2WorkflowId) required('checkpoint')
   if (
     value.workflow_mode === 'image2image' ||
     'mask_asset_id' in value ||

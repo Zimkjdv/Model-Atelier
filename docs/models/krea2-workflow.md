@@ -2,11 +2,14 @@
 
 `krea2-turbo-text2image-v1` 將固定 Turbo FP8 scaled、Qwen3-VL FP8 scaled 文字編碼器及 Qwen Image VAE 接入平台。可選 1024 × 1024、1024 × 1280、1280 × 1024，固定單張、8 步、CFG 1、Euler／simple。提示詞原文直接編碼，seed 使用十進位字串。 [實機基線與權重清冊](../validation/krea2-runtime-20261202.md)
 
-打開「創作工作台」的「進階工作台」，在創作方式下方點選「Krea 2 Turbo」。左側編輯提示詞、比例與 seed，欄底顯示生成狀態。右側保留上一張成圖直到新圖可顯示，下方顯示實際像素尺寸及成圖的 seed，可沿用該張的設定或匯入作品庫。從作品庫的「載入創作設定」可回到 Krea 2 表單。 [K03 交付紀錄](../history/changelog.md#k03)
+在「創作工作台」的「簡易創作」中，選擇「Krea 2 Turbo」起始配方。引擎確認三個必要元件與節點後，可載入「窗光下的靜物攝影」、編輯描述、切換比例並生成。可直接存入作品庫，或用「帶到進階工作台」帶入同一組描述、尺寸與 seed。配方來源與調整紀錄隨任務及作品保存。
+
+在「進階工作台」則可從創作方式下方點選「Krea 2 Turbo」。左側編輯提示詞、比例與 seed，欄底顯示生成狀態。右側保留上一張成圖直到新圖可顯示，下方顯示實際像素尺寸及成圖的 seed，可沿用該張的設定或匯入作品庫。從作品庫的「載入創作設定」可回到 Krea 2 表單。 [K03 交付紀錄](../history/changelog.md#k03)
 
 | 方法／路徑 | 用途 |
 | --- | --- |
 | GET `/api/krea2/workflow` | 讀取固定模型、採樣設定及尺寸 |
+| GET `/api/krea2/readiness` | 檢查目前引擎回報的固定元件及節點定義 |
 | GET／POST `/api/krea2/drafts` | 讀取與建立 Krea 2 草稿 |
 | PUT `/api/krea2/drafts/{id}` | 用 revision 更新草稿，衝突回傳 409 |
 | POST `/api/krea2/generate` | 依表單及 request_id 提交生成 |

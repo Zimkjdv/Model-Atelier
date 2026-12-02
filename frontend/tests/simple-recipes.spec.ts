@@ -76,7 +76,7 @@ for (const [model, label, path] of [
     const before = (await (await request.get('/qa/state')).json()).prompts
     await page.goto('/#/studio/simple')
     const models = page.getByRole('group', { name: '起始配方', exact: true })
-    await expect(models.getByRole('button')).toHaveCount(3)
+    await expect(models.getByRole('button')).toHaveCount(4)
     await models.getByRole('button').filter({ hasText: label }).click()
     const choices = page.getByRole('group', { name: '模型內的起始配方' })
     await expect(choices.getByRole('button')).toHaveCount(5)
