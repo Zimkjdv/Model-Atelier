@@ -1,0 +1,638 @@
+{
+  "baseline_commit": "020128a397cc4658cd02f6c227d204f61aab2772",
+  "cases": {
+    "checkpoint": {
+      "success": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "queued",
+        "job_error": null,
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": true,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_json": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕工作流程，請檢查節點與模型相容性",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕工作流程，請檢查節點與模型相容性",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "error": "synthetic rejection",
+          "node_errors": {}
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_text": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕工作流程，請檢查節點與模型相容性",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕工作流程，請檢查節點與模型相容性",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "http_status": 400,
+          "body": "synthetic plain text rejection"
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "invalid_receipt": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認；請查詢狀態，不要重新生成",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "lost_response": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認；請查詢狀態，不要重新生成",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "training_before_dispatch": {
+        "http_status": 409,
+        "detail": {
+          "message": "本機訓練正在使用運算資源，新的生成尚未提交；訓練結束後再建立新任務。",
+          "failure_info": {
+            "code": "training_busy",
+            "title": "本機訓練使用中",
+            "message": "本機訓練正在使用運算資源，生成尚未提交。",
+            "suggestions": [
+              "等待訓練結束並釋放資源，再啟動本機引擎。",
+              "此請求保留原結果；確認後明確建立新生成任務，不自動重送。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "本機訓練正在使用運算資源，新的生成尚未提交；訓練結束後再建立新任務。",
+        "failure_info": {
+          "code": "training_busy",
+          "title": "本機訓練使用中",
+          "message": "本機訓練正在使用運算資源，生成尚未提交。",
+          "suggestions": [
+            "等待訓練結束並釋放資源，再啟動本機引擎。",
+            "此請求保留原結果；確認後明確建立新生成任務，不自動重送。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": []
+      },
+      "engine_changed": {
+        "http_status": 409,
+        "detail": {
+          "message": "驗證期間引擎設定已變更，尚未提交任務；請重新載入模型庫與能力清單",
+          "failure_info": {
+            "code": "engine_changed",
+            "title": "引擎設定已變更",
+            "message": "驗證期間引擎設定已變更，任務尚未提交至任一引擎。",
+            "suggestions": [
+              "確認原引擎與目前引擎設定。",
+              "重新載入模型庫與取樣能力，確認設定後再建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "驗證期間引擎設定已變更，尚未提交任務；請重新載入模型庫與能力清單",
+        "failure_info": {
+          "code": "engine_changed",
+          "title": "引擎設定已變更",
+          "message": "驗證期間引擎設定已變更，任務尚未提交至任一引擎。",
+          "suggestions": [
+            "確認原引擎與目前引擎設定。",
+            "重新載入模型庫與取樣能力，確認設定後再建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": []
+      }
+    },
+    "flux": {
+      "success": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "queued",
+        "job_error": null,
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": true,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_json": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "error": "synthetic rejection",
+          "node_errors": {}
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_text": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "http_status": 400,
+          "body": "synthetic plain text rejection"
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "invalid_receipt": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認；請查詢原任務，不要重新生成。",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "lost_response": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認；請查詢原任務，不要重新生成。",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "training_before_dispatch": {
+        "http_status": 409,
+        "detail": {
+          "message": "本機訓練正在使用運算資源，新的生成尚未提交；訓練結束後再建立新任務。",
+          "failure_info": {
+            "code": "training_busy",
+            "title": "本機訓練使用中",
+            "message": "本機訓練正在使用運算資源，生成尚未提交。",
+            "suggestions": [
+              "等待訓練結束並釋放資源，再啟動本機引擎。",
+              "此請求保留原結果；確認後明確建立新生成任務，不自動重送。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "本機訓練正在使用運算資源，新的生成尚未提交；訓練結束後再建立新任務。",
+        "failure_info": {
+          "code": "training_busy",
+          "title": "本機訓練使用中",
+          "message": "本機訓練正在使用運算資源，生成尚未提交。",
+          "suggestions": [
+            "等待訓練結束並釋放資源，再啟動本機引擎。",
+            "此請求保留原結果；確認後明確建立新生成任務，不自動重送。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": []
+      },
+      "engine_changed": {
+        "http_status": 409,
+        "detail": {
+          "message": "驗證期間引擎設定已變更，尚未提交。",
+          "failure_info": {
+            "code": "engine_changed",
+            "title": "引擎設定已變更",
+            "message": "驗證期間引擎設定已變更，任務尚未提交至任一引擎。",
+            "suggestions": [
+              "確認原引擎與目前引擎設定。",
+              "重新載入模型庫與取樣能力，確認設定後再建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "驗證期間引擎設定已變更，尚未提交。",
+        "failure_info": {
+          "code": "engine_changed",
+          "title": "引擎設定已變更",
+          "message": "驗證期間引擎設定已變更，任務尚未提交至任一引擎。",
+          "suggestions": [
+            "確認原引擎與目前引擎設定。",
+            "重新載入模型庫與取樣能力，確認設定後再建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": []
+      }
+    },
+    "krea2": {
+      "success": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "queued",
+        "job_error": null,
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": true,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_json": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕 Krea 2 工作流程。",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕 Krea 2 工作流程。",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "error": "synthetic rejection",
+          "node_errors": {}
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_text": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕 Krea 2 工作流程。",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕 Krea 2 工作流程。",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "http_status": 400,
+          "body": "synthetic plain text rejection"
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "invalid_receipt": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認，請查詢原任務。",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "lost_response": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認，請查詢原任務。",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "training_before_dispatch": {
+        "http_status": 409,
+        "detail": {
+          "message": "本機訓練正在使用運算資源，新的生成尚未提交；訓練結束後再建立新任務。",
+          "failure_info": {
+            "code": "training_busy",
+            "title": "本機訓練使用中",
+            "message": "本機訓練正在使用運算資源，生成尚未提交。",
+            "suggestions": [
+              "等待訓練結束並釋放資源，再啟動本機引擎。",
+              "此請求保留原結果；確認後明確建立新生成任務，不自動重送。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "本機訓練正在使用運算資源，新的生成尚未提交；訓練結束後再建立新任務。",
+        "failure_info": {
+          "code": "training_busy",
+          "title": "本機訓練使用中",
+          "message": "本機訓練正在使用運算資源，生成尚未提交。",
+          "suggestions": [
+            "等待訓練結束並釋放資源，再啟動本機引擎。",
+            "此請求保留原結果；確認後明確建立新生成任務，不自動重送。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": []
+      },
+      "engine_changed": {
+        "http_status": 409,
+        "detail": {
+          "message": "驗證期間引擎設定已變更。",
+          "failure_info": {
+            "code": "engine_changed",
+            "title": "引擎設定已變更",
+            "message": "驗證期間引擎設定已變更，任務尚未提交至任一引擎。",
+            "suggestions": [
+              "確認原引擎與目前引擎設定。",
+              "重新載入模型庫與取樣能力，確認設定後再建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "驗證期間引擎設定已變更。",
+        "failure_info": {
+          "code": "engine_changed",
+          "title": "引擎設定已變更",
+          "message": "驗證期間引擎設定已變更，任務尚未提交至任一引擎。",
+          "suggestions": [
+            "確認原引擎與目前引擎設定。",
+            "重新載入模型庫與取樣能力，確認設定後再建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": []
+      }
+    },
+    "flux_image": {
+      "success": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "queued",
+        "job_error": null,
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": true,
+        "posts": [
+          "http://127.0.0.1:8188/upload/image",
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "rejected_text": {
+        "http_status": 422,
+        "detail": {
+          "message": "ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。",
+          "failure_info": {
+            "code": "workflow_rejected",
+            "title": "ComfyUI 拒絕工作流程",
+            "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+            "suggestions": [
+              "載入原設定並檢查節點、checkpoint 與取樣參數。",
+              "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+            ],
+            "node_id": null,
+            "node_type": null,
+            "exception_type": null
+          }
+        },
+        "job_status": "failed",
+        "job_error": "ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。",
+        "failure_info": {
+          "code": "workflow_rejected",
+          "title": "ComfyUI 拒絕工作流程",
+          "message": "ComfyUI 已明確拒絕工作流程；此結果未確認為顯存不足。",
+          "suggestions": [
+            "載入原設定並檢查節點、checkpoint 與取樣參數。",
+            "需要完整診斷時查看原任務 JSON，再確認設定後建立新任務。"
+          ],
+          "node_id": null,
+          "node_type": null,
+          "exception_type": null
+        },
+        "upstream_error": {
+          "http_status": 400,
+          "body": "synthetic plain text rejection"
+        },
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/upload/image",
+          "http://127.0.0.1:8188/prompt"
+        ]
+      },
+      "lost_response": {
+        "http_status": 200,
+        "detail": null,
+        "job_status": "unknown",
+        "job_error": "提交結果待確認；請查詢原任務，不要重新生成。",
+        "failure_info": null,
+        "upstream_error": null,
+        "has_receipt": false,
+        "posts": [
+          "http://127.0.0.1:8188/upload/image",
+          "http://127.0.0.1:8188/prompt"
+        ]
+      }
+    }
+  }
+}

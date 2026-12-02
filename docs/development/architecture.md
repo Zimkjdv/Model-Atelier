@@ -24,6 +24,7 @@ flowchart LR
 | backend/main.py、app_context.py | app 工廠、明確配置、啟動時初始化與引擎 HTTP 介面 |
 | core_api.py、schemas.py、各 install 函式 | 每 app 的端點／鎖、純請求型別與功能註冊 |
 | submissions、flux_workflows、專用 *_api | 完整流程／來源驗證、輸入上傳與明確提交 |
+| prompt_dispatch | 以原引擎、工作流程與 UUID 派送已驗證的任務，處理運算租約、回執及修訂更新 |
 | jobs、cancellation、stopping、progress | UUID 帳本、修訂、取消／停止、租約與歷史核對 |
 | catalog、loras、flux_catalog、control_catalog | 引擎範圍清單及登記版本／來源 |
 | template_context、簡易配方 JSON | 解析版本化配方與必要元件，計算修改欄位並保存不可變模板來源 |
@@ -93,6 +94,8 @@ FLUX 文生圖與附加流程共用 `backend.schemas.Settings` 的引擎 URL 驗
 | 修訂與過期觀察 | compare_update 核對取得觀察時的 revision；過期觀察不得覆蓋新狀態。busy 在 finally 清除，過期查詢不得改寫已離開／重新啟用的畫面 |
 
 條件複雜時用具名函式或具名判斷說明上述操作；不要把不同 workflow 的 schema、來源 hash、遮罩／邊緣驗證或專用版本合併成較寬鬆的通用提交器。公開 JSON、精確 seed 字串、localStorage key、來源快照及原始 bytes 下載均屬相容契約。
+
+Checkpoint、FLUX 與 Krea 2 各自完成預檢、上傳與 `submitting` 狀態寫入，再由共用派送模組使用凍結的 workflow、UUID 和原引擎送出。收到有效 UUID 的回執時寫入 `queued`，回執無效或結果不明時寫入 `unknown`，兩者皆核對原 revision。引擎拒絕與訓練租約衝突沿用各家族的錯誤回應及保存內容。 [O19 基線與驗收](../history/changelog.md#o19)
 
 起始模板來源為選填的 `template_selection`（固定 ID／版本），不接受客戶端自填驗收文字。`jobs.reserve` 在新 UUID 交易中凍結由 `template_context` 解析的原配方、元件要求、證據文件、配方 SHA256 及實際修改欄位，與 workflow／模型快照同時保存。來源也納入同 UUID 一致性比對；原任務恢復先返回舊紀錄，不重新解析目前配方。任務更新不能覆寫 `template_context`，作品保存複製原快照。這是 JSON 的選填擴充，不需 SQLite 遷移，也不回填舊任務或作品。
 

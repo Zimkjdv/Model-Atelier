@@ -13,6 +13,7 @@ from backend import (
     node_preflight,
     cancellation,
     compute_lease,
+    prompt_dispatch,
     drafts,
     failures,
     flux_catalog,
@@ -336,40 +337,23 @@ async def submit(host, value):
             except ValueError as exc:
                 fail(422, str(exc))
         job = cancellation.persist(host, job, status='submitting', preflight_warnings=[WARNING])
-        try:
-            async with compute_lease.dispatch(host.ROOT, value.engine_url):
-                response = await client.post(
-                    value.engine_url + '/prompt',
-                    json=dict(
-                        prompt=graph,
-                        prompt_id=job_id,
-                        client_id=job_id,
-                        extra_data=dict(model_atelier_job_id=job_id),
-                    ),
-                )
-            if response.status_code == 400:
-                try:
-                    rejected = response.json()
-                except ValueError:
-                    rejected = dict(http_status=400, body=response.text)
-                fail(
-                    422,
-                    'ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。',
-                    'workflow_rejected',
-                    upstream_error=rejected,
-                )
-            response.raise_for_status()
-            result = response.json()
-            prompt_id = str(UUID(result['prompt_id']))
-        except compute_lease.ComputeBusy as exc:
-            fail(409, str(exc), 'training_busy')
-        except (httpx.HTTPError, ValueError, KeyError, TypeError):
-            return jobs.compare_update(
-                host.DB, job, status='unknown', error='提交結果待確認；請查詢原任務，不要重新生成。'
-            )[0]
-        return jobs.compare_update(
-            host.DB, job, status='queued', prompt_id=prompt_id, submission=result
-        )[0]
+
+        def reject(rejected):
+            fail(
+                422,
+                'ComfyUI 拒絕 FLUX 工作流程；完整錯誤保存在原任務。',
+                'workflow_rejected',
+                upstream_error=rejected,
+            )
+
+        return await prompt_dispatch.submit(
+            host,
+            client,
+            job,
+            fail=fail,
+            reject=reject,
+            unknown_message='提交結果待確認；請查詢原任務，不要重新生成。',
+        )
 
 
 def install(app, host, job_lock):

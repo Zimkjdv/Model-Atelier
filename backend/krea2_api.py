@@ -18,6 +18,7 @@ from backend import (
     jobs,
     krea2_workflows,
     node_preflight,
+    prompt_dispatch,
     runtime_metadata,
     template_context,
 )
@@ -236,40 +237,23 @@ async def submit(host, value):
         if observation['execution_device']['status'] == 'unavailable':
             fail(409, '原 ComfyUI 回報執行裝置不可用。', 'execution_device_unavailable')
         job = cancellation.persist(host, job, status='submitting')
-        try:
-            async with compute_lease.dispatch(host.ROOT, value.engine_url):
-                response = await client.post(
-                    value.engine_url + '/prompt',
-                    json=dict(
-                        prompt=graph,
-                        prompt_id=job_id,
-                        client_id=job_id,
-                        extra_data=dict(model_atelier_job_id=job_id),
-                    ),
-                )
-            if response.status_code == 400:
-                try:
-                    upstream_error = response.json()
-                except ValueError:
-                    upstream_error = dict(http_status=400, body=response.text)
-                fail(
-                    422,
-                    'ComfyUI 拒絕 Krea 2 工作流程。',
-                    'workflow_rejected',
-                    upstream_error=upstream_error,
-                )
-            response.raise_for_status()
-            receipt = response.json()
-            prompt_id = str(UUID(receipt['prompt_id']))
-        except compute_lease.ComputeBusy as exc:
-            fail(409, str(exc), 'training_busy')
-        except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
-            return jobs.compare_update(
-                host.DB, job, status='unknown', error='提交結果待確認，請查詢原任務。'
-            )[0]
-        return jobs.compare_update(
-            host.DB, job, status='queued', prompt_id=prompt_id, submission=receipt
-        )[0]
+
+        def reject(rejected):
+            fail(
+                422,
+                'ComfyUI 拒絕 Krea 2 工作流程。',
+                'workflow_rejected',
+                upstream_error=rejected,
+            )
+
+        return await prompt_dispatch.submit(
+            host,
+            client,
+            job,
+            fail=fail,
+            reject=reject,
+            unknown_message='提交結果待確認，請查詢原任務。',
+        )
 
 
 def install(app, host, job_lock):
