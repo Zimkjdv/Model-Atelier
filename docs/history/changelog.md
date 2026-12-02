@@ -2,6 +2,51 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o20"></a>
+
+## 2026-12-03 · O20 平台啟動與模型冷暖載入量測
+
+在 Windows 11 build 26300、Core i7-13700K、63.69 GiB RAM、RTX 4080 上分開量測平台 Python、隔離 ComfyUI HTTP 與獨立 FLUX worker。引擎為 ComfyUI 0.34.0（`15eb748`）、Torch 2.14.0+cu130、NVIDIA 驅動 617.42，使用 DynamicVRAM 與兩條非同步權重卸載串流。 [逐次樣本、固定 workflow 與七份權重 SHA256](../validation/model-loading-20261203.json)
+
+**O20-01　平台與配方。** 以 Python 3.12.10 各啟動五個新程序。直接匯入 `backend.main`（含 app 與 188 條路由）的中位數為 **557.186 ms**，五次都無 Torch 匯入。從啟動 Uvicorn 程序到 `/api/health` 可用為 **1,225.274 ms**。暖檔測試各做五組，每組 30 次，以每次平均取組間中位數。Krea 2 為 0.0029 ms、Animagine 0.0625 ms、單圖參考 0.1869 ms、FLUX 0.0909 ms。Krea 2 量到的是暖路徑的記憶體存取；沒有再拆平台匯入或配方讀取路徑。
+
+**O20-02　首張、重複、改 seed 與切回。** 分別以 Krea 2、FLUX 作為新引擎首張。Krea 2 Turbo FP8 scaled 固定 1024 × 1024、8 步及預設編碼器裝置；FLUX.1 [schnell] 固定 512 × 512、4 步、FP8 e4m3fn 主模型及 CPU 編碼。兩邊均用 CFG 1、Euler／simple，每家族沿用同一提示詞與尺寸，換圖只變 seed。每次啟動前讀完七份權重以核對 SHA256，OS 檔案快取狀態未知。「首張」表示新引擎上的第一次生成。以下秒數從 ComfyUI `POST /prompt` 到經 `/view` 取得並解碼 PNG，包含 `/history` 輪詢。引擎事件時間另存 JSON。
+
+| 順序與模型 | 新引擎首張 | 首次切入另一模型 | 同圖重複 | 同模型改 seed | 切回並用新 seed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Krea 2 先跑 · Krea 2 | 16.640 | — | 0.031 | 9.172 | 16.563 |
+| Krea 2 先跑 · FLUX | — | 31.438 | 0.016 | 1.453 | 30.797 |
+| FLUX 先跑 · FLUX | 29.078 | — | 0.016 | 1.453 | 30.078 |
+| FLUX 先跑 · Krea 2 | — | 16.610 | 0.032 | 9.172 | 16.766 |
+
+工作流程完全相同時命中 9 個節點，重用相同 PNG 和像素。只改 seed 時命中 6 個節點，取樣器重新執行且像素雜湊改變；FLUX 的兩個 `CLIPTextEncode` 都命中。預設設定下兩種順序切回模型皆命中 0 個節點。24 張輸出均核對尺寸、PNG 讀取及 SHA256，並保存節點 ID、類型、程序樹 RSS、主機 RAM 與整卡 VRAM 的取樣最高值。
+
+**O20-03　分段與單變因試驗。** 原 F02 獨立 worker 重測總計 26.797 秒，其中正向／空提示 CPU 編碼 7.34／7.16 秒、主模型載入約 6.00 秒、四步取樣 3.69 秒。worker 先編碼並在模型階段之間明確卸載。平台使用的 HTTP 引擎在同模型改 seed 時可重用編碼，F02 的時間只能說明該獨立配置的階段成本。 [F02 隔離與測量方式](../models/flux-runtime-observation.md)
+
+在 Krea 2 先跑的順序中，試將原生 RAM 快取對非作用中項目保留的可用 RAM 門檻由約 63.69 GiB 調為 10 GiB，作用中門檻仍約 6.37 GiB。試驗與同順序預設組的八份 workflow SHA256、尺寸與解碼像素雜湊全部相同。
+
+| 同順序比較 | 預設 | 10 GiB 試驗 |
+| --- | ---: | ---: |
+| 切回 Krea 2（秒／命中節點） | 16.563／0 | 13.656／3 |
+| 切回 FLUX（秒／命中節點） | 30.797／0 | 9.578／4 |
+| 整輪主機 RAM 取樣最高值（GiB） | 50.27 | 56.33 |
+| 整輪引擎程序樹 RSS 取樣最高值（GiB） | 29.66 | 36.56 |
+| 整輪整卡 VRAM 取樣最高值（GiB） | 14.81 | 14.80 |
+
+FLUX 切回時保留了兩段文字編碼，主模型及 VAE 仍需重新載入。Krea 2 切回時保留正向編碼、零條件及初始 latent。因試驗只覆蓋單台約 64 GiB 主機、單次順序，且主機 RAM 取樣最高值增加約 6.06 GiB，正式啟動維持預設。RAM 與整卡顯存數字包含其他程序，約每兩秒取樣，適用於本輪觀察。
+
+從專案根目錄依序重跑。模型量測使用已安裝的固定七份權重與獨立 loopback 引擎，由工具持有運算租約。先結束手上的生成或訓練並停止受管理引擎。若 ComfyUI 根目錄存在會自動載入的 `extra_model_paths.yaml`，工具會拒絕執行，以免其他路徑的同名權重蓋過固定檔。逐次 JSON、圖與日誌存於 `runtime/o20/`，F02 存於 `runtime/flux-runtime-checks/`。 [量測工具](../../scripts/benchmark_loading.py)
+
+```powershell
+.\.venv\Scripts\python.exe -B -m scripts.benchmark_loading platform
+.\.venv\Scripts\python.exe -B -m scripts.benchmark_loading models --first krea2
+.\.venv\Scripts\python.exe -B -m scripts.benchmark_loading models --first flux
+.\.venv\Scripts\python.exe -B -m scripts.benchmark_loading models --first krea2 --inactive-headroom-gib 10
+.\.venv\Scripts\python.exe -B -m scripts.verify_flux_runtime --run
+```
+
+量測工具、FLUX 分段、Krea 2 API 及文件連結共 14 項後端測試通過。文件實際連結、變更檔案 Ruff 格式與靜態檢查也通過。
+
 <a id="o19"></a>
 
 ## 2026-12-03 · O19 共用 ComfyUI 派送與回執

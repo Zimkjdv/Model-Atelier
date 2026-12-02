@@ -1,0 +1,1047 @@
+{
+  "schema_version": 1,
+  "measured_on": "2026-12-03",
+  "application_base_commit": "091c9595ad8751d4f795f91a7e23c07ecd1a0927",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "platform_python": "3.12.10",
+    "cpu": "Intel Core i7-13700K",
+    "host_ram_bytes": 68388212736,
+    "gpu": "cuda:0 NVIDIA GeForce RTX 4080 : cudaMallocAsync",
+    "vram_bytes": 17170956288,
+    "driver": "617.42",
+    "comfyui_version": "0.34.0",
+    "comfyui_revision": "15eb748b3ec5f8a0a2d470b7fb280e2d7579f916",
+    "torch": "2.14.0+cu130",
+    "dynamic_vram": true,
+    "async_weight_offload_streams": 2
+  },
+  "platform": {
+    "raw_record": "runtime/o20/platform-ae87c264-92df-489a-acca-1178b115685b",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "import_backend": {
+      "samples_ms": [
+        545.348,
+        557.186,
+        572.681,
+        547.872,
+        558.484
+      ],
+      "median_ms": 557.186
+    },
+    "import_details": [
+      {
+        "ms": 545.348,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 557.186,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 572.681,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 547.872,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 558.484,
+        "routes": 188,
+        "torch_imported": false
+      }
+    ],
+    "startup_to_health": {
+      "samples_ms": [
+        1290.202,
+        1245.806,
+        1214.767,
+        1225.274,
+        1220.984
+      ],
+      "median_ms": 1225.274
+    },
+    "recipe_ms_per_call": {
+      "krea2": {
+        "samples_ms": [
+          0.0035,
+          0.0029,
+          0.0031,
+          0.0028,
+          0.0028
+        ],
+        "median_ms": 0.0029
+      },
+      "animagine": {
+        "samples_ms": [
+          0.0692,
+          0.0644,
+          0.0625,
+          0.0624,
+          0.0613
+        ],
+        "median_ms": 0.0625
+      },
+      "style-reference": {
+        "samples_ms": [
+          0.1843,
+          0.2165,
+          0.203,
+          0.1839,
+          0.1869
+        ],
+        "median_ms": 0.1869
+      },
+      "flux": {
+        "samples_ms": [
+          0.0921,
+          0.0792,
+          0.0909,
+          0.0872,
+          0.0981
+        ],
+        "median_ms": 0.0909
+      }
+    },
+    "repetitions_per_recipe_group": 30
+  },
+  "isolated_comfy_http": {
+    "timer": "From HTTP POST /prompt to decoded PNG returned by /view; includes history polling.",
+    "filesystem_cache": "Unknown; weights were fully read to verify SHA256 before each engine launch.",
+    "sampling": "Before submission and about every two seconds while awaiting history. Host RAM and device VRAM include other activity; process-tree RSS sums resident bytes and can include shared pages.",
+    "default_cache_headroom_gib": [
+      6.369148635864258,
+      63.69148635864258
+    ],
+    "weights_verified_before_each_run": {
+      "krea2": [
+        {
+          "path": "diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+          "sha256": "eb4dd8c612cfd10f64f25b057e6e6bbcb5737c94a7372177e456dbf7579502f1",
+          "size_bytes": 13141730784
+        },
+        {
+          "path": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "sha256": "54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094",
+          "size_bytes": 5242467968
+        },
+        {
+          "path": "vae/qwen_image_vae.safetensors",
+          "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f",
+          "size_bytes": 253806246
+        }
+      ],
+      "flux": [
+        {
+          "path": "flux1-schnell.safetensors",
+          "sha256": "9403429e0052277ac2a87ad800adece5481eecefd9ed334e1f348723621d2a0a",
+          "size_bytes": 23782506688
+        },
+        {
+          "path": "ae.safetensors",
+          "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+          "size_bytes": 335304388
+        },
+        {
+          "path": "clip_l.safetensors",
+          "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd",
+          "size_bytes": 246144152
+        },
+        {
+          "path": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+          "sha256": "a498f0485dc9536735258018417c3fd7758dc3bccc0a645feaa472b34955557a",
+          "size_bytes": 5157348688
+        }
+      ]
+    },
+    "fixed_workflows": {
+      "krea2": {
+        "base_seed": "594361197674106",
+        "workflow": {
+          "1": {
+            "class_type": "UNETLoader",
+            "inputs": {
+              "unet_name": "krea2_turbo_fp8_scaled.safetensors",
+              "weight_dtype": "default"
+            }
+          },
+          "2": {
+            "class_type": "CLIPLoader",
+            "inputs": {
+              "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+              "type": "krea2",
+              "device": "default"
+            }
+          },
+          "3": {
+            "class_type": "VAELoader",
+            "inputs": {
+              "vae_name": "qwen_image_vae.safetensors"
+            }
+          },
+          "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "clip": [
+                "2",
+                0
+              ],
+              "text": "Editorial photograph of a blue ceramic teapot beside a lemon, on a wooden table in soft window light."
+            }
+          },
+          "5": {
+            "class_type": "ConditioningZeroOut",
+            "inputs": {
+              "conditioning": [
+                "4",
+                0
+              ]
+            }
+          },
+          "6": {
+            "class_type": "EmptyLatentImage",
+            "inputs": {
+              "width": 1024,
+              "height": 1024,
+              "batch_size": 1
+            }
+          },
+          "7": {
+            "class_type": "KSampler",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "positive": [
+                "4",
+                0
+              ],
+              "negative": [
+                "5",
+                0
+              ],
+              "latent_image": [
+                "6",
+                0
+              ],
+              "seed": 594361197674106,
+              "steps": 8,
+              "cfg": 1,
+              "sampler_name": "euler",
+              "scheduler": "simple",
+              "denoise": 1
+            }
+          },
+          "8": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "7",
+                0
+              ],
+              "vae": [
+                "3",
+                0
+              ]
+            }
+          },
+          "9": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "8",
+                0
+              ],
+              "filename_prefix": "krea2"
+            }
+          }
+        }
+      },
+      "flux": {
+        "base_seed": "9007199254740993",
+        "workflow": {
+          "1": {
+            "class_type": "UNETLoader",
+            "inputs": {
+              "unet_name": "flux1-schnell.safetensors",
+              "weight_dtype": "fp8_e4m3fn"
+            }
+          },
+          "2": {
+            "class_type": "DualCLIPLoader",
+            "inputs": {
+              "clip_name1": "clip_l.safetensors",
+              "clip_name2": "t5xxl_fp8_e4m3fn_scaled.safetensors",
+              "type": "flux",
+              "device": "cpu"
+            }
+          },
+          "3": {
+            "class_type": "VAELoader",
+            "inputs": {
+              "vae_name": "ae.safetensors"
+            }
+          },
+          "4": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "anime illustration, one adult woman reading a book in a quiet sunlit library, fully clothed, soft colors",
+              "clip": [
+                "2",
+                0
+              ]
+            }
+          },
+          "5": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "text": "",
+              "clip": [
+                "2",
+                0
+              ]
+            }
+          },
+          "6": {
+            "class_type": "EmptySD3LatentImage",
+            "inputs": {
+              "width": 512,
+              "height": 512,
+              "batch_size": 1
+            }
+          },
+          "7": {
+            "class_type": "KSampler",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "positive": [
+                "4",
+                0
+              ],
+              "negative": [
+                "5",
+                0
+              ],
+              "latent_image": [
+                "6",
+                0
+              ],
+              "seed": 9007199254740993,
+              "steps": 4,
+              "cfg": 1.0,
+              "sampler_name": "euler",
+              "scheduler": "simple",
+              "denoise": 1.0
+            }
+          },
+          "8": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "7",
+                0
+              ],
+              "vae": [
+                "3",
+                0
+              ]
+            }
+          },
+          "9": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "8",
+                0
+              ],
+              "filename_prefix": "flux"
+            }
+          }
+        }
+      }
+    },
+    "runs": {
+      "default_krea2_first": {
+        "raw_record": "runtime/o20/models-30a99e26-8d98-4ace-aa5b-94d33ae92fac",
+        "engine_override_gib": null,
+        "sequence_peaks": {
+          "peak_ram_used_bytes": 53975035904,
+          "peak_vram_used_bytes": 15902777556,
+          "peak_engine_tree_rss_bytes": 31843143680
+        },
+        "cases": {
+          "cold": {
+            "step": "cold",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674106",
+            "wall_seconds": 16.64,
+            "engine_seconds": 16.44,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "f9b271395e63839fe1cb0423b1535a065ffd3e75659b5edc2a5d2f00a9046761",
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "peak_ram_used_bytes": 42870243328,
+            "peak_vram_used_bytes": 15902777556,
+            "peak_engine_tree_rss_bytes": 20150132736,
+            "workflow_sha256": "390a5d4d3f13d06faf55891b922b46ccc611a900ea4cd2d5ebc97c739f8db751"
+          },
+          "warm_repeat": {
+            "step": "warm_repeat",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674106",
+            "wall_seconds": 0.031,
+            "engine_seconds": 0.001,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "CLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage",
+              "7": "KSampler",
+              "8": "VAEDecode",
+              "9": "SaveImage"
+            },
+            "png_sha256": "f9b271395e63839fe1cb0423b1535a065ffd3e75659b5edc2a5d2f00a9046761",
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "peak_ram_used_bytes": 42871660544,
+            "peak_vram_used_bytes": 14239150530,
+            "peak_engine_tree_rss_bytes": 20150263808,
+            "workflow_sha256": "390a5d4d3f13d06faf55891b922b46ccc611a900ea4cd2d5ebc97c739f8db751"
+          },
+          "warm_seed_change": {
+            "step": "warm_seed_change",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674107",
+            "wall_seconds": 9.172,
+            "engine_seconds": 9.046,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "CLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage"
+            },
+            "png_sha256": "73049b4a2cd07408d114a79414730de1ffc332ec632291b7655f571e03517fe3",
+            "pixel_sha256": "f4c044f913dbcfc8754e6a6b7b1df9fdd80bb68ce4b1b7f4079055e10fac64d5",
+            "peak_ram_used_bytes": 42877562880,
+            "peak_vram_used_bytes": 15533610490,
+            "peak_engine_tree_rss_bytes": 20157292544,
+            "workflow_sha256": "7015bae51a5b8be9f1b30c99f798f36bbdb86448ad470499ead9e91ff5c6cac9"
+          },
+          "switch": {
+            "step": "switch",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740993",
+            "wall_seconds": 31.438,
+            "engine_seconds": 31.262,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "d64c59951dba3cd3d5d2b6b3f9818fe051dfa01bca068699aca788fe18d44451",
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "peak_ram_used_bytes": 53668192256,
+            "peak_vram_used_bytes": 14406726082,
+            "peak_engine_tree_rss_bytes": 31541850112,
+            "workflow_sha256": "cbb492146ac0cbce468ccf6060f21cd56e0204ddb913bb425752e815604220d7"
+          },
+          "switch_repeat": {
+            "step": "switch_repeat",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740993",
+            "wall_seconds": 0.016,
+            "engine_seconds": 0.001,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "DualCLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage",
+              "7": "KSampler",
+              "8": "VAEDecode",
+              "9": "SaveImage"
+            },
+            "png_sha256": "d64c59951dba3cd3d5d2b6b3f9818fe051dfa01bca068699aca788fe18d44451",
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "peak_ram_used_bytes": 53958574080,
+            "peak_vram_used_bytes": 13888491948,
+            "peak_engine_tree_rss_bytes": 31829929984,
+            "workflow_sha256": "cbb492146ac0cbce468ccf6060f21cd56e0204ddb913bb425752e815604220d7"
+          },
+          "switch_seed_change": {
+            "step": "switch_seed_change",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740994",
+            "wall_seconds": 1.453,
+            "engine_seconds": 1.327,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "DualCLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage"
+            },
+            "png_sha256": "f4ead2e6c6ce6be3851cffad5e5d8dbe184227897c8f067639765bc4b7a4fe3f",
+            "pixel_sha256": "8195834757e055d35c5a17a68eac0da16ed50d4d71acc9e4d620e2248eaf7508",
+            "peak_ram_used_bytes": 53958303744,
+            "peak_vram_used_bytes": 13888491948,
+            "peak_engine_tree_rss_bytes": 31830192128,
+            "workflow_sha256": "3aee6e864d797d3957ac731372fdc62bde5a59ef91be6122166a88b1be4deee8"
+          },
+          "switch_back": {
+            "step": "switch_back",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674108",
+            "wall_seconds": 16.563,
+            "engine_seconds": 16.368,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "5fc89d836f23ea99e8c1fe469fd785f4edc76a3a7138e070fd1bdaf217977512",
+            "pixel_sha256": "514624f36bd1fdb65171352726a333d8d74392ecb7d731f84b1bf153411f353c",
+            "peak_ram_used_bytes": 53975035904,
+            "peak_vram_used_bytes": 15872616652,
+            "peak_engine_tree_rss_bytes": 31831453696,
+            "workflow_sha256": "b368b7108fb25829ca478c7312ceaf5d78f10d1976fbdef37fe22555b86e58d9"
+          },
+          "return_to_second": {
+            "step": "return_to_second",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740995",
+            "wall_seconds": 30.797,
+            "engine_seconds": 30.612,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "6671b2dc3524ab40fd2e8b26a7921e31fa6974765bf1216c4784648ab7a2c583",
+            "pixel_sha256": "8fee84b7c8200a8dfa07265e67f48fd231bd8e2517c8cce2494fd00964d8d85e",
+            "peak_ram_used_bytes": 53852323840,
+            "peak_vram_used_bytes": 14267568578,
+            "peak_engine_tree_rss_bytes": 31843143680,
+            "workflow_sha256": "e8b16e2184cb67729038cdb11888f4fd2d33802e63c191aabce070e730e017b3"
+          }
+        }
+      },
+      "default_flux_first": {
+        "raw_record": "runtime/o20/models-9dca4631-3ae4-4718-a5fa-bea30962823a",
+        "engine_override_gib": null,
+        "sequence_peaks": {
+          "peak_ram_used_bytes": 54484332544,
+          "peak_vram_used_bytes": 15992922320,
+          "peak_engine_tree_rss_bytes": 31851634688
+        },
+        "cases": {
+          "cold": {
+            "step": "cold",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740993",
+            "wall_seconds": 29.078,
+            "engine_seconds": 28.886,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "d64c59951dba3cd3d5d2b6b3f9818fe051dfa01bca068699aca788fe18d44451",
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "peak_ram_used_bytes": 54027948032,
+            "peak_vram_used_bytes": 13952836012,
+            "peak_engine_tree_rss_bytes": 31279792128,
+            "workflow_sha256": "cbb492146ac0cbce468ccf6060f21cd56e0204ddb913bb425752e815604220d7"
+          },
+          "warm_repeat": {
+            "step": "warm_repeat",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740993",
+            "wall_seconds": 0.016,
+            "engine_seconds": 0.001,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "DualCLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage",
+              "7": "KSampler",
+              "8": "VAEDecode",
+              "9": "SaveImage"
+            },
+            "png_sha256": "d64c59951dba3cd3d5d2b6b3f9818fe051dfa01bca068699aca788fe18d44451",
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "peak_ram_used_bytes": 54403096576,
+            "peak_vram_used_bytes": 13987832236,
+            "peak_engine_tree_rss_bytes": 31527555072,
+            "workflow_sha256": "cbb492146ac0cbce468ccf6060f21cd56e0204ddb913bb425752e815604220d7"
+          },
+          "warm_seed_change": {
+            "step": "warm_seed_change",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740994",
+            "wall_seconds": 1.453,
+            "engine_seconds": 1.335,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "DualCLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage"
+            },
+            "png_sha256": "f4ead2e6c6ce6be3851cffad5e5d8dbe184227897c8f067639765bc4b7a4fe3f",
+            "pixel_sha256": "8195834757e055d35c5a17a68eac0da16ed50d4d71acc9e4d620e2248eaf7508",
+            "peak_ram_used_bytes": 54414802944,
+            "peak_vram_used_bytes": 13987832236,
+            "peak_engine_tree_rss_bytes": 31527841792,
+            "workflow_sha256": "3aee6e864d797d3957ac731372fdc62bde5a59ef91be6122166a88b1be4deee8"
+          },
+          "switch": {
+            "step": "switch",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674106",
+            "wall_seconds": 16.61,
+            "engine_seconds": 16.402,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "f9b271395e63839fe1cb0423b1535a065ffd3e75659b5edc2a5d2f00a9046761",
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "peak_ram_used_bytes": 54484332544,
+            "peak_vram_used_bytes": 15873908944,
+            "peak_engine_tree_rss_bytes": 31536775168,
+            "workflow_sha256": "390a5d4d3f13d06faf55891b922b46ccc611a900ea4cd2d5ebc97c739f8db751"
+          },
+          "switch_repeat": {
+            "step": "switch_repeat",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674106",
+            "wall_seconds": 0.032,
+            "engine_seconds": 0.001,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "CLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage",
+              "7": "KSampler",
+              "8": "VAEDecode",
+              "9": "SaveImage"
+            },
+            "png_sha256": "f9b271395e63839fe1cb0423b1535a065ffd3e75659b5edc2a5d2f00a9046761",
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "peak_ram_used_bytes": 42070306816,
+            "peak_vram_used_bytes": 14098624962,
+            "peak_engine_tree_rss_bytes": 20218208256,
+            "workflow_sha256": "390a5d4d3f13d06faf55891b922b46ccc611a900ea4cd2d5ebc97c739f8db751"
+          },
+          "switch_seed_change": {
+            "step": "switch_seed_change",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674107",
+            "wall_seconds": 9.172,
+            "engine_seconds": 9.068,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "CLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage"
+            },
+            "png_sha256": "73049b4a2cd07408d114a79414730de1ffc332ec632291b7655f571e03517fe3",
+            "pixel_sha256": "f4c044f913dbcfc8754e6a6b7b1df9fdd80bb68ce4b1b7f4079055e10fac64d5",
+            "peak_ram_used_bytes": 42092519424,
+            "peak_vram_used_bytes": 15321475062,
+            "peak_engine_tree_rss_bytes": 20223655936,
+            "workflow_sha256": "7015bae51a5b8be9f1b30c99f798f36bbdb86448ad470499ead9e91ff5c6cac9"
+          },
+          "switch_back": {
+            "step": "switch_back",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740995",
+            "wall_seconds": 30.078,
+            "engine_seconds": 29.893,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "6671b2dc3524ab40fd2e8b26a7921e31fa6974765bf1216c4784648ab7a2c583",
+            "pixel_sha256": "8fee84b7c8200a8dfa07265e67f48fd231bd8e2517c8cce2494fd00964d8d85e",
+            "peak_ram_used_bytes": 53110276096,
+            "peak_vram_used_bytes": 14401204674,
+            "peak_engine_tree_rss_bytes": 31589040128,
+            "workflow_sha256": "e8b16e2184cb67729038cdb11888f4fd2d33802e63c191aabce070e730e017b3"
+          },
+          "return_to_second": {
+            "step": "return_to_second",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674108",
+            "wall_seconds": 16.766,
+            "engine_seconds": 16.556,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "5fc89d836f23ea99e8c1fe469fd785f4edc76a3a7138e070fd1bdaf217977512",
+            "pixel_sha256": "514624f36bd1fdb65171352726a333d8d74392ecb7d731f84b1bf153411f353c",
+            "peak_ram_used_bytes": 53500375040,
+            "peak_vram_used_bytes": 15992922320,
+            "peak_engine_tree_rss_bytes": 31851634688,
+            "workflow_sha256": "b368b7108fb25829ca478c7312ceaf5d78f10d1976fbdef37fe22555b86e58d9"
+          }
+        }
+      },
+      "inactive_headroom_10_gib_krea2_first": {
+        "raw_record": "runtime/o20/models-01a4a8bd-d398-42d7-82c2-f6d459470b9b",
+        "engine_override_gib": [
+          6.369148635864258,
+          10.0
+        ],
+        "sequence_peaks": {
+          "peak_ram_used_bytes": 60484194304,
+          "peak_vram_used_bytes": 15886482244,
+          "peak_engine_tree_rss_bytes": 39252389888
+        },
+        "cases": {
+          "cold": {
+            "step": "cold",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674106",
+            "wall_seconds": 16.125,
+            "engine_seconds": 15.94,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "f9b271395e63839fe1cb0423b1535a065ffd3e75659b5edc2a5d2f00a9046761",
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "peak_ram_used_bytes": 42070073344,
+            "peak_vram_used_bytes": 15557378260,
+            "peak_engine_tree_rss_bytes": 19765510144,
+            "workflow_sha256": "390a5d4d3f13d06faf55891b922b46ccc611a900ea4cd2d5ebc97c739f8db751"
+          },
+          "warm_repeat": {
+            "step": "warm_repeat",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674106",
+            "wall_seconds": 0.031,
+            "engine_seconds": 0.001,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "CLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage",
+              "7": "KSampler",
+              "8": "VAEDecode",
+              "9": "SaveImage"
+            },
+            "png_sha256": "f9b271395e63839fe1cb0423b1535a065ffd3e75659b5edc2a5d2f00a9046761",
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "peak_ram_used_bytes": 42434142208,
+            "peak_vram_used_bytes": 14070370754,
+            "peak_engine_tree_rss_bytes": 20153122816,
+            "workflow_sha256": "390a5d4d3f13d06faf55891b922b46ccc611a900ea4cd2d5ebc97c739f8db751"
+          },
+          "warm_seed_change": {
+            "step": "warm_seed_change",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674107",
+            "wall_seconds": 8.969,
+            "engine_seconds": 8.879,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "CLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage"
+            },
+            "png_sha256": "73049b4a2cd07408d114a79414730de1ffc332ec632291b7655f571e03517fe3",
+            "pixel_sha256": "f4c044f913dbcfc8754e6a6b7b1df9fdd80bb68ce4b1b7f4079055e10fac64d5",
+            "peak_ram_used_bytes": 42488307712,
+            "peak_vram_used_bytes": 14825366006,
+            "peak_engine_tree_rss_bytes": 20159729664,
+            "workflow_sha256": "7015bae51a5b8be9f1b30c99f798f36bbdb86448ad470499ead9e91ff5c6cac9"
+          },
+          "switch": {
+            "step": "switch",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740993",
+            "wall_seconds": 31.438,
+            "engine_seconds": 31.251,
+            "reported": true,
+            "cached_nodes": {},
+            "png_sha256": "d64c59951dba3cd3d5d2b6b3f9818fe051dfa01bca068699aca788fe18d44451",
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "peak_ram_used_bytes": 58110623744,
+            "peak_vram_used_bytes": 14182146498,
+            "peak_engine_tree_rss_bytes": 36113203200,
+            "workflow_sha256": "cbb492146ac0cbce468ccf6060f21cd56e0204ddb913bb425752e815604220d7"
+          },
+          "switch_repeat": {
+            "step": "switch_repeat",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740993",
+            "wall_seconds": 0.016,
+            "engine_seconds": 0.001,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "DualCLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage",
+              "7": "KSampler",
+              "8": "VAEDecode",
+              "9": "SaveImage"
+            },
+            "png_sha256": "d64c59951dba3cd3d5d2b6b3f9818fe051dfa01bca068699aca788fe18d44451",
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "peak_ram_used_bytes": 53202206720,
+            "peak_vram_used_bytes": 13747159468,
+            "peak_engine_tree_rss_bytes": 31883251712,
+            "workflow_sha256": "cbb492146ac0cbce468ccf6060f21cd56e0204ddb913bb425752e815604220d7"
+          },
+          "switch_seed_change": {
+            "step": "switch_seed_change",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740994",
+            "wall_seconds": 1.437,
+            "engine_seconds": 1.286,
+            "reported": true,
+            "cached_nodes": {
+              "1": "UNETLoader",
+              "2": "DualCLIPLoader",
+              "3": "VAELoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage"
+            },
+            "png_sha256": "f4ead2e6c6ce6be3851cffad5e5d8dbe184227897c8f067639765bc4b7a4fe3f",
+            "pixel_sha256": "8195834757e055d35c5a17a68eac0da16ed50d4d71acc9e4d620e2248eaf7508",
+            "peak_ram_used_bytes": 53203390464,
+            "peak_vram_used_bytes": 13747159468,
+            "peak_engine_tree_rss_bytes": 31883513856,
+            "workflow_sha256": "3aee6e864d797d3957ac731372fdc62bde5a59ef91be6122166a88b1be4deee8"
+          },
+          "switch_back": {
+            "step": "switch_back",
+            "family": "krea2",
+            "size": [
+              1024,
+              1024
+            ],
+            "seed": "594361197674108",
+            "wall_seconds": 13.656,
+            "engine_seconds": 13.451,
+            "reported": true,
+            "cached_nodes": {
+              "4": "CLIPTextEncode",
+              "5": "ConditioningZeroOut",
+              "6": "EmptyLatentImage"
+            },
+            "png_sha256": "5fc89d836f23ea99e8c1fe469fd785f4edc76a3a7138e070fd1bdaf217977512",
+            "pixel_sha256": "514624f36bd1fdb65171352726a333d8d74392ecb7d731f84b1bf153411f353c",
+            "peak_ram_used_bytes": 58475253760,
+            "peak_vram_used_bytes": 15120598668,
+            "peak_engine_tree_rss_bytes": 37084942336,
+            "workflow_sha256": "b368b7108fb25829ca478c7312ceaf5d78f10d1976fbdef37fe22555b86e58d9"
+          },
+          "return_to_second": {
+            "step": "return_to_second",
+            "family": "flux",
+            "size": [
+              512,
+              512
+            ],
+            "seed": "9007199254740995",
+            "wall_seconds": 9.578,
+            "engine_seconds": 9.496,
+            "reported": true,
+            "cached_nodes": {
+              "2": "DualCLIPLoader",
+              "4": "CLIPTextEncode",
+              "5": "CLIPTextEncode",
+              "6": "EmptySD3LatentImage"
+            },
+            "png_sha256": "6671b2dc3524ab40fd2e8b26a7921e31fa6974765bf1216c4784648ab7a2c583",
+            "pixel_sha256": "8fee84b7c8200a8dfa07265e67f48fd231bd8e2517c8cce2494fd00964d8d85e",
+            "peak_ram_used_bytes": 60484194304,
+            "peak_vram_used_bytes": 15886482244,
+            "peak_engine_tree_rss_bytes": 39252389888,
+            "workflow_sha256": "e8b16e2184cb67729038cdb11888f4fd2d33802e63c191aabce070e730e017b3"
+          }
+        }
+      }
+    },
+    "same_order_experiment_pixels_equal_to_default": {
+      "cold": true,
+      "warm_repeat": true,
+      "warm_seed_change": true,
+      "switch": true,
+      "switch_repeat": true,
+      "switch_seed_change": true,
+      "switch_back": true,
+      "return_to_second": true
+    }
+  },
+  "f02_independent_worker": {
+    "profile": "flux-schnell-fp8-cpu-512-v1",
+    "status": "completed",
+    "stages": [
+      {
+        "name": "load_encoders_cpu",
+        "elapsed_seconds": 0.281
+      },
+      {
+        "name": "encode_positive_cpu",
+        "elapsed_seconds": 7.344
+      },
+      {
+        "name": "encode_empty_cpu",
+        "elapsed_seconds": 7.156
+      },
+      {
+        "name": "load_diffusion_fp8",
+        "elapsed_seconds": 6.0
+      },
+      {
+        "name": "sample_four_steps",
+        "elapsed_seconds": 3.687
+      },
+      {
+        "name": "load_vae",
+        "elapsed_seconds": 0.109
+      },
+      {
+        "name": "decode",
+        "elapsed_seconds": 0.266
+      }
+    ],
+    "elapsed_seconds": 26.797,
+    "output": {
+      "filename": "output.png",
+      "sha256": "51cdb7e855a821b10da40bb25c3c2f8ed6c84d5fc9afa56c2112ce0ae00a2e53",
+      "width": 512,
+      "height": 512,
+      "pixel_standard_deviation": 62.92937795472668,
+      "quality_verified": false
+    },
+    "raw_record": "runtime/flux-runtime-checks/67f83668-5376-496a-b364-af9f9aefc923",
+    "execution": "native nodes in isolated process; encoders first; models unloaded between stages",
+    "worker_process_exited": true,
+    "resources": {
+      "host_total_bytes": 68388212736,
+      "process_rss_observed_max_bytes": 39203782656,
+      "host_used_observed_max_bytes": 59854643200,
+      "card_used_observed_max_bytes": 13880000512,
+      "torch_max_memory_allocated_bytes": 12271846912,
+      "torch_max_memory_reserved_bytes": 12406751232,
+      "sample_count": 24,
+      "retained_samples": 24,
+      "nvidia_failures": 0,
+      "note": "Process CUDA allocator maxima; RSS/card/host values are periodic shared observations, not continuous or task-exclusive minima."
+    }
+  }
+}
