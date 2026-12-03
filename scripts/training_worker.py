@@ -32,6 +32,7 @@ def main(argv=None):
     sys.path.insert(0, str(root))
     from backend import compute_lease, training_environment as environment
     from backend.training_files import digest, file_manifest, read_json, verify_files, step_budget
+    from backend.training_timing import Timing, WORKER
 
     target = root / 'runtime/training/runs' / run_id
     manifest = read_json(target / 'manifest.json')
@@ -107,7 +108,13 @@ def main(argv=None):
             samples.append(row)
             done.wait(1)
 
-    started = time.monotonic()
+    timing = Timing(WORKER)
+    started = timing.started
+    active_update = None
+    attempted_updates = effective_updates = 0
+    steady_effective_updates = 0
+    checkpoint_state_bytes = 0
+    weight_output_bytes = None
     exit_code = 1
     try:
         update('starting')
@@ -118,22 +125,26 @@ def main(argv=None):
                 'Managed ComfyUI 8188 is running. Finish its jobs and stop it before training.'
             )
         cancellation()
-        env = environment.check(root)
-        if not env['ready'] or any(
-            env[key] != manifest['environment'][key]
-            for key in ('profile_sha256', 'dependencies_sha256', 'trainer_revision')
-        ):
-            raise ValueError('The verified training environment changed.')
-        verify_files(target / 'work', manifest['frozen_files'])
+        with timing.measure('environment_check'):
+            env = environment.check(root)
+            if not env['ready'] or any(
+                env[key] != manifest['environment'][key]
+                for key in ('profile_sha256', 'dependencies_sha256', 'trainer_revision')
+            ):
+                raise ValueError('The verified training environment changed.')
+        with timing.measure('workspace_verification'):
+            verify_files(target / 'work', manifest['frozen_files'])
         if list((target / 'output').iterdir()):
             raise ValueError('Training output is not empty; existing results were not overwritten.')
-        if (
-            digest(manifest['base']['path']) != manifest['base']['sha256']
-            or Path(manifest['base']['path']).stat().st_size != manifest['base']['size_bytes']
-        ):
-            raise ValueError('The pinned base checkpoint changed.')
+        with timing.measure('base_verification'):
+            if (
+                digest(manifest['base']['path']) != manifest['base']['sha256']
+                or Path(manifest['base']['path']).stat().st_size != manifest['base']['size_bytes']
+            ):
+                raise ValueError('The pinned base checkpoint changed.')
         if manifest['resume']:
-            verify_files(target / 'resume', manifest['resume']['files'])
+            with timing.measure('resume_verification'):
+                verify_files(target / 'resume', manifest['resume']['files'])
         for line in nvidia('pid,process_name', processes=True).splitlines():
             pid, _, name = line.partition(',')
             if int(pid.strip()) != os.getpid() and Path(name.strip()).name.lower() in (
@@ -149,53 +160,118 @@ def main(argv=None):
         monitor = threading.Thread(target=sample, daemon=True)
         monitor.start()
         cancellation()
-        sys.path.insert(0, str(environment.locations(root)['source']))
-        import torch as torch_module
+        with timing.measure('trainer_import'):
+            sys.path.insert(0, str(environment.locations(root)['source']))
+            import torch as torch_module
 
-        torch = torch_module
-        if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
-            raise ValueError('The selected CUDA training device is unavailable.')
-        torch.cuda.reset_peak_memory_stats()
-        import accelerate
-        import sdxl_train_network
-        from library import args as args_util
+            torch = torch_module
+            if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
+                raise ValueError('The selected CUDA training device is unavailable.')
+            torch.cuda.reset_peak_memory_stats()
+            import accelerate
+            import sdxl_train_network
+            import train_network
+            from library import args as args_util
+            from library.dataset import DatasetGroup
 
         save_state = accelerate.Accelerator.save_state
 
         def sealed_save(accelerator, output_dir=None, *arguments, **options):
-            result = save_state(accelerator, output_dir, *arguments, **options)
-            folder = Path(output_dir).resolve()
-            if folder.parent != (target / 'output').resolve() or not folder.name.startswith(
-                'model-'
-            ):
-                raise ValueError('Trainer attempted to save state outside this run.')
-            train_state = read_json(folder / 'train_state.json')
-            step = train_state['current_step'] + offset
-            train_state['current_step'] = step
-            compute_lease.atomic_json(folder / 'train_state.json', train_state)
-            receipt = dict(
-                schema_version=1,
-                run_id=run_id,
-                step=step,
-                directory=folder.name,
-                manifest_sha256=args.manifest_sha256,
-                files=file_manifest(folder),
-            )
-            compute_lease.atomic_json(target / 'checkpoints' / f'step-{step}.json', receipt)
-            update('running', last_checkpoint_step=step)
+            nonlocal checkpoint_state_bytes
+            with timing.measure('checkpoint_state', step=offset + attempted_updates):
+                result = save_state(accelerator, output_dir, *arguments, **options)
+                folder = Path(output_dir).resolve()
+                if folder.parent != (target / 'output').resolve() or not folder.name.startswith(
+                    'model-'
+                ):
+                    raise ValueError('Trainer attempted to save state outside this run.')
+                train_state = read_json(folder / 'train_state.json')
+                step = train_state['current_step'] + offset
+                train_state['current_step'] = step
+                compute_lease.atomic_json(folder / 'train_state.json', train_state)
+                files = file_manifest(folder)
+                receipt = dict(
+                    schema_version=1,
+                    run_id=run_id,
+                    step=step,
+                    directory=folder.name,
+                    manifest_sha256=args.manifest_sha256,
+                    files=files,
+                )
+                compute_lease.atomic_json(target / 'checkpoints' / f'step-{step}.json', receipt)
+                update('running', last_checkpoint_step=step)
+                checkpoint_state_bytes += sum(row['size_bytes'] for row in files.values())
             return result
 
         accelerate.Accelerator.save_state = sealed_save
 
+        cache_latents = DatasetGroup.new_cache_latents
+
+        def timed_latent_cache(dataset, *arguments, **options):
+            with timing.measure('latent_cache'):
+                return cache_latents(dataset, *arguments, **options)
+
+        DatasetGroup.new_cache_latents = timed_latent_cache
+
+        # In the pinned trainer this progress update follows optimizer/scheduler
+        # work and precedes both kinds of checkpoint saves.
+        original_progress = train_network.tqdm
+
+        def progress(*arguments, **options):
+            bar = original_progress(*arguments, **options)
+            if options.get('desc') != 'steps':
+                return bar
+            advance = bar.update
+
+            def measured_advance(n=1):
+                nonlocal active_update, attempted_updates, effective_updates
+                nonlocal steady_effective_updates
+                if active_update is not None:
+                    span, accelerator = active_update
+                    torch.cuda.synchronize()
+                    succeeded = not accelerator.optimizer_step_was_skipped
+                    attempted_updates += 1
+                    effective_updates += succeeded
+                    steady_effective_updates += succeeded and attempted_updates > 1
+                    timing.finish(
+                        span, step=offset + attempted_updates, optimizer_updated=succeeded
+                    )
+                    active_update = None
+                return advance(n)
+
+            bar.update = measured_advance
+            return bar
+
+        train_network.tqdm = progress
+
         class Trainer(sdxl_train_network.SdxlNetworkTrainer):
-            def on_step_start(self, *arguments, **options):
+            def load_target_model(self, *arguments, **options):
+                with timing.measure('model_load'):
+                    return super().load_target_model(*arguments, **options)
+
+            def load_unet_lazily(self, *arguments, **options):
+                with timing.measure('model_load'):
+                    return super().load_unet_lazily(*arguments, **options)
+
+            def cache_text_encoder_outputs_if_needed(self, *arguments, **options):
+                with timing.measure('text_cache'):
+                    return super().cache_text_encoder_outputs_if_needed(*arguments, **options)
+
+            def on_step_start(self, args, accelerator, *arguments, is_train=True, **options):
+                nonlocal active_update
                 cancellation()
-                return super().on_step_start(*arguments, **options)
+                if is_train and active_update is None:
+                    phase = 'steady_updates' if attempted_updates else 'first_update'
+                    active_update = timing.begin(phase), accelerator
+                return super().on_step_start(
+                    args, accelerator, *arguments, is_train=is_train, **options
+                )
 
             def _save_model(self, **options):
                 options['steps'] += offset
-                result = super()._save_model(**options)
-                update('running', steps_completed=options['steps'])
+                with timing.measure('checkpoint_weights', step=options['steps']):
+                    result = super()._save_model(**options)
+                    update('running', steps_completed=options['steps'])
                 return result
 
         arguments = [
@@ -264,27 +340,29 @@ def main(argv=None):
             started_at=datetime.now(timezone.utc).isoformat(),
         )
         Trainer().train(training_args)
-        if (
-            read_json(target / 'output/model-state/train_state.json')['current_step']
-            != config['max_steps']
-        ):
-            raise ValueError('Final saved state did not reach the frozen step budget.')
-        outputs = {
-            path.name: dict(size_bytes=path.stat().st_size, sha256=digest(path))
-            for path in (target / 'output').glob('*.safetensors')
-        }
-        if 'model.safetensors' not in outputs:
-            raise ValueError('Trainer returned without the final safetensors artifact.')
-        compute_lease.atomic_json(
-            target / 'artifacts.json',
-            dict(
-                schema_version=1,
-                run_id=run_id,
-                manifest_sha256=args.manifest_sha256,
-                files=outputs,
-                technical_only=config['purpose'] == 'technical-smoke',
-            ),
-        )
+        with timing.measure('artifact_verification'):
+            if (
+                read_json(target / 'output/model-state/train_state.json')['current_step']
+                != config['max_steps']
+            ):
+                raise ValueError('Final saved state did not reach the frozen step budget.')
+            outputs = {
+                path.name: dict(size_bytes=path.stat().st_size, sha256=digest(path))
+                for path in (target / 'output').glob('*.safetensors')
+            }
+            if 'model.safetensors' not in outputs:
+                raise ValueError('Trainer returned without the final safetensors artifact.')
+            compute_lease.atomic_json(
+                target / 'artifacts.json',
+                dict(
+                    schema_version=1,
+                    run_id=run_id,
+                    manifest_sha256=args.manifest_sha256,
+                    files=outputs,
+                    technical_only=config['purpose'] == 'technical-smoke',
+                ),
+            )
+            weight_output_bytes = sum(row['size_bytes'] for row in outputs.values())
         update(
             'completed',
             steps_completed=config['max_steps'],
@@ -306,11 +384,28 @@ def main(argv=None):
         )
         traceback.print_exc()
     finally:
+        if active_update is not None:
+            timing.finish(
+                active_update[0], status='interrupted', step=offset + attempted_updates + 1
+            )
         done.set()
         if monitor is not None:
             monitor.join(timeout=6)
+        steady = timing.stages['steady_updates']['elapsed_seconds']
+        timing_record = timing.snapshot(
+            resume_offset=offset,
+            planned_updates=remaining_steps,
+            attempted_updates=attempted_updates,
+            effective_updates=effective_updates,
+            steady_effective_updates=steady_effective_updates,
+            steady_seconds_per_effective_update=steady / steady_effective_updates
+            if steady_effective_updates
+            else None,
+            checkpoint_state_bytes=checkpoint_state_bytes,
+            weight_output_bytes=weight_output_bytes,
+        )
         metrics = dict(
-            elapsed_seconds=round(time.monotonic() - started, 3),
+            elapsed_seconds=round(timing_record['elapsed_seconds'], 3),
             samples=samples,
             torch_peak_allocated_bytes=None,
             torch_peak_reserved_bytes=None,
@@ -323,6 +418,7 @@ def main(argv=None):
                 torch_peak_reserved_bytes=torch.cuda.max_memory_reserved(),
             )
         compute_lease.atomic_json(target / 'resources.json', metrics)
+        compute_lease.atomic_json(target / 'worker-timing.json', timing_record)
         # No explicit lease release: process teardown releases both CUDA and the
         # OS lock, even if the controlling CLI has been interrupted or exited.
         sys.stdout.flush()

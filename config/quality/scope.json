@@ -74,6 +74,8 @@
     "backend/compute_lease.py",
     "backend/test_compute_lease.py",
     "backend/training_files.py",
+    "backend/training_timing.py",
+    "backend/test_training_timing.py",
     "backend/training_environment.py",
     "backend/training_runs.py",
     "backend/test_training_runs.py",

@@ -16,6 +16,7 @@ import psutil
 
 from backend import compute_lease, model_paths, training_bundle as bundle, training_data as data
 from backend import training_environment as environment
+from backend.training_timing import PREPARE, Timing
 from backend.training_files import file_manifest, read_json, verify_files
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,10 +67,12 @@ def base(root=ROOT):
 
 
 def prepare(configuration, *, root=ROOT, resume=None, study=None):
+    timing = Timing(PREPARE)
     config = Configuration.model_validate(configuration)
-    env = environment.check(root)
-    if not env['ready']:
-        raise ValueError('Training environment is not ready: ' + '; '.join(env['issues']))
+    with timing.measure('environment_check'):
+        env = environment.check(root)
+        if not env['ready']:
+            raise ValueError('Training environment is not ready: ' + '; '.join(env['issues']))
     model, anchor = base(root)
     checkpoint = Path(config.checkpoint)
     source = Path(config.bundle)
@@ -78,24 +81,28 @@ def prepare(configuration, *, root=ROOT, resume=None, study=None):
     model_paths.canonical_directory(str(checkpoint.parent))
     source = model_paths.canonical_directory(str(source))
     checkpoint = checkpoint.resolve(strict=True)
-    if (
-        not checkpoint.is_file()
-        or checkpoint.suffix != '.safetensors'
-        or checkpoint.stat().st_size != model['size_bytes']
-        or environment.digest(checkpoint) != model['sha256']
-    ):
-        raise ValueError('The base checkpoint differs from the pinned Animagine model.')
+    with timing.measure('base_verification'):
+        if (
+            not checkpoint.is_file()
+            or checkpoint.suffix != '.safetensors'
+            or checkpoint.stat().st_size != model['size_bytes']
+            or environment.digest(checkpoint) != model['sha256']
+        ):
+            raise ValueError('The base checkpoint differs from the pinned Animagine model.')
     # Web reviews retain the exact R02 study bytes. Older CLI bundles still
     # require the caller to provide that original study when one is anchored.
-    verified = bundle.verify(source, anchor, study)
-    dataset = data.load(source / 'dataset.json')
+    with timing.measure('bundle_verification'):
+        verified = bundle.verify(source, anchor, study)
+        dataset = data.load(source / 'dataset.json')
+        bundle_sha256 = environment.digest(source / 'bundle.json')
     identifier = str(uuid4())
     target = run_directory(identifier, root)
     bundle.safe_output(target, source_root=source)
     target.mkdir(parents=True)
     work = target / 'work'
     work.mkdir()
-    shutil.copytree(source / 'train', work / 'train')
+    with timing.measure('workspace_copy'):
+        shutil.copytree(source / 'train', work / 'train')
     configuration_bytes = bundle.configuration(work).replace(
         b'resolution = [1024, 1024]',
         f'resolution = [{config.resolution}, {config.resolution}]'.encode('ascii'),
@@ -107,6 +114,8 @@ def prepare(configuration, *, root=ROOT, resume=None, study=None):
         )
     (target / 'output').mkdir()
     (target / 'checkpoints').mkdir()
+    with timing.measure('workspace_verification'):
+        frozen_files = file_manifest(work)
     manifest = dict(
         schema_version=1,
         run_id=identifier,
@@ -115,7 +124,7 @@ def prepare(configuration, *, root=ROOT, resume=None, study=None):
         environment=env,
         dataset=dict(
             manifest_sha256=verified['manifest_sha256'],
-            bundle_sha256=environment.digest(source / 'bundle.json'),
+            bundle_sha256=bundle_sha256,
             id=dataset.dataset_id,
             version=dataset.version,
             kind=dataset.kind,
@@ -131,11 +140,12 @@ def prepare(configuration, *, root=ROOT, resume=None, study=None):
             size_bytes=model['size_bytes'],
             path=str(checkpoint),
         ),
-        frozen_files=file_manifest(work),
+        frozen_files=frozen_files,
         parent_study=dict(document=study[0], sha256=study[1]) if study is not None else None,
         resume=resume,
     )
     if resume is not None:
+        resume_span = timing.begin('resume_preparation')
         if (
             not isinstance(resume, dict)
             or set(resume) != {'run_id', 'checkpoint'}
@@ -188,9 +198,18 @@ def prepare(configuration, *, root=ROOT, resume=None, study=None):
             step=state_receipt['step'],
             files=state_receipt['files'],
         )
+        timing.finish(resume_span)
     compute_lease.atomic_json(target / 'manifest.json', manifest)
     digest = hashlib.sha256((target / 'manifest.json').read_bytes()).hexdigest()
     (target / 'manifest.sha256').write_text(digest + '\n', encoding='ascii')
+    compute_lease.atomic_json(
+        target / 'prepare-timing.json',
+        timing.snapshot(
+            copied_train_bytes=sum(
+                row['size_bytes'] for name, row in frozen_files.items() if name.startswith('train/')
+            ),
+        ),
+    )
     compute_lease.atomic_json(
         target / 'state.json',
         dict(status='prepared', run_id=identifier, updated_at=now(), manifest_sha256=digest),

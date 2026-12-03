@@ -25,6 +25,18 @@ T06 已提供[網頁操作](workspace.md#t06-本機訓練與產物)：T05 封存
 - 只有 `Accelerator.save_state` 完整返回後才封存 optimizer／scheduler／RNG／step 狀態，失敗中途的半份目錄不可恢復。恢復使用新的 run UUID，核對原設定及完整 checkpoint hash，不自動重試或改寫原 run。固定上游會重設步數，整合層因此載入完整狀態後，明確執行剩餘更新數並將保存步數換回全程步數，最終 state 必須到達原預算才算完成；資料載入順序不保證與未中斷訓練逐位元一致。
 - 資源紀錄區分 PyTorch 訓練程序的 allocator 高水位、整卡觀察值及程序 RAM；未知保持未知，512 合成 smoke 不代表 1024 畫風訓練需求或 RTX 4080 驗收。
 
+<a id="training-timing"></a>
+
+## 訓練分段計時
+
+新 run 保存 `prepare-timing.json` 與 `worker-timing.json`，兩份各用自己的單調時鐘。Prepare 總時間從解析請求前到保存準備計時前，包含環境、基底 SHA256、封存包驗證、train 工作區複製與驗證，以及有續訓時的 checkpoint 檢查與複製。Worker 總時間從讀完啟動 manifest 與狀態後，到結束資源採樣，包含第二次環境及基底驗證、trainer 載入、模型與快取、訓練、保存及最終產物驗證。程序啟動、分段紀錄本身的寫入與結束後回收不在這兩個計時範圍。未單獨埋點的等待與整合工作仍會計入各自的總時間。
+
+`stages` 的起訖是相對於該紀錄起點的秒數。`elapsed_seconds` 加總該階段各段實測區間。首段起點到末段終點之間可能另有存檔或等待。每段保留前 16 筆樣本並累計全部區間。`not_reached` 表示已寫出紀錄但未到該階段，起訖與秒數為 null。進入後失敗的區間標記 `interrupted`。舊 run 或程序強制結束而缺檔時，報告對應的整份計時為 null。
+
+「首次更新」指該 worker 第一次更新嘗試，續訓也會重新量測。穩態從後續 step hook 起算，到訓練器完成 optimizer／scheduler 並同步 CUDA 為止，涵蓋 forward、backward 和更新，排除取批前等待、首步及 checkpoint 保存。報告分開列訓練器走過的步數和 FP16 未被略過的有效更新。穩態每有效步秒數為穩態量測區間總和除以穩態有效更新數，略過更新花的時間仍計入分子，沒有有效更新時為 null。latent 階段量 dataset 快取呼叫，VAE 搬移等步驟計入 worker 總時間。Checkpoint 權重與 accelerator 狀態分開計時，狀態時間包含 hash 與回執封存。
+
+Prepare 列出複製的 train 圖片及 caption bytes，worker 列出已封存 checkpoint 狀態的累計 bytes，並在正常完成時列出已驗證的頂層 safetensors 總 bytes。資源峰值保留各來源及測量範圍。離線報告可讀取這些欄位。 [工作區下載方式](workspace.md#t08-訓練報告) · [O21 實測與恢復驗收](../history/changelog.md#o21)
+
 ## 操作
 
 在根目錄使用平台的 Python 執行控制端；只有獨立 worker 載入 Torch。首次安裝需網路與足夠磁碟，之後訓練離線執行。請先重新啟動平台，讓新生成入口套用資源協調。

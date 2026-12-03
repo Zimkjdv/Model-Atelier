@@ -88,10 +88,40 @@ class ReportTests(RunFixture):
         ):
             self.assertNotIn(private, response.text)
         self.assertEqual(value['resources']['samples'][0]['rss_bytes'], 100)
+        self.assertEqual(value['resources']['observed_max_bytes']['rss_bytes'], 100)
+        self.assertIsNone(value['timing']['worker'])
+        self.assertGreater(value['timing']['prepare']['copied_train_bytes'], 0)
+        self.assertEqual(
+            value['timing']['prepare']['stages']['resume_preparation']['status'], 'not_reached'
+        )
         self.assertEqual(training_files.file_manifest(self.folder), before)
         self.assertEqual(self.app.state.context.DB.read_bytes(), db)
         self.assertEqual(response.headers['cache-control'], 'no-store')
         self.assertIn(self.uid, response.headers['content-disposition'])
+
+    def test_report_accepts_legacy_runs_and_filters_new_timing(self):
+        (self.folder / 'prepare-timing.json').unlink()
+        legacy = self.client.get(self.endpoint).json()
+        self.assertEqual(legacy['timing'], {'prepare': None, 'worker': None})
+        self.assertNotIn('prepare-timing.json', [row['record'] for row in legacy['issues']])
+        compute_lease.atomic_json(
+            self.folder / 'worker-timing.json',
+            dict(
+                schema_version=1,
+                effective_updates=2,
+                stages={
+                    'steady_updates': {'intervals': 1, 'samples': [{'step': 2, 'path': 'secret'}]},
+                    'private': {'elapsed_seconds': 1},
+                },
+                path='secret',
+            ),
+        )
+        worker = self.client.get(self.endpoint).json()['timing']['worker']
+        self.assertEqual(worker['effective_updates'], 2)
+        self.assertEqual(list(worker['stages']), ['steady_updates'])
+        self.assertEqual(worker['stages']['steady_updates']['samples'][0]['step'], 2)
+        self.assertNotIn('path', worker['stages']['steady_updates']['samples'][0])
+        self.assertNotIn('path', worker)
 
     def test_opt_in_log_tail_is_bounded_and_declares_local_text(self):
         text = '日誌測試\n' * 20000 + '最後一行'

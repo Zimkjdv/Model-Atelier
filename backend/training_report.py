@@ -6,6 +6,7 @@ import math
 import re
 
 from backend import training_runs as runs
+from backend.training_timing import PREPARE, SAMPLE_LIMIT, WORKER
 
 MAX_JSON = 4 * 1024 * 1024
 MAX_REPORT = 1024 * 1024
@@ -19,6 +20,23 @@ CONFIG = (
     'max_steps',
     'save_every_steps',
     'seed',
+)
+TIMING_SPAN = ('status', 'started_seconds', 'ended_seconds', 'elapsed_seconds')
+TIMING_WORKER = (
+    'resume_offset',
+    'planned_updates',
+    'attempted_updates',
+    'effective_updates',
+    'steady_effective_updates',
+    'steady_seconds_per_effective_update',
+    'checkpoint_state_bytes',
+    'weight_output_bytes',
+)
+RESOURCE_SAMPLE = (
+    'elapsed_seconds',
+    'rss_bytes',
+    'process_peak_working_set_bytes',
+    'whole_gpu_used_bytes',
 )
 
 
@@ -106,6 +124,34 @@ class Snapshot:
             return dict(text=None, status='unreadable')
 
 
+def timing_summary(snap, name, phases, fields):
+    value = snap.read(name, optional=True)
+    if value is None:
+        return None
+    stages = value.get('stages')
+    if (
+        type(value.get('schema_version')) is not int
+        or value['schema_version'] != 1
+        or not isinstance(stages, dict)
+    ):
+        snap.issue(name, 'unrecognized_timing')
+        return None
+    result = pick(value, ('schema_version', 'elapsed_seconds', *fields))
+    result['stages'] = {}
+    for phase in phases:
+        stage = stages.get(phase)
+        if not isinstance(stage, dict):
+            continue
+        row = pick(stage, (*TIMING_SPAN, 'intervals'))
+        samples = stage.get('samples')
+        if isinstance(samples, list):
+            row['samples'] = [
+                pick(s, (*TIMING_SPAN, 'step', 'optimizer_updated')) for s in samples[:SAMPLE_LIMIT]
+            ]
+        result['stages'][phase] = row
+    return result
+
+
 def collect(root, uid, *, include_logs=False):
     started = runs.now()
     snap = Snapshot(runs.run_directory(uid, root))
@@ -160,18 +206,18 @@ def collect(root, uid, *, include_logs=False):
             resource_summary.update(
                 sample_count=len(samples),
                 samples_retained=min(len(samples), 100),
-                samples=[
-                    pick(
-                        v,
+                samples=[pick(v, RESOURCE_SAMPLE) for v in samples[-100:]],
+                observed_max_bytes={
+                    key: max(
                         (
-                            'elapsed_seconds',
-                            'rss_bytes',
-                            'process_peak_working_set_bytes',
-                            'whole_gpu_used_bytes',
+                            row[key]
+                            for row in samples
+                            if isinstance(row, dict) and type(row.get(key)) is int and row[key] >= 0
                         ),
+                        default=None,
                     )
-                    for v in samples[-100:]
-                ],
+                    for key in RESOURCE_SAMPLE[1:]
+                },
             )
         resource_summary['measurement_scope'] = (
             'allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software'
@@ -225,6 +271,10 @@ def collect(root, uid, *, include_logs=False):
         snap.issue('checkpoints', 'unreadable_record')
     parent = manifest.get('parent_study')
     resume = manifest.get('resume')
+    timing = dict(
+        prepare=timing_summary(snap, 'prepare-timing.json', PREPARE, ('copied_train_bytes',)),
+        worker=timing_summary(snap, 'worker-timing.json', WORKER, TIMING_WORKER),
+    )
     result = dict(
         schema_version=1,
         kind='model-atelier-training-report',
@@ -284,6 +334,7 @@ def collect(root, uid, *, include_logs=False):
         if isinstance(resume, dict)
         else None,
         resources=resource_summary,
+        timing=timing,
         artifact=artifact_summary,
         checkpoints=dict(
             record_count=checkpoint_count, retained=len(receipts), limit=100, receipts=receipts

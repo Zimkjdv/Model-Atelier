@@ -67,7 +67,7 @@ T05 將 T02 的清單審查與資料出口接到 `#/training`。原生平台側�
 
 「訓練執行」的「訓練紀錄與診斷報告」可選擇已登記 run（含紀錄不可讀的項目），按「預覽訓練報告」，確認內容後再「下載此訓練報告 JSON」。它不需開始／停止訓練，也不連接引擎；下載保存剛才預覽的原始 bytes，不重新取樣。改選 run 或日誌範圍會清空預覽，須明確重新讀取；不接受舊回應覆蓋新選擇。
 
-預設包含凍結參數、資料／基底／環境 hash、resume 關係、最後保存狀態、當時的程序／租約觀察、資源取樣及產物／checkpoint 回執摘要。排除 label、本機來源／Python 路徑、GPU UUID、原圖、caption、完整 study、任意 metadata 及日誌。預覽仍含資料集識別與可關聯 run 的 UUID；不是匿名報告，請閱讀後自行決定是否分享。
+預設包含凍結參數、資料／基底／環境 hash、resume 關係、最後保存狀態、當時的程序／租約觀察、資源取樣及產物／checkpoint 回執摘要。新 run 的 `timing.prepare` 和 `timing.worker` 提供各自的分段耗時、有效更新與輸出大小，缺少紀錄的舊 run 仍可下載報告。排除 label、本機來源／Python 路徑、GPU UUID、原圖、caption、完整 study、任意 metadata 及日誌。預覽仍含資料集識別與可關聯 run 的 UUID；不是匿名報告，請閱讀後自行決定是否分享。 [階段與取樣定義](runtime.md#training-timing)
 
 需要查看錯誤時，另勾「附上 worker 日誌尾段與狀態訊息」，再預覽。日誌尾段最多 64 KiB，狀態訊息最多 4000 字元；可能含本機路徑與使用者文字，未自動去識別。UTF-8 邊界若被截斷以替代字元顯示，回傳 truncation 與 captured_bytes。預設完全不讀 worker.log。
 

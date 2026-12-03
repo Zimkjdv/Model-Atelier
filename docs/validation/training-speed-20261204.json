@@ -1,0 +1,1582 @@
+{
+  "schema_version": 1,
+  "measured_on": "2026-12-04",
+  "base_commit": "ee443e0c0f5038594678012c4a604c5c19553a1c",
+  "hardware": {
+    "os": 26300,
+    "cpu": "Intel Core i7-13700K",
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "vram_mib": 16376,
+    "ram_bytes": 68388212736,
+    "driver": "617.42",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0"
+  },
+  "environment": {
+    "profile": "windows-py312-cu130-sdxl-lora-v1",
+    "profile_sha256": "97704299dbbff13fb2666a5f0bdabd0b9fd203d56688dca20cc0634bf79051ad",
+    "dependencies_sha256": "1908239131e18bfbe561893196bc39e87dfc0bd748dcba7b47af9ac43a0f8326",
+    "trainer_revision": "11d8cedd0c67b93a10f8b2d75f43554f6f12c794"
+  },
+  "base": {
+    "id": "animagine-xl-4.0-opt",
+    "version": "4.0 Opt",
+    "architecture": "sdxl",
+    "sha256": "6327eca98bfb6538dd7a4edce22484a1bbc57a8cff6b11d075d40da1afb847ac",
+    "size_bytes": 6938350040
+  },
+  "dataset": {
+    "bundle_sha256": "86103a95cf0b4103e46eb96f13d7f80eaca0885b2d321ff64765b7c1f831b4fb",
+    "id": "technical-geometry",
+    "kind": "style",
+    "manifest_sha256": "f29b788ff1e9a366286a834c14e05b52641389b67903d207cf81ef274233db43",
+    "subject_id": "synthetic-geometry",
+    "train_count": 1,
+    "trigger": "ma_geometry_fixture",
+    "version": "v1",
+    "total_bytes": 6501,
+    "files": {
+      "bundle.json": {
+        "size_bytes": 873,
+        "sha256": "86103a95cf0b4103e46eb96f13d7f80eaca0885b2d321ff64765b7c1f831b4fb"
+      },
+      "dataset.json": {
+        "size_bytes": 2509,
+        "sha256": "f29b788ff1e9a366286a834c14e05b52641389b67903d207cf81ef274233db43"
+      },
+      "dataset.toml": {
+        "size_bytes": 351,
+        "sha256": "ac88e849a1b2a369b2b80342d60237ccebc181b8df7acc2524524aa661126514"
+      },
+      "train/img-0001.png": {
+        "size_bytes": 2695,
+        "sha256": "7d2c78ebfe4bc60de5c4fcf2209f5bab146b3a8687b7189b107166fbb819eef3"
+      },
+      "train/img-0001.txt": {
+        "size_bytes": 73,
+        "sha256": "45eba2b0de4fec18c4da221ac9a8758c3e52f6fa3ee96d6c8f34036ec3b8f430"
+      }
+    }
+  },
+  "training": {
+    "gpu_index": 0,
+    "learning_rate": 0.0001,
+    "max_steps": 12,
+    "purpose": "technical-smoke",
+    "rank": 4,
+    "resolution": 512,
+    "schema_version": 1,
+    "seed": 42,
+    "dataset_image_count": 3,
+    "batch": 1,
+    "alpha": 4,
+    "mixed_precision": "fp16",
+    "optimizer": "AdamW",
+    "scheduler": "constant",
+    "attention": "SDPA",
+    "dataloader_workers": 0,
+    "gradient_checkpointing": true,
+    "disk_latent_and_text_cache": "fresh per UUID"
+  },
+  "notes": {
+    "sequence": [
+      "A1",
+      "B1",
+      "A2",
+      "B2"
+    ],
+    "output_bytes": "Logical bytes of all files under output, excluding workspace caches, logs and checkpoint receipts.",
+    "cache": "OS filesystem cache not controlled; pinned weights were read during each prepare and worker phase.",
+    "resume": "Source state and bundle verified without changes. Tampering occurred only in disposable copies.",
+    "timestamps": "UTC timestamps plus monotonic elapsed intervals relative to each of the two clocks.",
+    "embedded_trainer_git_field": "The pinned trainer's direct Git subprocess failed in the host shell and wrote (unknown); the prepare and worker verifications independently confirmed the pinned clean revision."
+  },
+  "runs": {
+    "A1": {
+      "run_id": "729a8029-05e6-4ef5-a2bd-9a2091a8ecee",
+      "manifest_sha256": "e7637a7eb1338519515e44267b5e76018566945dcacda4f1c691559b061c6379",
+      "status": "completed",
+      "resources_released": true,
+      "start_at_utc": "2026-12-03T19:39:20.039841+00:00",
+      "finished_at_utc": "2026-12-03T19:40:42.528973+00:00",
+      "save_every_steps": 1,
+      "timing": {
+        "prepare": {
+          "schema_version": 1,
+          "elapsed_seconds": 9.422,
+          "copied_train_bytes": 2768,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.0,
+              "ended_seconds": 0.297,
+              "elapsed_seconds": 0.297,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.297,
+              "ended_seconds": 9.344,
+              "elapsed_seconds": 9.047,
+              "intervals": 1
+            },
+            "bundle_verification": {
+              "status": "completed",
+              "started_seconds": 9.344,
+              "ended_seconds": 9.39,
+              "elapsed_seconds": 0.046,
+              "intervals": 1
+            },
+            "workspace_copy": {
+              "status": "completed",
+              "started_seconds": 9.39,
+              "ended_seconds": 9.39,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 9.39,
+              "ended_seconds": 9.406,
+              "elapsed_seconds": 0.016,
+              "intervals": 1
+            },
+            "resume_preparation": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            }
+          }
+        },
+        "worker": {
+          "schema_version": 1,
+          "elapsed_seconds": 121.296,
+          "resume_offset": 0,
+          "planned_updates": 12,
+          "attempted_updates": 12,
+          "effective_updates": 12,
+          "steady_effective_updates": 11,
+          "steady_seconds_per_effective_update": 2.183182,
+          "checkpoint_state_bytes": 1679772647,
+          "weight_output_bytes": 280601932,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.625,
+              "ended_seconds": 0.89,
+              "elapsed_seconds": 0.265,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 0.89,
+              "ended_seconds": 0.89,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.89,
+              "ended_seconds": 7.156,
+              "elapsed_seconds": 6.266,
+              "intervals": 1
+            },
+            "resume_verification": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            },
+            "trainer_import": {
+              "status": "completed",
+              "started_seconds": 7.578,
+              "ended_seconds": 38.796,
+              "elapsed_seconds": 31.218,
+              "intervals": 1
+            },
+            "model_load": {
+              "status": "completed",
+              "started_seconds": 39.484,
+              "ended_seconds": 43.156,
+              "elapsed_seconds": 3.672,
+              "intervals": 1
+            },
+            "latent_cache": {
+              "status": "completed",
+              "started_seconds": 43.609,
+              "ended_seconds": 44.625,
+              "elapsed_seconds": 1.016,
+              "intervals": 1
+            },
+            "text_cache": {
+              "status": "completed",
+              "started_seconds": 44.89,
+              "ended_seconds": 47.25,
+              "elapsed_seconds": 2.36,
+              "intervals": 1
+            },
+            "first_update": {
+              "status": "completed",
+              "started_seconds": 61.875,
+              "ended_seconds": 65.39,
+              "elapsed_seconds": 3.515,
+              "intervals": 1
+            },
+            "steady_updates": {
+              "status": "completed",
+              "started_seconds": 67.375,
+              "ended_seconds": 114.937,
+              "elapsed_seconds": 24.015,
+              "intervals": 11
+            },
+            "checkpoint_weights": {
+              "status": "completed",
+              "started_seconds": 65.39,
+              "ended_seconds": 118.89,
+              "elapsed_seconds": 6.516,
+              "intervals": 13
+            },
+            "checkpoint_state": {
+              "status": "completed",
+              "started_seconds": 65.875,
+              "ended_seconds": 118.39,
+              "elapsed_seconds": 19.28,
+              "intervals": 13
+            },
+            "artifact_verification": {
+              "status": "completed",
+              "started_seconds": 120.734,
+              "ended_seconds": 121.296,
+              "elapsed_seconds": 0.562,
+              "intervals": 1
+            }
+          }
+        }
+      },
+      "resources": {
+        "elapsed_seconds": 121.296,
+        "torch_peak_allocated_bytes": 5596327424,
+        "torch_peak_reserved_bytes": 5855248384,
+        "sample_count": 103,
+        "samples_retained": 100,
+        "observed_max_bytes": {
+          "rss_bytes": 22388555776,
+          "process_peak_working_set_bytes": 22480494592,
+          "whole_gpu_used_bytes": 10806624256
+        },
+        "measurement_scope": "allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software"
+      },
+      "save_seconds": 25.796,
+      "output_bytes": 1960374579,
+      "output_file_count": 91,
+      "top_level_safetensors": {
+        "model-step00000001.safetensors": {
+          "sha256": "36e288183e825d5b921bd2fa6d559e08e9b9c129985a2fdb6593abe4dcfecacf",
+          "size_bytes": 21584764
+        },
+        "model-step00000002.safetensors": {
+          "sha256": "bce86b404b4afae7f7d232e8ec522e812132ea53a5c39fb2a73815fe0016eb53",
+          "size_bytes": 21584764
+        },
+        "model-step00000003.safetensors": {
+          "sha256": "69afac27bdadcf53fa4fed2d2da7a6bce360e52c2dc6f8ca51365e1bf84538a1",
+          "size_bytes": 21584764
+        },
+        "model-step00000004.safetensors": {
+          "sha256": "e2226cb8ee163d3f45f3ea59c279d78cbfe034bd1a9b3d1b706176c49e5669ec",
+          "size_bytes": 21584764
+        },
+        "model-step00000005.safetensors": {
+          "sha256": "1bca50537e15e58e900b7f5a76398eb3f7c1a1c8edf5812bb99adbf7d4035489",
+          "size_bytes": 21584764
+        },
+        "model-step00000006.safetensors": {
+          "sha256": "b9d2c58981b0a12cc6b63399dc6607ca8608aa8cbc18d21ca99e97dc429bc2dd",
+          "size_bytes": 21584764
+        },
+        "model-step00000007.safetensors": {
+          "sha256": "357ee350de18f91c0882976d6a2095d49d4941cd272808f05d960dff0df2d424",
+          "size_bytes": 21584764
+        },
+        "model-step00000008.safetensors": {
+          "sha256": "c186870b237a7fd2b7b21bf91d5ec9733e83b02cc2df2fd8910f843d24828824",
+          "size_bytes": 21584764
+        },
+        "model-step00000009.safetensors": {
+          "sha256": "fbad9e07dd399b66259524812d6b1d5edb45013049e7d4aacd63b6b8955df7cf",
+          "size_bytes": 21584764
+        },
+        "model-step00000010.safetensors": {
+          "sha256": "5795fc7d3d778ed64f6be7e7bda6b4c2b9b3d603f4de250df8e2f26f3d9ff2e0",
+          "size_bytes": 21584764
+        },
+        "model-step00000011.safetensors": {
+          "sha256": "c8b45d5402f903fe3ffd953f3467e456f3da6cbe4035eba14e1d8bf30bb91331",
+          "size_bytes": 21584764
+        },
+        "model-step00000012.safetensors": {
+          "sha256": "6a525218077bb4f894a37d44e3dfa38cf0af56e492fee6ad69ab077e7883dfc5",
+          "size_bytes": 21584764
+        },
+        "model.safetensors": {
+          "sha256": "f205ffc68ff953a7a27ddc0f229bb55c8111fc6b966e95a616ae6658704ae702",
+          "size_bytes": 21584764
+        }
+      },
+      "sealed_checkpoints_verified": {
+        "1": {
+          "directory": "model-step00000001-state",
+          "sha256": "82e8457118df08dcfe6058063d968143051de44e2001a0e6ff3d6dcb2c5effe0"
+        },
+        "10": {
+          "directory": "model-step00000010-state",
+          "sha256": "d4a33bb47d92502a5eedd12520780e1550bf9d42bf6d6b6eebd1aaded9b6a286"
+        },
+        "11": {
+          "directory": "model-step00000011-state",
+          "sha256": "d1c448bf47bd04fe1fe845d4a4a16f1d24e9fdc53605e15e5c4b033ef54d35bd"
+        },
+        "12": {
+          "directory": "model-state",
+          "sha256": "ebcaedc38aa1004d18dde109ef2cb41e744d070bd471c737d71af81b1e4804c4"
+        },
+        "2": {
+          "directory": "model-step00000002-state",
+          "sha256": "6ed64d07be214f820e6d6985773c168c3ca8d761013e76f55b89080f5665d9a0"
+        },
+        "3": {
+          "directory": "model-step00000003-state",
+          "sha256": "b075608fa5afa793943edbb2e8ac56c6323acd2c3e6de1363fd6c5f8b672b7ed"
+        },
+        "4": {
+          "directory": "model-step00000004-state",
+          "sha256": "5b9a8b9ab8d4505ccf782dbe24f70297b35ac6198aaccf4f8cd2e2a3f55e8cf6"
+        },
+        "5": {
+          "directory": "model-step00000005-state",
+          "sha256": "1c44954afc494a2c6abd0c74c9d216f2a7499bcc8740ce3be56e907bca7ab065"
+        },
+        "6": {
+          "directory": "model-step00000006-state",
+          "sha256": "43a09af48dc98360b859beeccbe010b18b49f120c835b7d008413a4138c3f080"
+        },
+        "7": {
+          "directory": "model-step00000007-state",
+          "sha256": "a5482b897de2907b0649656276b395edbc6dadda32a9ce3047ee36647f5b2e8a"
+        },
+        "8": {
+          "directory": "model-step00000008-state",
+          "sha256": "093e940aa822eed0bd2a94f31c65d7161edb2d7adddc2dee6b710902522a5db6"
+        },
+        "9": {
+          "directory": "model-step00000009-state",
+          "sha256": "dd83617dc629789489fb20a7c27ca8d916d0d6579934e29a6d04fc915fc0fe9a"
+        }
+      },
+      "fresh_cache_files_created": [
+        "train/img-0001_0512x0512_sdxl.npz",
+        "train/img-0001_te_outputs.npz"
+      ]
+    },
+    "B1": {
+      "run_id": "80607a77-66cc-4378-97f5-3a3e69a31f2b",
+      "manifest_sha256": "0fb1b9cfd4cefb22a15bf10cef764744b8d09ac570a0b73cd26ae2a0730d9498",
+      "status": "completed",
+      "resources_released": true,
+      "start_at_utc": "2026-12-03T19:41:41.640924+00:00",
+      "finished_at_utc": "2026-12-03T19:42:29.806135+00:00",
+      "save_every_steps": 4,
+      "timing": {
+        "prepare": {
+          "schema_version": 1,
+          "elapsed_seconds": 10.938,
+          "copied_train_bytes": 2768,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.0,
+              "ended_seconds": 0.375,
+              "elapsed_seconds": 0.375,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.375,
+              "ended_seconds": 10.844,
+              "elapsed_seconds": 10.469,
+              "intervals": 1
+            },
+            "bundle_verification": {
+              "status": "completed",
+              "started_seconds": 10.844,
+              "ended_seconds": 10.891,
+              "elapsed_seconds": 0.047,
+              "intervals": 1
+            },
+            "workspace_copy": {
+              "status": "completed",
+              "started_seconds": 10.891,
+              "ended_seconds": 10.906,
+              "elapsed_seconds": 0.015,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 10.906,
+              "ended_seconds": 10.938,
+              "elapsed_seconds": 0.032,
+              "intervals": 1
+            },
+            "resume_preparation": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            }
+          }
+        },
+        "worker": {
+          "schema_version": 1,
+          "elapsed_seconds": 74.36,
+          "resume_offset": 0,
+          "planned_updates": 12,
+          "attempted_updates": 12,
+          "effective_updates": 12,
+          "steady_effective_updates": 11,
+          "steady_seconds_per_effective_update": 1.627636,
+          "checkpoint_state_bytes": 516853104,
+          "weight_output_bytes": 86339072,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.625,
+              "ended_seconds": 0.953,
+              "elapsed_seconds": 0.328,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 0.953,
+              "ended_seconds": 0.953,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.953,
+              "ended_seconds": 10.047,
+              "elapsed_seconds": 9.094,
+              "intervals": 1
+            },
+            "resume_verification": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            },
+            "trainer_import": {
+              "status": "completed",
+              "started_seconds": 10.516,
+              "ended_seconds": 26.141,
+              "elapsed_seconds": 15.625,
+              "intervals": 1
+            },
+            "model_load": {
+              "status": "completed",
+              "started_seconds": 26.797,
+              "ended_seconds": 29.563,
+              "elapsed_seconds": 2.766,
+              "intervals": 1
+            },
+            "latent_cache": {
+              "status": "completed",
+              "started_seconds": 29.75,
+              "ended_seconds": 30.422,
+              "elapsed_seconds": 0.672,
+              "intervals": 1
+            },
+            "text_cache": {
+              "status": "completed",
+              "started_seconds": 30.703,
+              "ended_seconds": 32.782,
+              "elapsed_seconds": 2.079,
+              "intervals": 1
+            },
+            "first_update": {
+              "status": "completed",
+              "started_seconds": 43.703,
+              "ended_seconds": 45.969,
+              "elapsed_seconds": 2.266,
+              "intervals": 1
+            },
+            "steady_updates": {
+              "status": "completed",
+              "started_seconds": 46.297,
+              "ended_seconds": 70.25,
+              "elapsed_seconds": 17.904,
+              "intervals": 11
+            },
+            "checkpoint_weights": {
+              "status": "completed",
+              "started_seconds": 51.672,
+              "ended_seconds": 73.063,
+              "elapsed_seconds": 1.58,
+              "intervals": 4
+            },
+            "checkpoint_state": {
+              "status": "completed",
+              "started_seconds": 52.032,
+              "ended_seconds": 72.625,
+              "elapsed_seconds": 4.077,
+              "intervals": 4
+            },
+            "artifact_verification": {
+              "status": "completed",
+              "started_seconds": 74.235,
+              "ended_seconds": 74.36,
+              "elapsed_seconds": 0.125,
+              "intervals": 1
+            }
+          }
+        }
+      },
+      "resources": {
+        "elapsed_seconds": 74.36,
+        "torch_peak_allocated_bytes": 5596327424,
+        "torch_peak_reserved_bytes": 5855248384,
+        "sample_count": 60,
+        "samples_retained": 60,
+        "observed_max_bytes": {
+          "rss_bytes": 22495830016,
+          "process_peak_working_set_bytes": 22507110400,
+          "whole_gpu_used_bytes": 7487881216
+        },
+        "measurement_scope": "allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software"
+      },
+      "save_seconds": 5.657,
+      "output_bytes": 603192176,
+      "output_file_count": 28,
+      "top_level_safetensors": {
+        "model-step00000004.safetensors": {
+          "sha256": "e8be9dc9d1fcbbb4c3273340d294d1860e1d9f8be2ae31c542430e6e35757149",
+          "size_bytes": 21584764
+        },
+        "model-step00000008.safetensors": {
+          "sha256": "2a383d1a1d07481e96aaec094732b02d54705fc0777ac6f2c6be3a5a3a4a5be9",
+          "size_bytes": 21584764
+        },
+        "model-step00000012.safetensors": {
+          "sha256": "003efa691f55e43205eecc4f56ebe1db69b1c3d86598ad173776edda9464d542",
+          "size_bytes": 21584772
+        },
+        "model.safetensors": {
+          "sha256": "502a74cc17bf4afebd5a73e8852b6bf551f5d5fa637b413a4f3b5b36f59c14c0",
+          "size_bytes": 21584772
+        }
+      },
+      "sealed_checkpoints_verified": {
+        "12": {
+          "directory": "model-state",
+          "sha256": "83a4c75ec516c655b333dc9f9348ce7e7a3da877308e3fdc4ff39c6bd0d2a698"
+        },
+        "4": {
+          "directory": "model-step00000004-state",
+          "sha256": "f1d5665a6c83fc7e59e45f708c7bf84aa786c69b82a60f7f78d46db862fb3a7f"
+        },
+        "8": {
+          "directory": "model-step00000008-state",
+          "sha256": "360796bbfcebdc6c89427375caf7894e3668783a7e2905d18fd9a89957926c06"
+        }
+      },
+      "fresh_cache_files_created": [
+        "train/img-0001_0512x0512_sdxl.npz",
+        "train/img-0001_te_outputs.npz"
+      ]
+    },
+    "A2": {
+      "run_id": "62ca71ac-bfbc-499e-a235-5ff0f9bcf6b4",
+      "manifest_sha256": "5cc18bae4be4007a237205391f9c6c912fa492cc619fac3b58e1936eea4da338",
+      "status": "completed",
+      "resources_released": true,
+      "start_at_utc": "2026-12-03T19:42:58.839430+00:00",
+      "finished_at_utc": "2026-12-03T19:44:03.265989+00:00",
+      "save_every_steps": 1,
+      "timing": {
+        "prepare": {
+          "schema_version": 1,
+          "elapsed_seconds": 7.015,
+          "copied_train_bytes": 2768,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.0,
+              "ended_seconds": 0.25,
+              "elapsed_seconds": 0.25,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.25,
+              "ended_seconds": 6.953,
+              "elapsed_seconds": 6.703,
+              "intervals": 1
+            },
+            "bundle_verification": {
+              "status": "completed",
+              "started_seconds": 6.953,
+              "ended_seconds": 6.984,
+              "elapsed_seconds": 0.031,
+              "intervals": 1
+            },
+            "workspace_copy": {
+              "status": "completed",
+              "started_seconds": 6.984,
+              "ended_seconds": 6.984,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 6.984,
+              "ended_seconds": 7.0,
+              "elapsed_seconds": 0.016,
+              "intervals": 1
+            },
+            "resume_preparation": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            }
+          }
+        },
+        "worker": {
+          "schema_version": 1,
+          "elapsed_seconds": 83.046,
+          "resume_offset": 0,
+          "planned_updates": 12,
+          "attempted_updates": 12,
+          "effective_updates": 12,
+          "steady_effective_updates": 11,
+          "steady_seconds_per_effective_update": 1.664727,
+          "checkpoint_state_bytes": 1679772647,
+          "weight_output_bytes": 280601956,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.625,
+              "ended_seconds": 0.859,
+              "elapsed_seconds": 0.234,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 0.859,
+              "ended_seconds": 0.859,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.859,
+              "ended_seconds": 6.718,
+              "elapsed_seconds": 5.859,
+              "intervals": 1
+            },
+            "resume_verification": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            },
+            "trainer_import": {
+              "status": "completed",
+              "started_seconds": 7.125,
+              "ended_seconds": 18.562,
+              "elapsed_seconds": 11.437,
+              "intervals": 1
+            },
+            "model_load": {
+              "status": "completed",
+              "started_seconds": 19.312,
+              "ended_seconds": 22.093,
+              "elapsed_seconds": 2.781,
+              "intervals": 1
+            },
+            "latent_cache": {
+              "status": "completed",
+              "started_seconds": 22.281,
+              "ended_seconds": 23.0,
+              "elapsed_seconds": 0.719,
+              "intervals": 1
+            },
+            "text_cache": {
+              "status": "completed",
+              "started_seconds": 23.281,
+              "ended_seconds": 25.312,
+              "elapsed_seconds": 2.031,
+              "intervals": 1
+            },
+            "first_update": {
+              "status": "completed",
+              "started_seconds": 36.906,
+              "ended_seconds": 39.343,
+              "elapsed_seconds": 2.437,
+              "intervals": 1
+            },
+            "steady_updates": {
+              "status": "completed",
+              "started_seconds": 41.312,
+              "ended_seconds": 78.718,
+              "elapsed_seconds": 18.312,
+              "intervals": 11
+            },
+            "checkpoint_weights": {
+              "status": "completed",
+              "started_seconds": 39.343,
+              "ended_seconds": 81.375,
+              "elapsed_seconds": 6.095,
+              "intervals": 13
+            },
+            "checkpoint_state": {
+              "status": "completed",
+              "started_seconds": 39.75,
+              "ended_seconds": 81.0,
+              "elapsed_seconds": 13.984,
+              "intervals": 13
+            },
+            "artifact_verification": {
+              "status": "completed",
+              "started_seconds": 82.546,
+              "ended_seconds": 83.046,
+              "elapsed_seconds": 0.5,
+              "intervals": 1
+            }
+          }
+        }
+      },
+      "resources": {
+        "elapsed_seconds": 83.046,
+        "torch_peak_allocated_bytes": 5596327424,
+        "torch_peak_reserved_bytes": 5855248384,
+        "sample_count": 70,
+        "samples_retained": 70,
+        "observed_max_bytes": {
+          "rss_bytes": 22461186048,
+          "process_peak_working_set_bytes": 22502604800,
+          "whole_gpu_used_bytes": 11055136768
+        },
+        "measurement_scope": "allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software"
+      },
+      "save_seconds": 20.079,
+      "output_bytes": 1960374603,
+      "output_file_count": 91,
+      "top_level_safetensors": {
+        "model-step00000001.safetensors": {
+          "sha256": "a81d850656c87de89e4622e2ec1389a4285210d0106ed47b4a5dafd556313708",
+          "size_bytes": 21584764
+        },
+        "model-step00000002.safetensors": {
+          "sha256": "455d69128c54146efc4febf74b618f1480ababe60db3805dc4ab2fb798a35f9c",
+          "size_bytes": 21584764
+        },
+        "model-step00000003.safetensors": {
+          "sha256": "895fe5b99cf638882202f4c544349fcbe60977aa7f5a4c0de489b8b640a0db36",
+          "size_bytes": 21584764
+        },
+        "model-step00000004.safetensors": {
+          "sha256": "e999705fe0756c0be82cc037cb4018497a3108b799ee8ba1f70a1f73bd2d5028",
+          "size_bytes": 21584764
+        },
+        "model-step00000005.safetensors": {
+          "sha256": "176a1352b5648498e68e6f287e1f8146949d596938601a1e824496d6aff6b9d1",
+          "size_bytes": 21584764
+        },
+        "model-step00000006.safetensors": {
+          "sha256": "812b7e88a21eb20cbcb8c6d37094e93e68856fd095f58aaed6e4c0cc348b08db",
+          "size_bytes": 21584764
+        },
+        "model-step00000007.safetensors": {
+          "sha256": "ed485ae190e7c3d39333b1d99569833d0021eb43c24123e77a87b55072a61c90",
+          "size_bytes": 21584764
+        },
+        "model-step00000008.safetensors": {
+          "sha256": "7b9b49ddab35adaaf70f5bc9badc20677a6f1eeafa3e73ceca8a9f301285ce44",
+          "size_bytes": 21584764
+        },
+        "model-step00000009.safetensors": {
+          "sha256": "624ff1ece3b3303722ddbb52cd3de3c0feeb5f955c65f8373684d899a1ddf42c",
+          "size_bytes": 21584764
+        },
+        "model-step00000010.safetensors": {
+          "sha256": "c148b879e0626c73edd7973c3227b71fd7f92b1d7537a1fc578e016a9340d288",
+          "size_bytes": 21584764
+        },
+        "model-step00000011.safetensors": {
+          "sha256": "f4a5d7b768760ea8c439ce845b590b103bf13a03e7add2636d245558e67231c6",
+          "size_bytes": 21584772
+        },
+        "model-step00000012.safetensors": {
+          "sha256": "38a8812aa807f290019d3a323eaa90f126bc67a4118421730ebb47171e444f8e",
+          "size_bytes": 21584772
+        },
+        "model.safetensors": {
+          "sha256": "b06ef6009a4bf30126c37865a719572c289ff938865f400452f2fd795703b31a",
+          "size_bytes": 21584772
+        }
+      },
+      "sealed_checkpoints_verified": {
+        "1": {
+          "directory": "model-step00000001-state",
+          "sha256": "879305c6a940c546016053bf827a9a56491bfff7dafec0db7cfede6efe1ac59b"
+        },
+        "10": {
+          "directory": "model-step00000010-state",
+          "sha256": "a207f4a18c70c8a82075f1e119ca88488bfc9f784e96d8026ffb4c90deaf965e"
+        },
+        "11": {
+          "directory": "model-step00000011-state",
+          "sha256": "d724ac380544a4b7f39e93f41728507bc7df61e8634180249d43f6820e437235"
+        },
+        "12": {
+          "directory": "model-state",
+          "sha256": "acbea522fb9810d6dda997ff65886b51d71d1e38317697bd8627c297dcf9e03d"
+        },
+        "2": {
+          "directory": "model-step00000002-state",
+          "sha256": "cca6e5e4105a7dbbd42809115deb71552590052965bd39548b6801b7a8a1b74a"
+        },
+        "3": {
+          "directory": "model-step00000003-state",
+          "sha256": "f98660b33578ec6100a581dcdd5528230d4fd220a08f7c3c228130dc98bd9702"
+        },
+        "4": {
+          "directory": "model-step00000004-state",
+          "sha256": "233deca9d7d533bddcfc2dc87a270802da1e5245938c771aa1ed812f016bf190"
+        },
+        "5": {
+          "directory": "model-step00000005-state",
+          "sha256": "4df75267bbb6afd61413400cdc62d6e0575762333f8a6e22d183d8511496c9bd"
+        },
+        "6": {
+          "directory": "model-step00000006-state",
+          "sha256": "f76ed92249f3a096a3b071c1c5815d700abf450521b2619cbbff2708c1fe28b4"
+        },
+        "7": {
+          "directory": "model-step00000007-state",
+          "sha256": "21d87f954c63b06c71907c462b0b727d150ccc9525fe840a15d4200d69fb4428"
+        },
+        "8": {
+          "directory": "model-step00000008-state",
+          "sha256": "108ba8fe76d412586bf8123b0daa1156d67c79855d55ffecf3a9a44578a89323"
+        },
+        "9": {
+          "directory": "model-step00000009-state",
+          "sha256": "4d451c21ecf4a119367d18b36fb67fe70c309956cf68875c7c8825d99e1c47fd"
+        }
+      },
+      "fresh_cache_files_created": [
+        "train/img-0001_0512x0512_sdxl.npz",
+        "train/img-0001_te_outputs.npz"
+      ]
+    },
+    "B2": {
+      "run_id": "439859ec-875b-4dfa-9ea2-54b616d7bf25",
+      "manifest_sha256": "6bef000df56d5daa27e3da17b97b4e7ab3fcaef1a3e5cf0c8a94a6745fdc1f22",
+      "status": "completed",
+      "resources_released": true,
+      "start_at_utc": "2026-12-03T19:44:40.411259+00:00",
+      "finished_at_utc": "2026-12-03T19:45:48.738726+00:00",
+      "save_every_steps": 4,
+      "timing": {
+        "prepare": {
+          "schema_version": 1,
+          "elapsed_seconds": 7.047,
+          "copied_train_bytes": 2768,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.0,
+              "ended_seconds": 0.281,
+              "elapsed_seconds": 0.281,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.281,
+              "ended_seconds": 6.985,
+              "elapsed_seconds": 6.704,
+              "intervals": 1
+            },
+            "bundle_verification": {
+              "status": "completed",
+              "started_seconds": 6.985,
+              "ended_seconds": 7.016,
+              "elapsed_seconds": 0.031,
+              "intervals": 1
+            },
+            "workspace_copy": {
+              "status": "completed",
+              "started_seconds": 7.016,
+              "ended_seconds": 7.016,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 7.016,
+              "ended_seconds": 7.031,
+              "elapsed_seconds": 0.015,
+              "intervals": 1
+            },
+            "resume_preparation": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            }
+          }
+        },
+        "worker": {
+          "schema_version": 1,
+          "elapsed_seconds": 95.015,
+          "resume_offset": 0,
+          "planned_updates": 12,
+          "attempted_updates": 12,
+          "effective_updates": 12,
+          "steady_effective_updates": 11,
+          "steady_seconds_per_effective_update": 2.229818,
+          "checkpoint_state_bytes": 516853104,
+          "weight_output_bytes": 86339056,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.64,
+              "ended_seconds": 0.89,
+              "elapsed_seconds": 0.25,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 0.89,
+              "ended_seconds": 0.89,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.89,
+              "ended_seconds": 7.796,
+              "elapsed_seconds": 6.906,
+              "intervals": 1
+            },
+            "resume_verification": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            },
+            "trainer_import": {
+              "status": "completed",
+              "started_seconds": 8.25,
+              "ended_seconds": 26.656,
+              "elapsed_seconds": 18.406,
+              "intervals": 1
+            },
+            "model_load": {
+              "status": "completed",
+              "started_seconds": 27.828,
+              "ended_seconds": 32.156,
+              "elapsed_seconds": 4.328,
+              "intervals": 1
+            },
+            "latent_cache": {
+              "status": "completed",
+              "started_seconds": 32.421,
+              "ended_seconds": 33.453,
+              "elapsed_seconds": 1.032,
+              "intervals": 1
+            },
+            "text_cache": {
+              "status": "completed",
+              "started_seconds": 33.906,
+              "ended_seconds": 36.984,
+              "elapsed_seconds": 3.078,
+              "intervals": 1
+            },
+            "first_update": {
+              "status": "completed",
+              "started_seconds": 53.281,
+              "ended_seconds": 56.328,
+              "elapsed_seconds": 3.047,
+              "intervals": 1
+            },
+            "steady_updates": {
+              "status": "completed",
+              "started_seconds": 56.671,
+              "ended_seconds": 88.625,
+              "elapsed_seconds": 24.528,
+              "intervals": 11
+            },
+            "checkpoint_weights": {
+              "status": "completed",
+              "started_seconds": 64.515,
+              "ended_seconds": 92.703,
+              "elapsed_seconds": 1.954,
+              "intervals": 4
+            },
+            "checkpoint_state": {
+              "status": "completed",
+              "started_seconds": 65.0,
+              "ended_seconds": 92.14,
+              "elapsed_seconds": 6.155,
+              "intervals": 4
+            },
+            "artifact_verification": {
+              "status": "completed",
+              "started_seconds": 94.859,
+              "ended_seconds": 95.015,
+              "elapsed_seconds": 0.156,
+              "intervals": 1
+            }
+          }
+        }
+      },
+      "resources": {
+        "elapsed_seconds": 95.015,
+        "torch_peak_allocated_bytes": 5596327424,
+        "torch_peak_reserved_bytes": 5855248384,
+        "sample_count": 78,
+        "samples_retained": 78,
+        "observed_max_bytes": {
+          "rss_bytes": 22399733760,
+          "process_peak_working_set_bytes": 22473015296,
+          "whole_gpu_used_bytes": 11007950848
+        },
+        "measurement_scope": "allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software"
+      },
+      "save_seconds": 8.109,
+      "output_bytes": 603192160,
+      "output_file_count": 28,
+      "top_level_safetensors": {
+        "model-step00000004.safetensors": {
+          "sha256": "0f1e76944ad5997b6a61afe435f06d36def99d6054d3bb31a93f5a7a8666272c",
+          "size_bytes": 21584764
+        },
+        "model-step00000008.safetensors": {
+          "sha256": "103757a806604d987875d40fdd8e1a73e94bcc5f40db18ea5ce1be4f4db122bd",
+          "size_bytes": 21584764
+        },
+        "model-step00000012.safetensors": {
+          "sha256": "a905e28868be22631de9c8a6cbab47646463eed1581130ab2b7464a00297f63f",
+          "size_bytes": 21584764
+        },
+        "model.safetensors": {
+          "sha256": "79a3fb0f66af1e021ce2513aca2eef004794dfd6960c09df52c55a39b1f09691",
+          "size_bytes": 21584764
+        }
+      },
+      "sealed_checkpoints_verified": {
+        "12": {
+          "directory": "model-state",
+          "sha256": "adde94e105851f0670e418a35777657cdf40fe748f0e536c44f3fabb39b6525b"
+        },
+        "4": {
+          "directory": "model-step00000004-state",
+          "sha256": "2496f42c360e82167be84b02206a19ae19449fefb77594b1de36d1c9bdd4b085"
+        },
+        "8": {
+          "directory": "model-step00000008-state",
+          "sha256": "b4bfde4182ee1f19e44e0eac6b9c94101d0b89ec72fd8632aad52e42e5586674"
+        }
+      },
+      "fresh_cache_files_created": [
+        "train/img-0001_0512x0512_sdxl.npz",
+        "train/img-0001_te_outputs.npz"
+      ]
+    },
+    "stop": {
+      "run_id": "8a3ef1df-ad15-42e0-a2a1-5e7870c4c05e",
+      "manifest_sha256": "bef8ea4e42af47d002821eb0c5797ded413b8422ec3827d2db1f8318d1b983b5",
+      "status": "stopped",
+      "resources_released": true,
+      "start_at_utc": "2026-12-03T19:46:30.603711+00:00",
+      "finished_at_utc": "2026-12-03T19:46:58.336718+00:00",
+      "save_every_steps": 4,
+      "timing": {
+        "prepare": {
+          "schema_version": 1,
+          "elapsed_seconds": 11.078,
+          "copied_train_bytes": 2768,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.0,
+              "ended_seconds": 0.406,
+              "elapsed_seconds": 0.406,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.406,
+              "ended_seconds": 10.953,
+              "elapsed_seconds": 10.547,
+              "intervals": 1
+            },
+            "bundle_verification": {
+              "status": "completed",
+              "started_seconds": 10.953,
+              "ended_seconds": 11.031,
+              "elapsed_seconds": 0.078,
+              "intervals": 1
+            },
+            "workspace_copy": {
+              "status": "completed",
+              "started_seconds": 11.047,
+              "ended_seconds": 11.047,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 11.047,
+              "ended_seconds": 11.078,
+              "elapsed_seconds": 0.031,
+              "intervals": 1
+            },
+            "resume_preparation": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            }
+          }
+        },
+        "worker": {
+          "schema_version": 1,
+          "elapsed_seconds": 54.906,
+          "resume_offset": 0,
+          "planned_updates": 12,
+          "attempted_updates": 5,
+          "effective_updates": 5,
+          "steady_effective_updates": 4,
+          "steady_seconds_per_effective_update": 1.5625,
+          "checkpoint_state_bytes": 129213275,
+          "weight_output_bytes": null,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.641,
+              "ended_seconds": 1.0,
+              "elapsed_seconds": 0.359,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 1.0,
+              "ended_seconds": 1.0,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 1.0,
+              "ended_seconds": 10.547,
+              "elapsed_seconds": 9.547,
+              "intervals": 1
+            },
+            "resume_verification": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            },
+            "trainer_import": {
+              "status": "completed",
+              "started_seconds": 11.0,
+              "ended_seconds": 26.0,
+              "elapsed_seconds": 15.0,
+              "intervals": 1
+            },
+            "model_load": {
+              "status": "completed",
+              "started_seconds": 26.687,
+              "ended_seconds": 29.219,
+              "elapsed_seconds": 2.532,
+              "intervals": 1
+            },
+            "latent_cache": {
+              "status": "completed",
+              "started_seconds": 29.391,
+              "ended_seconds": 29.984,
+              "elapsed_seconds": 0.593,
+              "intervals": 1
+            },
+            "text_cache": {
+              "status": "completed",
+              "started_seconds": 30.234,
+              "ended_seconds": 32.187,
+              "elapsed_seconds": 1.953,
+              "intervals": 1
+            },
+            "first_update": {
+              "status": "completed",
+              "started_seconds": 42.531,
+              "ended_seconds": 44.687,
+              "elapsed_seconds": 2.156,
+              "intervals": 1
+            },
+            "steady_updates": {
+              "status": "completed",
+              "started_seconds": 45.016,
+              "ended_seconds": 53.734,
+              "elapsed_seconds": 6.25,
+              "intervals": 4
+            },
+            "checkpoint_weights": {
+              "status": "completed",
+              "started_seconds": 50.344,
+              "ended_seconds": 50.734,
+              "elapsed_seconds": 0.39,
+              "intervals": 1
+            },
+            "checkpoint_state": {
+              "status": "completed",
+              "started_seconds": 50.734,
+              "ended_seconds": 51.828,
+              "elapsed_seconds": 1.094,
+              "intervals": 1
+            },
+            "artifact_verification": {
+              "status": "not_reached",
+              "started_seconds": null,
+              "ended_seconds": null,
+              "elapsed_seconds": null,
+              "intervals": 0
+            }
+          }
+        }
+      },
+      "resources": {
+        "elapsed_seconds": 54.906,
+        "torch_peak_allocated_bytes": 5596327424,
+        "torch_peak_reserved_bytes": 5855248384,
+        "sample_count": 41,
+        "samples_retained": 41,
+        "observed_max_bytes": {
+          "rss_bytes": 22387638272,
+          "process_peak_working_set_bytes": 22516899840,
+          "whole_gpu_used_bytes": 7470055424
+        },
+        "measurement_scope": "allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software"
+      },
+      "save_seconds": 1.484,
+      "output_bytes": 150798039,
+      "output_file_count": 7,
+      "top_level_safetensors": {},
+      "sealed_checkpoints_verified": {
+        "4": {
+          "directory": "model-step00000004-state",
+          "sha256": "f597d4e60ed012f0bd7579462d19dc38ff5be8f682252c9783bb5fd8029612b5"
+        }
+      },
+      "fresh_cache_files_created": [
+        "train/img-0001_0512x0512_sdxl.npz",
+        "train/img-0001_te_outputs.npz"
+      ]
+    },
+    "resume": {
+      "run_id": "89ccc103-f065-48a3-aef0-8afd4508c092",
+      "manifest_sha256": "ed18ac7d07ee524a110615919b7ad3ce77bc52735360f06103a063e8327e38a3",
+      "status": "completed",
+      "resources_released": true,
+      "start_at_utc": "2026-12-03T19:47:27.700731+00:00",
+      "finished_at_utc": "2026-12-03T19:48:08.103862+00:00",
+      "save_every_steps": 4,
+      "timing": {
+        "prepare": {
+          "schema_version": 1,
+          "elapsed_seconds": 7.5,
+          "copied_train_bytes": 2768,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.0,
+              "ended_seconds": 0.281,
+              "elapsed_seconds": 0.281,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.281,
+              "ended_seconds": 7.016,
+              "elapsed_seconds": 6.735,
+              "intervals": 1
+            },
+            "bundle_verification": {
+              "status": "completed",
+              "started_seconds": 7.016,
+              "ended_seconds": 7.062,
+              "elapsed_seconds": 0.046,
+              "intervals": 1
+            },
+            "workspace_copy": {
+              "status": "completed",
+              "started_seconds": 7.062,
+              "ended_seconds": 7.062,
+              "elapsed_seconds": 0.0,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 7.062,
+              "ended_seconds": 7.078,
+              "elapsed_seconds": 0.016,
+              "intervals": 1
+            },
+            "resume_preparation": {
+              "status": "completed",
+              "started_seconds": 7.094,
+              "ended_seconds": 7.5,
+              "elapsed_seconds": 0.406,
+              "intervals": 1
+            }
+          }
+        },
+        "worker": {
+          "schema_version": 1,
+          "elapsed_seconds": 59.688,
+          "resume_offset": 4,
+          "planned_updates": 8,
+          "attempted_updates": 8,
+          "effective_updates": 8,
+          "steady_effective_updates": 7,
+          "steady_seconds_per_effective_update": 1.667714,
+          "checkpoint_state_bytes": 387639827,
+          "weight_output_bytes": 64754292,
+          "stages": {
+            "environment_check": {
+              "status": "completed",
+              "started_seconds": 0.625,
+              "ended_seconds": 0.859,
+              "elapsed_seconds": 0.234,
+              "intervals": 1
+            },
+            "workspace_verification": {
+              "status": "completed",
+              "started_seconds": 0.859,
+              "ended_seconds": 0.875,
+              "elapsed_seconds": 0.016,
+              "intervals": 1
+            },
+            "base_verification": {
+              "status": "completed",
+              "started_seconds": 0.875,
+              "ended_seconds": 6.891,
+              "elapsed_seconds": 6.016,
+              "intervals": 1
+            },
+            "resume_verification": {
+              "status": "completed",
+              "started_seconds": 6.891,
+              "ended_seconds": 7.016,
+              "elapsed_seconds": 0.125,
+              "intervals": 1
+            },
+            "trainer_import": {
+              "status": "completed",
+              "started_seconds": 7.453,
+              "ended_seconds": 19.281,
+              "elapsed_seconds": 11.828,
+              "intervals": 1
+            },
+            "model_load": {
+              "status": "completed",
+              "started_seconds": 19.938,
+              "ended_seconds": 22.859,
+              "elapsed_seconds": 2.921,
+              "intervals": 1
+            },
+            "latent_cache": {
+              "status": "completed",
+              "started_seconds": 23.016,
+              "ended_seconds": 23.625,
+              "elapsed_seconds": 0.609,
+              "intervals": 1
+            },
+            "text_cache": {
+              "status": "completed",
+              "started_seconds": 23.875,
+              "ended_seconds": 25.797,
+              "elapsed_seconds": 1.922,
+              "intervals": 1
+            },
+            "first_update": {
+              "status": "completed",
+              "started_seconds": 37.828,
+              "ended_seconds": 39.984,
+              "elapsed_seconds": 2.156,
+              "intervals": 1
+            },
+            "steady_updates": {
+              "status": "completed",
+              "started_seconds": 40.297,
+              "ended_seconds": 55.328,
+              "elapsed_seconds": 11.674,
+              "intervals": 7
+            },
+            "checkpoint_weights": {
+              "status": "completed",
+              "started_seconds": 46.063,
+              "ended_seconds": 58.406,
+              "elapsed_seconds": 1.14,
+              "intervals": 3
+            },
+            "checkpoint_state": {
+              "status": "completed",
+              "started_seconds": 46.422,
+              "ended_seconds": 58.0,
+              "elapsed_seconds": 3.313,
+              "intervals": 3
+            },
+            "artifact_verification": {
+              "status": "completed",
+              "started_seconds": 59.609,
+              "ended_seconds": 59.688,
+              "elapsed_seconds": 0.079,
+              "intervals": 1
+            }
+          }
+        }
+      },
+      "resources": {
+        "elapsed_seconds": 59.688,
+        "torch_peak_allocated_bytes": 5596327424,
+        "torch_peak_reserved_bytes": 5855248384,
+        "sample_count": 49,
+        "samples_retained": 49,
+        "observed_max_bytes": {
+          "rss_bytes": 22428684288,
+          "process_peak_working_set_bytes": 22496464896,
+          "whole_gpu_used_bytes": 7484735488
+        },
+        "measurement_scope": "allocator, process RAM and whole-GPU samples are distinct; whole GPU includes other software"
+      },
+      "save_seconds": 4.453,
+      "output_bytes": 452394119,
+      "output_file_count": 21,
+      "top_level_safetensors": {
+        "model-step00000004.safetensors": {
+          "sha256": "b2ff7801bedd17a7ecf2237f07ac087589b5be5cf917d34d2db1d27be3139b0a",
+          "size_bytes": 21584764
+        },
+        "model-step00000008.safetensors": {
+          "sha256": "06ced225d265390c5f69b23fe38577ea79e39da0c451e5f045b5e03dc607efaa",
+          "size_bytes": 21584764
+        },
+        "model.safetensors": {
+          "sha256": "29c31ae761a7374703932322c332a5ba81e5ccd7b8dbf57f993555b933729a5d",
+          "size_bytes": 21584764
+        }
+      },
+      "sealed_checkpoints_verified": {
+        "12": {
+          "directory": "model-state",
+          "sha256": "2ac29b6a0dca8a2cf6010edc0bcaa28a5f66eff6f33a9973d5dbcdc02bcf3d74"
+        },
+        "8": {
+          "directory": "model-step00000004-state",
+          "sha256": "9fb3b7ba515af3e394820df6cee30307091813e136735f1860dabbbefd76f7e4"
+        }
+      },
+      "fresh_cache_files_created": [
+        "train/img-0001_0512x0512_sdxl.npz",
+        "train/img-0001_te_outputs.npz"
+      ]
+    }
+  },
+  "median_of_two_per_interval": {
+    "1": {
+      "prepare_seconds": 8.2185,
+      "worker_seconds": 102.171,
+      "prepare_plus_worker_seconds": 110.3895,
+      "base_prepare_seconds": 7.875,
+      "base_worker_seconds": 6.0625,
+      "save_seconds": 22.9375,
+      "steady_seconds_per_effective_update": 1.923955,
+      "output_bytes": 1960374591
+    },
+    "4": {
+      "prepare_seconds": 8.9925,
+      "worker_seconds": 84.6875,
+      "prepare_plus_worker_seconds": 93.68,
+      "base_prepare_seconds": 8.5865,
+      "base_worker_seconds": 8.0,
+      "save_seconds": 6.883,
+      "steady_seconds_per_effective_update": 1.928727,
+      "output_bytes": 603192168
+    }
+  },
+  "recoveries": {
+    "original_bundle_unchanged": true,
+    "resume": {
+      "effective_updates": 8,
+      "final_step": 12,
+      "final_weight": {
+        "sha256": "29c31ae761a7374703932322c332a5ba81e5ccd7b8dbf57f993555b933729a5d",
+        "size_bytes": 21584764
+      },
+      "resources_released": true,
+      "resumed_updates": 8,
+      "run_id": "89ccc103-f065-48a3-aef0-8afd4508c092",
+      "source_run_id": "8a3ef1df-ad15-42e0-a2a1-5e7870c4c05e",
+      "source_step": 4,
+      "status": "completed"
+    },
+    "source_base_unchanged": true,
+    "source_run_unchanged": true,
+    "stop": {
+      "attempted_updates": 5,
+      "checkpoint_receipt_sha256": "f597d4e60ed012f0bd7579462d19dc38ff5be8f682252c9783bb5fd8029612b5",
+      "effective_updates": 5,
+      "requested": true,
+      "resources_released": true,
+      "run_id": "8a3ef1df-ad15-42e0-a2a1-5e7870c4c05e",
+      "sealed_step": 4,
+      "status": "stopped"
+    },
+    "tampered_base": {
+      "message": "The pinned base checkpoint changed.",
+      "resources_released": true,
+      "run_id": "47fac67b-aa11-4554-95ea-27ea45bb040f",
+      "stage": "base_verification"
+    },
+    "tampered_checkpoint": {
+      "message": "Training files are incomplete or changed.",
+      "resources_released": true,
+      "run_id": "0fe58245-fd5e-40e4-b68d-8e97cafb4ef8",
+      "stage": "resume_verification"
+    },
+    "tampered_dataset": {
+      "message": "Training files are incomplete or changed.",
+      "resources_released": true,
+      "run_id": "fe068ac8-ad84-4240-b8ae-d63f6588202f",
+      "stage": "workspace_verification"
+    }
+  },
+  "artifact_cpu_safetensors_read": {
+    "files_read": 38,
+    "all_tensors_readable_and_finite": true
+  }
+}

@@ -2,6 +2,56 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o21"></a>
+
+## 2026-12-04 · O21 訓練分段計時、保存間隔與續訓
+
+**O21-01　埋點與報告。** Prepare 及 worker 各有單調時鐘，分開列環境檢查、基底 SHA256、資料驗證與複製、模型載入、latent／文字快取、首次更新、穩態更新和 checkpoint 保存。穩態秒數只累加更新區間，並依 FP16 實際完成的更新數計算秒／步。報告附磁碟 bytes、整卡取樣、程序記憶體與 Torch allocator 的各自來源。舊 run 缺計時仍可開啟，未到達與進入後中斷的階段有不同狀態。 [計時定義](../training/runtime.md#training-timing)
+
+**O21-02　固定基線。** Windows 11 build 26300、i7-13700K、63.69 GiB RAM、RTX 4080、Torch 2.14.0+cu130。使用固定 Animagine XL 4.0 Opt 與 sd-scripts `11d8ced`。合成資料源有 3 張幾何圖，train／validation／test 各 1 張，只有 train 圖片與 caption 進入訓練。固定 512²、batch 1、rank／alpha 4、FP16、AdamW、LR 0.0001、SDPA、梯度檢查點、seed 42 和 12 步。每次用新 UUID 產生 latent／文字磁碟快取，OS 檔案快取狀態未知。
+
+封存包共 6,501 bytes，實際複製至工作區為 2,768 bytes，四次複製落在 0–0.016 秒的計時範圍。6,938,350,040 bytes 的基底每輪驗證兩次。Prepare 的 SHA256 耗時 6.70–10.47 秒，worker 的 SHA256 另耗 5.86–9.09 秒。既有 512²／1024² 三步實測另有自己的設定與資源紀錄。 [逐次樣本與檔案指紋](../validation/training-speed-20261204.json) · [既有三步技術基線](../validation/hardware-resources-20261026.md)
+
+**O21-03　只改保存間隔。** 保存設定按 1、4、1、4 步交替，每組各兩次。四輪都完成 12 次有效更新，穩態各有 11 次。以下時間為兩次的中位數，記憶體列兩次的取樣範圍。
+
+| 指標 | 每步保存 | 每 4 步保存 |
+| --- | ---: | ---: |
+| Prepare ＋ worker（秒） | 110.390 | 93.680 |
+| Worker（秒） | 102.171 | 84.688 |
+| 權重＋狀態保存（秒） | 22.938 | 6.883 |
+| 穩態秒／有效步 | 1.924 | 1.929 |
+| `output/` 邏輯大小（GB） | 1.960 | 0.603 |
+| Worker RSS 取樣最高值（GiB） | 20.85–20.92 | 20.86–20.95 |
+| 整卡 VRAM 取樣最高值（GiB） | 10.06–10.30 | 6.97–10.25 |
+| Torch allocator allocated 峰值（GiB） | 5.21 | 5.21 |
+
+兩組各有 13／4 次狀態保存，皆包含最後的完整狀態。每 4 步保存把保存時間減少約 70%、輸出磁碟量減少約 69%。四輪的 worker 時間有重疊，穩態秒／步接近。沿用現有保存頻率設定，由使用者按可接受的恢復點選擇。正常停止在步驟起點生效，若每 4 步已有一次封存，最多要重做其後 3 次已完成更新。若強制中斷剛好發生在下一個 checkpoint 封存之前，最多需重做 4 次已完成更新。比較適用於這組硬體與技術資料。
+
+**O21-04　停止、續訓及完整性。** 沿用 12 步、每 4 步保存，在 `step-4` 封存後要求停止。原 worker 在完成第 5 步後停止並釋放租約，最後可續訓的封存點仍是第 4 步。新 UUID 從這份封存狀態完成 8 次有效更新，最終 state 到達全程第 12 步。 [停止與續訓指令](../training/runtime.md#操作)
+
+分別改動同大小的基底副本、工作區的 caption 副本及續訓狀態副本。三次 worker 都在模型載入前拒絕，皆留下失敗階段並釋放資源。重新核對原基底、原封存包、原停止 run 的 SHA256，以及各次已封存的 checkpoint。以 CPU 讀取 38 份頂層 safetensors 的所有 tensor，皆可讀且數值有限。這次上游寫入 safetensors 的內嵌 Git 欄為 `(unknown)`，prepare 與 worker 的環境檢查均已獨立確認固定且乾淨的 trainer revision。作者畫風與角色品質仍依 T04 驗收。 [品質驗收契約](../training/artifacts.md)
+
+**重跑方式。** 在固定 Windows 訓練環境，完成現有工作並停止受管理 ComfyUI。用同一份新合成資料包，在不同 run UUID 重跑。以下存檔順序是 1、4、1、4，每次只有保存頻率不同。封存包的 TOML 記錄絕對路徑，若在新路徑重建，可核對資料清單及 train PNG／caption 的 SHA256。 [CLI 契約](../training/runtime.md#操作) · [逐次數據](../validation/training-speed-20261204.json)
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$fixture = 'runtime/o21-reproduction/geometry'
+& $python -m scripts.training_fixture --output $fixture --resolution 512
+$config = Get-Content "$fixture/config.json" -Raw | ConvertFrom-Json
+$config.max_steps = 12
+foreach ($interval in 1, 4, 1, 4) {
+    $config.save_every_steps = $interval
+    $caseConfig = Join-Path $fixture "case-$([guid]::NewGuid()).json"
+    $config | ConvertTo-Json | Set-Content -LiteralPath $caseConfig -Encoding utf8
+    $run = & $python -m scripts.training_run prepare --config $caseConfig | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw 'Prepare failed' }
+    & $python -m scripts.training_run run --run-id $run.run_id
+    if ($LASTEXITCODE -ne 0) { throw 'Run failed' }
+}
+```
+
+後端共 896 項，895 項通過、1 項跳過。Ruff、文件連結、Vue 型別與正式建置、Node 契約及 5 項 Edge 訓練控制與報告回歸通過。
+
 <a id="o20"></a>
 
 ## 2026-12-03 · O20 平台啟動與模型冷暖載入量測
