@@ -270,6 +270,8 @@ async def submit(host, value):
             template_selection=getattr(value, 'template_selection', None),
             generation_settings={key: getattr(value, key) for key in Input.model_fields},
         )
+    except template_context.InvalidSelection as exc:
+        raise HTTPException(422, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, str(exc))
     if not fresh:
@@ -366,7 +368,7 @@ def install(app, host, job_lock):
         request_id: UUID
 
     class Draft(Input):
-        template_selection: template_context.Selection | None = None
+        template_selection: template_context.PublishedSelection | None = None
         revision: int | None = Field(default=None, strict=True, ge=1)
 
     @app.get('/api/flux/drafts')

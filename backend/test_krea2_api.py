@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import httpx
 
-from backend import jobs, krea2_workflows, test_api, test_flux_catalog
+from backend import jobs, krea2_workflows, recipe_registry, test_api, test_flux_catalog
 from scripts.krea2_fixture import definitions
 
 ENGINE = test_flux_catalog.ENGINE
@@ -57,7 +57,8 @@ class Krea2ApiTests(unittest.TestCase):
         )
         with patch.object(self.host, 'http_client', return_value=remote):
             job = self.client.post('/api/krea2/generate', json=payload)
-            replay = self.client.post('/api/krea2/generate', json=payload)
+            with patch.object(recipe_registry, 'load', side_effect=ValueError('invalid registry')):
+                replay = self.client.post('/api/krea2/generate', json=payload)
             different_recipe = {
                 key: value for key, value in payload.items() if key != 'template_selection'
             }

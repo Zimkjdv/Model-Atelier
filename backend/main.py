@@ -197,4 +197,4 @@ def create_app(
     return app
 
 
-app = create_app()
+app = create_app(data_root=os.environ.get('ATELIER_NATIVE_DATA') or None)

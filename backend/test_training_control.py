@@ -77,6 +77,24 @@ class ControlTests(RunFixture):
         self.assertEqual(result['status'], 'prepared', result)
         return payload, result
 
+    def test_list_isolates_bad_launch_identity_from_other_runs(self):
+        service = self.app.state.context.training_control
+        good, malformed = self.prepare(self.config), self.prepare(self.config)
+        for run in (good, malformed):
+            uid = run['run_id']
+            service.put('training_run_link:' + uid, dict(run_id=uid, updated_at='2026-12-04'))
+        for worker in (dict(pid='123', created_at=1), dict(pid=123, created_at='1'), {}):
+            with self.subTest(worker=worker):
+                compute_lease.atomic_json(
+                    Path(malformed['directory']) / 'launch.json', dict(worker=worker)
+                )
+                response = self.client.get('/api/training/control')
+                self.assertEqual(response.status_code, 200)
+                rows = {run['run_id']: run['status'] for run in response.json()['runs']}
+                self.assertEqual(
+                    rows, {good['run_id']: 'prepared', malformed['run_id']: 'unavailable'}
+                )
+
     def test_list_preserves_run_status_and_order_without_loading_detail_files(self):
         service = self.app.state.context.training_control
         stopped, folder, _ = self.saved()

@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "measured_on": "2026-12-04",
+  "platform": {
+    "raw_record": "runtime/o20/platform-4e8c0135-03ee-463f-a496-8916408783b9",
+    "startup_command": "python -B -m uvicorn backend.main:app --host 127.0.0.1 --port <isolated-port> --no-proxy-headers --timeout-graceful-shutdown 5",
+    "data": "ATELIER_NATIVE_DATA points to a fresh directory per sample",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "import_backend": {
+      "samples_ms": [
+        563.592,
+        559.483,
+        556.095,
+        584.66,
+        546.412
+      ],
+      "median_ms": 559.483
+    },
+    "import_details": [
+      {
+        "ms": 563.592,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 559.483,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 556.095,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 584.66,
+        "routes": 188,
+        "torch_imported": false
+      },
+      {
+        "ms": 546.412,
+        "routes": 188,
+        "torch_imported": false
+      }
+    ],
+    "startup_to_health": {
+      "samples_ms": [
+        743.085,
+        721.954,
+        1221.218,
+        703.529,
+        1233.094
+      ],
+      "median_ms": 743.085
+    },
+    "recipe_ms_per_call": {
+      "krea2": {
+        "samples_ms": [
+          0.0059,
+          0.0027,
+          0.0026,
+          0.0026,
+          0.0026
+        ],
+        "median_ms": 0.0026
+      },
+      "animagine": {
+        "samples_ms": [
+          0.0693,
+          0.068,
+          0.0712,
+          0.0629,
+          0.0631
+        ],
+        "median_ms": 0.068
+      },
+      "style-reference": {
+        "samples_ms": [
+          0.2001,
+          0.1849,
+          0.2002,
+          0.1836,
+          0.177
+        ],
+        "median_ms": 0.1849
+      },
+      "flux": {
+        "samples_ms": [
+          0.0805,
+          0.076,
+          0.0781,
+          0.0866,
+          0.0774
+        ],
+        "median_ms": 0.0781
+      }
+    },
+    "repetitions_per_recipe_group": 30
+  },
+  "models": {
+    "wall_clock": "perf_counter from POST /prompt through PNG decoding",
+    "engine_timing": "validated with backend.job_measurements.engine_timing",
+    "gpu": "NVIDIA GeForce RTX 4080",
+    "runs": {
+      "default_krea2_first": {
+        "raw_record": "runtime/o20/models-a33b9679-eb0b-4df9-8885-397071401673",
+        "report_sha256": "b482874a02302995ceafb27a62fd6de436a35f7b1e058e542b57986edc835e27",
+        "comfy_revision": "15eb748b3ec5f8a0a2d470b7fb280e2d7579f916",
+        "cache_ram_override_gib": null,
+        "cases": {
+          "cold": {
+            "family": "krea2",
+            "wall_seconds": 16.591,
+            "engine_seconds": 16.388,
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "cached_node_count": 0
+          },
+          "warm_repeat": {
+            "family": "krea2",
+            "wall_seconds": 0.027,
+            "engine_seconds": 0.001,
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "cached_node_count": 9
+          },
+          "warm_seed_change": {
+            "family": "krea2",
+            "wall_seconds": 9.161,
+            "engine_seconds": 9.083,
+            "pixel_sha256": "f4c044f913dbcfc8754e6a6b7b1df9fdd80bb68ce4b1b7f4079055e10fac64d5",
+            "cached_node_count": 6
+          },
+          "switch": {
+            "family": "flux",
+            "wall_seconds": 30.865,
+            "engine_seconds": 30.674,
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "cached_node_count": 0
+          },
+          "switch_repeat": {
+            "family": "flux",
+            "wall_seconds": 0.017,
+            "engine_seconds": 0.001,
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "cached_node_count": 9
+          },
+          "switch_seed_change": {
+            "family": "flux",
+            "wall_seconds": 1.447,
+            "engine_seconds": 1.32,
+            "pixel_sha256": "8195834757e055d35c5a17a68eac0da16ed50d4d71acc9e4d620e2248eaf7508",
+            "cached_node_count": 6
+          },
+          "switch_back": {
+            "family": "krea2",
+            "wall_seconds": 16.597,
+            "engine_seconds": 16.404,
+            "pixel_sha256": "514624f36bd1fdb65171352726a333d8d74392ecb7d731f84b1bf153411f353c",
+            "cached_node_count": 0
+          },
+          "return_to_second": {
+            "family": "flux",
+            "wall_seconds": 32.186,
+            "engine_seconds": 32.014,
+            "pixel_sha256": "8fee84b7c8200a8dfa07265e67f48fd231bd8e2517c8cce2494fd00964d8d85e",
+            "cached_node_count": 0
+          }
+        }
+      },
+      "default_flux_first": {
+        "raw_record": "runtime/o20/models-cd9094d6-339d-47a8-9dd6-9d258a05fa1d",
+        "report_sha256": "c4a54d85ec8a49cb25004737d5b6b731d9dd41c3839fdac88d5a5406bbd5496c",
+        "comfy_revision": "15eb748b3ec5f8a0a2d470b7fb280e2d7579f916",
+        "cache_ram_override_gib": null,
+        "cases": {
+          "cold": {
+            "family": "flux",
+            "wall_seconds": 29.314,
+            "engine_seconds": 29.137,
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "cached_node_count": 0
+          },
+          "warm_repeat": {
+            "family": "flux",
+            "wall_seconds": 0.017,
+            "engine_seconds": 0.001,
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "cached_node_count": 9
+          },
+          "warm_seed_change": {
+            "family": "flux",
+            "wall_seconds": 1.44,
+            "engine_seconds": 1.309,
+            "pixel_sha256": "8195834757e055d35c5a17a68eac0da16ed50d4d71acc9e4d620e2248eaf7508",
+            "cached_node_count": 6
+          },
+          "switch": {
+            "family": "krea2",
+            "wall_seconds": 16.63,
+            "engine_seconds": 16.433,
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "cached_node_count": 0
+          },
+          "switch_repeat": {
+            "family": "krea2",
+            "wall_seconds": 0.029,
+            "engine_seconds": 0.001,
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "cached_node_count": 9
+          },
+          "switch_seed_change": {
+            "family": "krea2",
+            "wall_seconds": 9.175,
+            "engine_seconds": 9.078,
+            "pixel_sha256": "f4c044f913dbcfc8754e6a6b7b1df9fdd80bb68ce4b1b7f4079055e10fac64d5",
+            "cached_node_count": 6
+          },
+          "switch_back": {
+            "family": "flux",
+            "wall_seconds": 30.299,
+            "engine_seconds": 30.107,
+            "pixel_sha256": "8fee84b7c8200a8dfa07265e67f48fd231bd8e2517c8cce2494fd00964d8d85e",
+            "cached_node_count": 0
+          },
+          "return_to_second": {
+            "family": "krea2",
+            "wall_seconds": 16.515,
+            "engine_seconds": 16.325,
+            "pixel_sha256": "514624f36bd1fdb65171352726a333d8d74392ecb7d731f84b1bf153411f353c",
+            "cached_node_count": 0
+          }
+        }
+      },
+      "inactive_headroom_10_gib_krea2_first": {
+        "raw_record": "runtime/o20/models-afd673e9-0bc9-4fa6-9bf1-e9cf13ba5980",
+        "report_sha256": "fc873cd4503a99573c81ca292e5befc2bfb189170db90f6fef49e784443b1848",
+        "comfy_revision": "15eb748b3ec5f8a0a2d470b7fb280e2d7579f916",
+        "cache_ram_override_gib": [
+          6.369148635864258,
+          10.0
+        ],
+        "cases": {
+          "cold": {
+            "family": "krea2",
+            "wall_seconds": 15.86,
+            "engine_seconds": 15.671,
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "cached_node_count": 0
+          },
+          "warm_repeat": {
+            "family": "krea2",
+            "wall_seconds": 0.028,
+            "engine_seconds": 0.001,
+            "pixel_sha256": "e641a39b289342bc9b0071a5cc4cf7010ce45adafa67a5df19ebc30e5857a19e",
+            "cached_node_count": 9
+          },
+          "warm_seed_change": {
+            "family": "krea2",
+            "wall_seconds": 9.161,
+            "engine_seconds": 9.077,
+            "pixel_sha256": "f4c044f913dbcfc8754e6a6b7b1df9fdd80bb68ce4b1b7f4079055e10fac64d5",
+            "cached_node_count": 6
+          },
+          "switch": {
+            "family": "flux",
+            "wall_seconds": 30.889,
+            "engine_seconds": 30.714,
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "cached_node_count": 0
+          },
+          "switch_repeat": {
+            "family": "flux",
+            "wall_seconds": 0.017,
+            "engine_seconds": 0.001,
+            "pixel_sha256": "aec9b72f36f4e436b0469953dd12e7035413aefb3ea24465d3336079edf1003b",
+            "cached_node_count": 9
+          },
+          "switch_seed_change": {
+            "family": "flux",
+            "wall_seconds": 1.443,
+            "engine_seconds": 1.327,
+            "pixel_sha256": "8195834757e055d35c5a17a68eac0da16ed50d4d71acc9e4d620e2248eaf7508",
+            "cached_node_count": 6
+          },
+          "switch_back": {
+            "family": "krea2",
+            "wall_seconds": 13.913,
+            "engine_seconds": 13.726,
+            "pixel_sha256": "514624f36bd1fdb65171352726a333d8d74392ecb7d731f84b1bf153411f353c",
+            "cached_node_count": 4
+          },
+          "return_to_second": {
+            "family": "flux",
+            "wall_seconds": 10.18,
+            "engine_seconds": 9.972,
+            "pixel_sha256": "8fee84b7c8200a8dfa07265e67f48fd231bd8e2517c8cce2494fd00964d8d85e",
+            "cached_node_count": 4
+          }
+        }
+      }
+    },
+    "same_order_experiment_pixels_equal_to_default": {
+      "cold": true,
+      "warm_repeat": true,
+      "warm_seed_change": true,
+      "switch": true,
+      "switch_repeat": true,
+      "switch_seed_change": true,
+      "switch_back": true,
+      "return_to_second": true
+    }
+  },
+  "training": {
+    "bundle_sha256": "86103a95cf0b4103e46eb96f13d7f80eaca0885b2d321ff64765b7c1f831b4fb",
+    "clock": "QueryPerformanceCounter()",
+    "clock_resolution_seconds": 1e-07,
+    "prepares": [
+      {
+        "copied_train_bytes": 2768,
+        "run_id": "d45f0e37-4b1d-45e2-84ea-e09c0c511fe8",
+        "save_every_steps": 1,
+        "workspace_copy_seconds": 0.001954
+      },
+      {
+        "copied_train_bytes": 2768,
+        "run_id": "c100918a-e9fd-462c-bcac-65c58c15c601",
+        "save_every_steps": 4,
+        "workspace_copy_seconds": 0.001251
+      },
+      {
+        "copied_train_bytes": 2768,
+        "run_id": "99ae52bd-dcef-4352-8972-4028559cf8a8",
+        "save_every_steps": 1,
+        "workspace_copy_seconds": 0.008057
+      },
+      {
+        "copied_train_bytes": 2768,
+        "run_id": "f9b6f3a6-2fcc-4af1-b73a-834ceaa7fc70",
+        "save_every_steps": 4,
+        "workspace_copy_seconds": 0.007991
+      }
+    ],
+    "raw_record": "runtime/o21/timing-followup-38bf59b3-89b6-487b-9e64-fb0a88468227.json",
+    "worker": {
+      "run_id": "f9b6f3a6-2fcc-4af1-b73a-834ceaa7fc70",
+      "status": "completed",
+      "effective_updates": 12,
+      "elapsed_seconds": 42.935053,
+      "resource_samples": 35,
+      "resource_sample_first_seconds": 5.966,
+      "resource_sample_last_seconds": 42.816
+    }
+  }
+}

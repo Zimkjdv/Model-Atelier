@@ -1,7 +1,7 @@
 """Bounded elapsed-time measurements for the two separate training processes."""
 
 from contextlib import contextmanager
-from time import monotonic
+from time import perf_counter
 
 PREPARE = (
     'environment_check',
@@ -30,7 +30,7 @@ SAMPLE_LIMIT = 16
 
 
 class Timing:
-    def __init__(self, stages, *, clock=monotonic):
+    def __init__(self, stages, *, clock=perf_counter):
         self.clock = clock
         self.started = clock()
         self.stages = {
@@ -45,12 +45,15 @@ class Timing:
             for name in stages
         }
 
+    def elapsed(self):
+        return self.clock() - self.started
+
     def begin(self, name):
-        return name, self.clock() - self.started
+        return name, self.elapsed()
 
     def finish(self, span, *, status='completed', step=None, optimizer_updated=None):
         name, start = span
-        end = self.clock() - self.started
+        end = self.elapsed()
         stage = self.stages[name]
         stage['status'] = status
         if stage['started_seconds'] is None:
@@ -88,7 +91,7 @@ class Timing:
         return rounded(
             dict(
                 schema_version=1,
-                elapsed_seconds=self.clock() - self.started,
+                elapsed_seconds=self.elapsed(),
                 stages={
                     name: rounded(stage | dict(samples=[rounded(s) for s in stage['samples']]))
                     for name, stage in self.stages.items()

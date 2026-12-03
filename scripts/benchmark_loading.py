@@ -25,6 +25,7 @@ from backend import (
     compute_lease,
     flux_observation,
     flux_workflows,
+    job_measurements,
     krea2_workflows,
     template_context,
 )
@@ -114,12 +115,6 @@ from backend.main import app
 elapsed = (time.perf_counter() - started) * 1000
 print(json.dumps(dict(ms=round(elapsed, 3), routes=len(app.routes), torch_imported='torch' in sys.modules)))
 """
-    start_program = """
-import sys, uvicorn
-from backend.main import create_app
-uvicorn.run(create_app(data_root=sys.argv[1]), host='127.0.0.1', port=int(sys.argv[2]),
-            proxy_headers=False, timeout_graceful_shutdown=5, log_level='warning')
-"""
     imports = []
     starts = []
     for _ in range(5):
@@ -132,19 +127,27 @@ uvicorn.run(create_app(data_root=sys.argv[1]), host='127.0.0.1', port=int(sys.ar
         imports.append(json.loads(result))
     for number in range(1, 6):
         port = free_port(0)
+        environment = dict(os.environ, ATELIER_NATIVE_DATA=str(output / f'data-{number}'))
         started = time.perf_counter()
         with (
             own_process(
                 [
                     sys.executable,
                     '-B',
-                    '-c',
-                    start_program,
-                    str(output / f'data-{number}'),
+                    '-m',
+                    'uvicorn',
+                    'backend.main:app',
+                    '--host',
+                    '127.0.0.1',
+                    '--port',
                     str(port),
+                    '--no-proxy-headers',
+                    '--timeout-graceful-shutdown',
+                    '5',
                 ],
                 ROOT,
                 output / f'uvicorn-{number}.log',
+                environment=environment,
             ) as process,
             httpx.Client(base_url=f'http://127.0.0.1:{port}', trust_env=False) as client,
         ):
@@ -188,22 +191,26 @@ def workflow(family, offset, prefix):
     return graph, (width, height), str(seed)
 
 
-def cache_evidence(graph, messages, prompt_id):
-    relevant = [(event, data) for event, data in messages if data.get('prompt_id') == prompt_id]
-    cached = [
-        str(node)
-        for event, data in relevant
-        if event == 'execution_cached'
-        for node in data['nodes']
+def cache_evidence(graph, status, prompt_id):
+    messages = status.get('messages')
+    cached_events = [
+        row[1]
+        for row in (messages if isinstance(messages, list) else [])
+        if isinstance(row, list)
+        and len(row) == 2
+        and row[0] == 'execution_cached'
+        and isinstance(row[1], dict)
+        and row[1].get('prompt_id') == prompt_id
+        and isinstance(row[1].get('nodes'), list)
     ]
-    times = {event: data.get('timestamp') for event, data in relevant}
-    start, end = times.get('execution_start'), times.get('execution_success')
+    cached = {str(node) for event in cached_events for node in event['nodes']}
+    times = job_measurements.engine_timing(
+        dict(status='completed', prompt_id=prompt_id, history=dict(status=status))
+    )
     return {
-        'reported': any(event == 'execution_cached' for event, _ in relevant),
-        'cached_nodes': {node: graph[node]['class_type'] for node in cached if node in graph},
-        'engine_seconds': round((end - start) / 1000, 3)
-        if start is not None and end is not None
-        else None,
+        'reported': bool(cached_events),
+        'cached_nodes': {node: graph[node]['class_type'] for node in graph if node in cached},
+        'engine_seconds': (times['end'] - times['start']) / 1000 if times is not None else None,
     }
 
 
@@ -222,7 +229,7 @@ def generate_case(client, process, output, graph, size, seed, log):
     log_start = log.stat().st_size
     samples = [sample_model(client, 0, process)]
     result = {'size': size, 'seed': seed, 'status': 'starting', 'samples': samples}
-    started = time.monotonic()
+    started = time.perf_counter()
     try:
         prompt_id = (
             client.post('/prompt', json={'prompt': graph}, timeout=30)
@@ -232,7 +239,7 @@ def generate_case(client, process, output, graph, size, seed, log):
         result.update(prompt_id=prompt_id, status='submitted')
         print(f'{output.name}: submitted {prompt_id}', flush=True)
         next_sample = 0
-        while (elapsed := time.monotonic() - started) < 420:
+        while (elapsed := time.perf_counter() - started) < 420:
             if elapsed >= next_sample:
                 samples.append(sample_model(client, elapsed, process))
                 next_sample = elapsed + 2
@@ -247,21 +254,23 @@ def generate_case(client, process, output, graph, size, seed, log):
             raise RuntimeError('ComfyUI reported an unsuccessful prompt; see result and engine log')
         if entry['prompt'][2] != graph:
             raise RuntimeError('Recorded workflow differs from the submitted graph')
-        result.update(cache_evidence(graph, entry['status']['messages'], prompt_id))
         (image,) = entry['outputs']['9']['images']
         data = client.get('/view', params=image).raise_for_status().content
         with Image.open(BytesIO(data)) as opened:
             if opened.format != 'PNG' or opened.size != size:
                 raise RuntimeError(f'Unexpected image {opened.format} {opened.size}')
             opened.load()
+            result['wall_seconds'] = round(time.perf_counter() - started, 3)
             result['pixel_sha256'] = hashlib.sha256(opened.tobytes()).hexdigest()
         (output / 'result.png').write_bytes(data)
+        result.update(cache_evidence(graph, entry['status'], prompt_id))
         result.update(status='completed', png_sha256=hashlib.sha256(data).hexdigest())
     except Exception as exc:
         result.update(status='failed', error=str(exc))
         raise
     finally:
-        result['wall_seconds'] = round(time.monotonic() - started, 3)
+        if 'wall_seconds' not in result:
+            result['wall_seconds'] = round(time.perf_counter() - started, 3)
         for name in ('ram_used_bytes', 'vram_used_bytes', 'engine_tree_rss_bytes'):
             result[f'peak_{name}'] = max(point[name] for point in samples)
         with log.open('rb') as stream:

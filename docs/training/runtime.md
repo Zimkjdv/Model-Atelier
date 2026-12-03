@@ -29,7 +29,7 @@ T06 已提供[網頁操作](workspace.md#t06-本機訓練與產物)：T05 封存
 
 ## 訓練分段計時
 
-新 run 保存 `prepare-timing.json` 與 `worker-timing.json`，兩份各用自己的單調時鐘。Prepare 總時間從解析請求前到保存準備計時前，包含環境、基底 SHA256、封存包驗證、train 工作區複製與驗證，以及有續訓時的 checkpoint 檢查與複製。Worker 總時間從讀完啟動 manifest 與狀態後，到結束資源採樣，包含第二次環境及基底驗證、trainer 載入、模型與快取、訓練、保存及最終產物驗證。程序啟動、分段紀錄本身的寫入與結束後回收不在這兩個計時範圍。未單獨埋點的等待與整合工作仍會計入各自的總時間。
+新 run 保存 `prepare-timing.json` 與 `worker-timing.json`，兩份各用 `perf_counter()` 及各自的時間起點。Worker 資源取樣沿用 worker 計時的起點。Prepare 總時間從解析請求前到保存準備計時前，包含環境、基底 SHA256、封存包驗證、train 工作區複製與驗證，以及有續訓時的 checkpoint 檢查與複製。Worker 總時間從讀完啟動 manifest 與狀態後，到結束資源採樣，包含第二次環境及基底驗證、trainer 載入、模型與快取、訓練、保存及最終產物驗證。程序啟動、分段紀錄本身的寫入與結束後回收不在這兩個計時範圍。未單獨埋點的等待與整合工作仍會計入各自的總時間。
 
 `stages` 的起訖是相對於該紀錄起點的秒數。`elapsed_seconds` 加總該階段各段實測區間。首段起點到末段終點之間可能另有存檔或等待。每段保留前 16 筆樣本並累計全部區間。`not_reached` 表示已寫出紀錄但未到該階段，起訖與秒數為 null。進入後失敗的區間標記 `interrupted`。舊 run 或程序強制結束而缺檔時，報告對應的整份計時為 null。
 

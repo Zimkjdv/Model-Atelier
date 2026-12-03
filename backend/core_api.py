@@ -26,7 +26,7 @@ def install(app, host):
 
     class GeneralDraft(DraftInput):
         model_config = ConfigDict(extra='forbid')
-        template_selection: template_context.Selection | None = None
+        template_selection: template_context.PublishedSelection | None = None
 
         @model_validator(mode='before')
         @classmethod

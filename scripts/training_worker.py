@@ -8,7 +8,6 @@ import socket
 import subprocess
 import sys
 import threading
-import time
 import traceback
 from uuid import UUID
 
@@ -90,7 +89,7 @@ def main(argv=None):
         process = psutil.Process()
         while not done.is_set() and len(samples) < 3600:
             row = dict(
-                elapsed_seconds=round(time.monotonic() - started, 3),
+                elapsed_seconds=round(timing.elapsed(), 3),
                 rss_bytes=None,
                 process_peak_working_set_bytes=None,
                 whole_gpu_used_bytes=None,
@@ -109,7 +108,6 @@ def main(argv=None):
             done.wait(1)
 
     timing = Timing(WORKER)
-    started = timing.started
     active_update = None
     attempted_updates = effective_updates = 0
     steady_effective_updates = 0

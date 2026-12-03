@@ -78,11 +78,6 @@ class Input(BaseModel):
     def verified_size(self):
         if (self.width, self.height) not in krea2_workflows.SIZES:
             raise ValueError('請選擇 Krea 2 已驗收的尺寸')
-        if (
-            self.template_selection is not None
-            and self.template_selection.entry()[1].family != 'krea2'
-        ):
-            raise ValueError('起始配方與 Krea 2 工作流程不符')
         return self
 
     def graph(self):
@@ -103,6 +98,13 @@ class Generate(Input):
 
 class Draft(Input):
     revision: int | None = Field(default=None, strict=True, ge=1)
+
+    @field_validator('template_selection')
+    @classmethod
+    def verified_recipe(cls, value):
+        if value is not None and value.entry()[1].family != 'krea2':
+            raise ValueError('起始配方與 Krea 2 工作流程不符')
+        return value
 
 
 def components():
@@ -200,6 +202,8 @@ async def submit(host, value):
             generation_settings=value.model_dump(exclude={'request_id', 'template_selection'}),
             template_selection=value.template_selection,
         )
+    except template_context.InvalidSelection as exc:
+        raise HTTPException(422, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     if not fresh:

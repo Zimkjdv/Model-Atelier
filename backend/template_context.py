@@ -12,23 +12,36 @@ from backend import krea2_workflows, model_profiles, recipe_registry
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class InvalidSelection(ValueError):
+    """A new recipe selection could not be resolved."""
+
+
 class Selection(BaseModel):
+    """Recipe identity carried by requests and frozen snapshots."""
+
     model_config = ConfigDict(extra='forbid')
     template_id: str = Field(strict=True, max_length=100, pattern=recipe_registry.ID)
     template_version: int = Field(strict=True, ge=1, le=recipe_registry.MAX_VERSION)
+
+    def entry(self):
+        key = (self.template_id, self.template_version)
+        try:
+            return recipe_registry.load(ROOT)[key]
+        except ValueError as exc:
+            raise InvalidSelection(str(exc)) from exc
+        except KeyError as exc:
+            raise InvalidSelection(
+                f'找不到配方 {self.template_id} v{self.template_version}'
+            ) from exc
+
+
+class PublishedSelection(Selection):
+    """For draft writes that require an existing recipe version."""
 
     @model_validator(mode='after')
     def known_recipe(self):
         self.entry()
         return self
-
-    def entry(self):
-        entries = recipe_registry.load(ROOT)
-        key = (self.template_id, self.template_version)
-        try:
-            return entries[key]
-        except KeyError as exc:
-            raise ValueError(f'找不到配方 {self.template_id} v{self.template_version}') from exc
 
 
 def selection(value):
@@ -125,6 +138,8 @@ def freeze(selected, settings, metadata, components, workflow_id, loras=None):
     source = recipe(selected)
     is_flux = 'diffusion_model' in settings
     is_krea2 = workflow_id == krea2_workflows.WORKFLOW_ID
+    if is_krea2 and source['family'] != 'krea2':
+        raise InvalidSelection('起始配方與 Krea 2 工作流程不符')
     if (source['family'] == 'flux') != is_flux or (source['family'] == 'krea2') != is_krea2:
         raise ValueError('模板來源與目前工作流程家族不符')
     if source['family'] == 'reference' and workflow_id != source['workflow_id']:

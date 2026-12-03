@@ -40,6 +40,8 @@ flowchart LR
 
 `backend.main.create_app` 保留 `backend.main:app` 啟動入口與所有 URL。匯入模組、建立 app 與註冊路由不建立 DATA／SQLite；ASGI lifespan 啟動才建立必要目錄與 `settings` 表。既有 JSON 不需遷移或回填。
 
+量測正式原生入口時，可在子程序設定 `ATELIER_NATIVE_DATA` 為隔離的 DATA 目錄，再啟動 `backend.main:app`。預設 DATA 目錄為專案根目錄下的 `data/`。
+
 ```python
 from backend.main import create_app
 from fastapi.testclient import TestClient

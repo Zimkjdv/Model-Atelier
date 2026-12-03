@@ -236,8 +236,18 @@ def inspect_with_manifest(run_id, *, root=ROOT):
     process_alive = False
     if launched:
         launch = read_json(target / 'launch.json')
-        identity = launch.get('worker') or launch.get('controller')
-        if identity:
+        identity = launch.get('worker')
+        if identity is None:
+            identity = launch.get('controller')
+        if identity is not None:
+            if (
+                not isinstance(identity, dict)
+                or type(identity.get('pid')) is not int
+                or not 0 < identity['pid'] <= 2**31 - 1
+                or type(identity.get('created_at')) not in (int, float)
+                or not 0 <= identity['created_at'] <= 2**53 - 1
+            ):
+                raise ValueError('Invalid process identity in launch.json.')
             try:
                 process_alive = (
                     abs(psutil.Process(identity['pid']).create_time() - identity['created_at'])

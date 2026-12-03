@@ -72,7 +72,7 @@ E05 的 `measurements.continuous_resources` 為選填的新任務觀察欄位。
 
 創作頁上方提供「簡易創作／進階工作台」。首次點主要導覽的「創作」預設進入簡易模式，之後以瀏覽器 `atelier-creation-mode-v1` 記住所選模式；明確工作台網址、模型／素材帶入及作品還原仍導向指定流程。儲存不可用時只在本次頁面記住偏好。
 
-簡易模式先選 Animagine 4.0 Opt、Pony V6 XL 或 FLUX.1 Schnell，再選模型內的五份 v1 配方，共十五份；每個模型保留原卡並新增四份。另提供「套用像素風格 LoRA」「參考一張圖片的畫風」兩個任務。模型依既有 manifest 的登記 SHA256／架構匹配，FLUX 逐一匹配四元件；同名檔案不當成相符證據。Checkpoint 取樣參數取自現有模型 profile，FLUX 使用固定 512²／4 steps／FP8／CPU 配置，尺寸先保留原始正方形。所有配方附真實原圖與有限觀察，詳見[新增配方及畫風任務驗收](../validation/simple-recipes-20261030.md)，不外推成通用品質通過。
+簡易模式依配方清冊顯示模型與任務，包含 Animagine 4.0 Opt、Pony V6 XL、FLUX.1 Schnell、Krea 2，以及「套用像素風格 LoRA」「參考一張圖片的畫風」。每個配方 ID 顯示最高版本。模型依 manifest 的登記 SHA256／架構匹配，FLUX 與 Krea 2 分別核對各自的元件清單。Checkpoint 取樣參數取自模型 profile，FLUX 起始配方使用 512²／4 steps／FP8／CPU，Krea 2 沿用專用工作流程的尺寸及參數。附有原圖的範例記錄該次設定與觀察。 [配方與畫風任務驗收](../validation/simple-recipes-20261030.md)
 
 `simpleExamples.ts` 合併原三份與新增十四份的版本化範例索引。起始配方卡使用從原圖縮小的 WebP。展開「真實範例、完整配方與觀察」或「查看真實作用對照與限制」時才掛載對應 PNG，切換配方會收合相關區塊。原圖預留正方形空間，讀取失敗時顯示文字並保留原圖連結。下載的原始 JSON 保存精確 Seed、workflow、元件與環境，供查閱原配方；目前設定修改時另行提示。 [圖片請求量測](../validation/simple-example-loading-20261114.md)
 
@@ -86,7 +86,7 @@ LoRA 任務固定 Animagine 4.0 Opt、原生鍵名像素 LoRA、觸發詞 `pixel
 
 ### 起始模板來源
 
-原三份 v1 配方保留於 `models/simple-creation-templates-v1.json`，新增十二份於 `simple-creation-extra-templates-v1.json`、兩個畫風任務於 `simple-style-templates-v1.json`；舊 ID／文字／digest 不變。模型／元件識別仍由既有 manifest 提供，Checkpoint 參數沿用 profile。一般、FLUX 及圖片參考生成請求可選填 `template_selection: {template_id, template_version}`，僅接受這十七個固定 ID 及版本 1，拒絕額外欄位。後端依實際設定與 LoRA／元件快照計算修改欄位，在建立任務時凍結 `template_context`：ID／版本、標題、原配方、元件要求、流程、配置證據文件、SHA256 與修改狀態。圖片參考模板不能套在普通文生圖流程。此資料證明配方來源，不是畫質通過或當前權重內容驗證。
+Checkpoint、FLUX、Krea 2 及圖片參考的生成請求可選填 `template_selection: {template_id, template_version}`。建立任務時，後端在 `models/simple-recipe-registry.json` 索引的配方檔查詢指定的 ID／版本，拒絕清冊未收錄的組合與選擇物件的額外欄位。配方需符合提交的工作流程。後端依實際設定與 LoRA／元件快照計算修改欄位，將 ID／版本、標題、原配方、元件要求、流程、配置證據文件、SHA256 與修改狀態凍結於 `template_context`。 [配方維護與發布規則](architecture.md#模型與配方接入)
 
 任務詳情及作品保留同一來源快照，簡易成果、生成任務及作品的「生成與來源」可展開查閱。精簡任務清單不含完整來源時，結果區另讀任務詳情；離開或改選時取消過期讀取。相同 UUID 恢復仍核對原 `template_selection`，不重讀新配方改寫舊來源。舊任務／作品無來源時顯示未記錄，不由檔名、圖片或現在的模型推定。
 

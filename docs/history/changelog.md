@@ -2,6 +2,18 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="o15-o21-review-fixes"></a>
+
+## 2026-12-04 · O15～O21 審查修正
+
+生成重送依 UUID 比對原請求及已凍結的配方選擇。現行清冊無法讀取時，已受理的請求仍可恢復，新任務會回報配方解析問題。前端建置檢查拒絕拼錯及型別不符的配方欄位。訓練清單遇到無效的程序身分時，該筆顯示 `unavailable`，其他 run 仍可讀取。
+
+O20 啟動改以原生入口 `backend.main:app` 跑五次，子程序各用獨立 DATA 目錄。健康端點可用的中位數為 **743.085 ms**，範圍為 703.529–1,233.094 ms。舊報告的 1,225.274 ms 包含額外一次 app 建立，保留為當時的紀錄。生成量測從提交到 PNG 解碼完成，之後才雜湊與寫檔。引擎事件時間沿用任務量測的驗證規則。
+
+RTX 4080 重跑 Krea 2 先跑、FLUX 先跑與非作用中 RAM 門檻 10 GiB 三組，共 24 次生成。相同請求重複提交後，**0.017–0.029 秒**取得並解碼 PNG。10 GiB 試驗切回 Krea 2 為 13.913 秒、切回 FLUX 為 10.180 秒。
+
+O21 的 Prepare 與 worker 改用高解析度時鐘，worker 的資源取樣共用同一時間起點。沿用原封存包，以四個新 run 重測 2,768 bytes 的工作區複製，依序為 **1.954、1.251、8.057、7.991 ms**。其中一輪用正式 worker 完成 12 次有效更新，35 筆資源取樣均落在該輪 worker 的計時範圍內。 [平台、模型與訓練逐次重測](../validation/performance-timing-fixes-20261204.json)
+
 <a id="o21"></a>
 
 ## 2026-12-04 · O21 訓練分段計時、保存間隔與續訓
@@ -11,6 +23,8 @@
 **O21-02　固定基線。** Windows 11 build 26300、i7-13700K、63.69 GiB RAM、RTX 4080、Torch 2.14.0+cu130。使用固定 Animagine XL 4.0 Opt 與 sd-scripts `11d8ced`。合成資料源有 3 張幾何圖，train／validation／test 各 1 張，只有 train 圖片與 caption 進入訓練。固定 512²、batch 1、rank／alpha 4、FP16、AdamW、LR 0.0001、SDPA、梯度檢查點、seed 42 和 12 步。每次用新 UUID 產生 latent／文字磁碟快取，OS 檔案快取狀態未知。
 
 封存包共 6,501 bytes，實際複製至工作區為 2,768 bytes，四次複製落在 0–0.016 秒的計時範圍。6,938,350,040 bytes 的基底每輪驗證兩次。Prepare 的 SHA256 耗時 6.70–10.47 秒，worker 的 SHA256 另耗 5.86–9.09 秒。既有 512²／1024² 三步實測另有自己的設定與資源紀錄。 [逐次樣本與檔案指紋](../validation/training-speed-20261204.json) · [既有三步技術基線](../validation/hardware-resources-20261026.md)
+
+上述複製秒數使用當時的 Windows 時鐘解析度。短階段重測見 [審查修正](#o15-o21-review-fixes)。
 
 **O21-03　只改保存間隔。** 保存設定按 1、4、1、4 步交替，每組各兩次。四輪都完成 12 次有效更新，穩態各有 11 次。以下時間為兩次的中位數，記憶體列兩次的取樣範圍。
 
@@ -57,6 +71,8 @@ foreach ($interval in 1, 4, 1, 4) {
 ## 2026-12-03 · O20 平台啟動與模型冷暖載入量測
 
 在 Windows 11 build 26300、Core i7-13700K、63.69 GiB RAM、RTX 4080 上分開量測平台 Python、隔離 ComfyUI HTTP 與獨立 FLUX worker。引擎為 ComfyUI 0.34.0（`15eb748`）、Torch 2.14.0+cu130、NVIDIA 驅動 617.42，使用 DynamicVRAM 與兩條非同步權重卸載串流。 [逐次樣本、固定 workflow 與七份權重 SHA256](../validation/model-loading-20261203.json)
+
+本節保留當時的數字。當時的啟動樣本包含兩次 app 建立，生成的計時終點涵蓋 PNG 解碼後的雜湊與寫檔。 [修正後的重測](#o15-o21-review-fixes)
 
 **O20-01　平台與配方。** 以 Python 3.12.10 各啟動五個新程序。直接匯入 `backend.main`（含 app 與 188 條路由）的中位數為 **557.186 ms**，五次都無 Torch 匯入。從啟動 Uvicorn 程序到 `/api/health` 可用為 **1,225.274 ms**。暖檔測試各做五組，每組 30 次，以每次平均取組間中位數。Krea 2 為 0.0029 ms、Animagine 0.0625 ms、單圖參考 0.1869 ms、FLUX 0.0909 ms。Krea 2 量到的是暖路徑的記憶體存取；沒有再拆平台匯入或配方讀取路徑。
 

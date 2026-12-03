@@ -81,9 +81,11 @@ class TemplateContextTests(unittest.TestCase):
         body = self.checkpoint()
         first = self.submit(body)
         with patch.object(
-            template_context, 'recipe', side_effect=AssertionError('replay read recipe')
+            recipe_registry, 'load', side_effect=ValueError('an unrelated recipe is invalid')
         ):
             self.assertEqual(self.submit(body)['template_context'], first['template_context'])
+            fresh = self.client.post('/api/generate', json=body | dict(request_id=str(uuid4())))
+            self.assertEqual(fresh.status_code, 422)
         altered = copy.deepcopy(body)
         altered['template_selection']['template_id'] = 'pony'
         self.assertEqual(self.client.post('/api/generate', json=altered).status_code, 409)
@@ -150,6 +152,8 @@ class TemplateContextTests(unittest.TestCase):
         job = self.submit(body, '/api/flux/generate')
         self.assertFalse(job['template_context']['modified'])
         self.assertEqual(len(job['template_context']['requirements']), 4)
+        with patch.object(recipe_registry, 'load', side_effect=ValueError('invalid registry')):
+            self.assertEqual(self.submit(body, '/api/flux/generate'), job)
         changed = copy.deepcopy(body)
         changed['template_selection']['template_id'] = 'pony'
         self.assertEqual(self.client.post('/api/flux/generate', json=changed).status_code, 409)
@@ -161,6 +165,8 @@ class TemplateContextTests(unittest.TestCase):
         body.pop('request_id')
         record = self.client.post('/api/drafts', json=body).json()
         self.assertEqual(record['template_selection'], body['template_selection'])
+        unknown = body | dict(template_selection=dict(template_id='animagine', template_version=2))
+        self.assertEqual(self.client.post('/api/drafts', json=unknown).status_code, 422)
         body.pop('template_selection')
         updated = self.client.put(
             '/api/drafts/' + record['id'], json=body | dict(revision=record['revision'])
@@ -229,9 +235,12 @@ class TemplateContextTests(unittest.TestCase):
                 job = self.submit(body, path)
                 self.assertFalse(job['template_context']['modified'])
                 self.assertEqual(job['template_context']['source'], STYLE_REGISTRY)
-                self.assertEqual(
-                    self.submit(body, path)['template_context'], job['template_context']
-                )
+                with patch.object(
+                    recipe_registry, 'load', side_effect=ValueError('invalid registry')
+                ):
+                    self.assertEqual(
+                        self.submit(body, path)['template_context'], job['template_context']
+                    )
                 changed = copy.deepcopy(body)
                 changed.pop('template_selection')
                 self.assertEqual(self.client.post(path, json=changed).status_code, 409)
@@ -287,7 +296,8 @@ class TemplateContextTests(unittest.TestCase):
             self.assertEqual(added['source'], EXTRA_REGISTRY)
             self.assertEqual(added['baseline']['prompt'], 'New recipe')
             unknown = body | dict(
-                template_selection=dict(template_id='animagine', template_version=3)
+                request_id=str(uuid4()),
+                template_selection=dict(template_id='animagine', template_version=3),
             )
             self.assertEqual(self.client.post('/api/generate', json=unknown).status_code, 422)
             wrong_version = body | dict(template_selection=second['selection'])
@@ -342,6 +352,9 @@ class RecipeRegistryTests(unittest.TestCase):
         original = template_context.ROOT / EXTRA_REGISTRY
         cases = (
             ('duplicate recipe', lambda rows: rows.append(rows[0])),
+            ('descripton', lambda rows: rows[0].update(descripton='unknown field')),
+            ('task', lambda rows: rows[0].update(task='')),
+            ('model_id', lambda rows: rows[0].update(model_id='')),
             ('family', lambda rows: rows[0].update(family='unknown')),
             (
                 'missing-weight.json',
@@ -349,6 +362,7 @@ class RecipeRegistryTests(unittest.TestCase):
             ),
             ('unknown group', lambda rows: rows[0].update(model_id='no-model')),
             ('version', lambda rows: rows[0].update(version=0)),
+            ('version', lambda rows: rows[0].update(version=1.0)),
         )
         for message, change in cases:
             with self.subTest(message=message), tempfile.TemporaryDirectory() as tmp:
