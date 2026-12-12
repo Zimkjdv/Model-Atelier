@@ -291,6 +291,7 @@ class Pager:
                 'status',
                 'error',
                 'failure_info',
+                'progress',
                 'updated_at',
             ],
             'assets': common + ['width', 'height', 'size', 'archived', 'purpose', 'sha256'],

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import JobControls from './JobControls.vue'
+import UiStyleSwitch from './UiStyleSwitch.vue'
+import { useStudioPreferences } from './studioPreferences'
+import { recentPreviews } from './recentPreviews'
+import { useResultStage } from './resultStage'
 import UiIcon from './UiIcon.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { apiJson } from './apiClient'
@@ -12,13 +17,31 @@ const emit = defineEmits<{
   locate: [job: Job]
   gallery: [id: string]
 }>()
+const display = useStudioPreferences()
 const uid = useId()
+const acting = ref('')
+const actionError = ref('')
+const stage = useResultStage()
+const failedImages = ref(new Set<string>())
 const dialog = ref<HTMLDialogElement>()
 const trigger = ref<HTMLButtonElement>()
 const refreshButton = ref<HTMLButtonElement>()
 const pagination = ref<HTMLElement>()
 const jobs = ref<Job[]>([])
 const recent = ref<Job[]>([])
+const thumbnails = computed(() => {
+  const urls = new Map<string, string>()
+  for (const { job, output } of stage.entries.value) {
+    if (!output?.artwork_id || !output.thumbnail_available || urls.has(job.id)) continue
+    const url = '/api/artworks/' + output.artwork_id + '/image?thumbnail=true'
+    if (!failedImages.value.has(url)) urls.set(job.id, url)
+  }
+  for (const [key, url] of recentPreviews) {
+    const id = key.split(':')[0]
+    if (!urls.has(id) && !failedImages.value.has(url)) urls.set(id, url)
+  }
+  return urls
+})
 const total = ref<number | null>(null)
 const badgeTotal = ref<number | null>(null)
 const page = ref(1)
@@ -44,7 +67,7 @@ const familyLabels = {
   krea2: 'Krea 2 Turbo',
 }
 
-async function load(target: number | 'last' | 'count') {
+async function load(target: number | 'last' | 'count', reloadImages = false) {
   if (document.visibilityState !== 'visible') return
   const request = reads.begin()
   loading.value = true
@@ -67,6 +90,10 @@ async function load(target: number | 'last' | 'count') {
     jobs.value = response.items
       .filter((item) => !terminal(item))
       .map((item) => mergeJob(previous.get(item.id), item))
+    if (reloadImages) {
+      failedImages.value.clear()
+      stage.populate([])
+    }
     recent.value = response.items.filter(terminal)
     total.value = response.active_total
     badgeTotal.value = count.value
@@ -83,6 +110,30 @@ async function load(target: number | 'last' | 'count') {
 
 async function refresh() {
   if (!loading.value) await load(props.open ? page.value : 'count')
+}
+
+function reloadOverview() {
+  if (!loading.value) void load(page.value, true)
+}
+
+async function control(job: Job, action: 'cancel' | 'stop') {
+  if (acting.value) return
+  acting.value = job.id
+  actionError.value = ''
+  try {
+    const updated = await apiJson<Job>('jobs/' + job.id + '/' + action, { method: 'POST' })
+    if (updated.id === job.id)
+      jobs.value = jobs.value.map((item) => (item.id === job.id ? mergeJob(item, updated) : item))
+  } catch (cause) {
+    actionError.value =
+      job.id.slice(0, 8) +
+      ' · ' +
+      (cause instanceof Error ? cause.message : '無法確認操作結果，請查閱原任務。')
+  } finally {
+    if (props.open) await load(page.value)
+    else await refresh()
+    acting.value = ''
+  }
 }
 
 async function turnPage(target: number | 'last') {
@@ -110,11 +161,21 @@ watch(
   { flush: 'sync' },
 )
 
-const { connections, reconnect } = useJobEvents(jobs, refresh, () => props.open)
+const { connections, visible, reconnect } = useJobEvents(jobs, refresh, () => props.open)
+// Read only result manifests for this page. Closing the drawer cancels pending reads.
+watch(recent, (items) => {
+  if (visible.value) stage.populate(items.filter((job) => job.status === 'completed'))
+})
+watch(visible, (shown) => {
+  if (!shown) {
+    stage.populate([])
+    failedImages.value.clear()
+  }
+})
 watch(settled, (value) => {
   if (value && props.open) {
     badgeTotal.value = count.value
-    void refresh()
+    if (!acting.value) void refresh()
   }
 })
 watch(lastPage, async (value) => {
@@ -184,12 +245,13 @@ defineExpose({ refresh, close })
         <button type="button" class="secondary" autofocus @click="close()">關閉</button>
       </header>
       <div class="task-drawer-actions">
+        <UiStyleSwitch v-if="open" compact />
         <button
           ref="refreshButton"
           type="button"
           class="secondary"
           :aria-disabled="loading"
-          @click="refresh"
+          @click="reloadOverview"
           ><UiIcon name="refresh" :size="16" />更新任務清單</button
         >
         <button
@@ -199,6 +261,10 @@ defineExpose({ refresh, close })
           @click="reconnect"
           >重新連線進度</button
         >
+      </div>
+      <div v-if="actionError" class="notice warning" role="alert">
+        <p>{{ actionError }}</p>
+        <button type="button" class="secondary" @click="actionError = ''">知道了</button>
       </div>
       <p v-if="error" class="notice warning" role="alert">{{ error }} 已顯示的資料可能已過期。</p>
       <p v-if="total === null && !error" role="status">正在讀取任務…</p>
@@ -236,27 +302,47 @@ defineExpose({ refresh, close })
           <h3>{{ group.label }}</h3>
           <ul class="task-list" :aria-label="group.label">
             <li v-for="job in group.items" :key="job.id" :data-task-id="job.id">
-              <strong class="job-state" :data-status="job.status">{{
-                jobStatusLabels[job.status] || job.status
-              }}</strong>
-              ·
-              {{ familyLabels[generationFamily(job)] }}
-              <p>{{ job.checkpoint }} · {{ job.id.slice(0, 8) }}</p>
-              <p class="job-endpoint">原引擎 {{ job.engine_url || '未知' }}</p>
-              <p v-if="job.error" class="task-error">{{ job.error }}</p>
+              <div class="task-summary">
+                <div v-if="job.status === 'completed'" class="task-thumbnail">
+                  <img
+                    v-if="visible && thumbnails.has(job.id)"
+                    :src="thumbnails.get(job.id)"
+                    loading="lazy"
+                    alt="生成結果縮圖"
+                    @error="
+                      failedImages.add(($event.target as HTMLImageElement).getAttribute('src')!)
+                    "
+                  />
+                  <template v-else><UiIcon name="gallery" :size="18" />無縮圖</template>
+                </div>
+                <div>
+                  <strong class="job-state" :data-status="job.status">{{
+                    jobStatusLabels[job.status] || job.status
+                  }}</strong>
+                  · {{ familyLabels[generationFamily(job)] }}
+                  <p>{{ job.checkpoint }} · {{ job.id.slice(0, 8) }}</p>
+                </div>
+              </div>
               <template v-if="!terminal(job)">
-                <p v-if="job.progress"
-                  >目前節點 {{ job.progress.node
-                  }}<template v-if="job.progress.percent != null">
-                    · {{ job.progress.percent }}%</template
-                  ></p
+                <p v-if="job.status === 'queued'">已排隊，等待原引擎開始生成。</p>
+                <p v-else-if="job.status === 'unknown'" class="task-error"
+                  >提交結果尚未確認，請查閱原任務，避免重複送出。</p
                 >
-                <progress
-                  v-if="job.progress?.percent != null"
-                  :value="job.progress.percent"
-                  max="100"
-                  :aria-label="'任務 ' + job.id + ' 進度'"
-                ></progress>
+                <p v-else-if="job.status === 'running' && !job.progress">等待引擎回報節點進度。</p>
+                <template v-if="job.status === 'running' && job.progress">
+                  <p
+                    >目前節點 {{ job.progress.node
+                    }}<template v-if="job.progress.percent != null">
+                      · {{ job.progress.percent }}%</template
+                    ></p
+                  >
+                  <progress
+                    v-if="job.progress.percent != null"
+                    :value="job.progress.percent"
+                    max="100"
+                    :aria-label="'任務 ' + job.id + ' 進度'"
+                  ></progress>
+                </template>
                 <p
                   v-if="
                     connections[job.id]?.state === 'offline' ||
@@ -265,7 +351,18 @@ defineExpose({ refresh, close })
                   >進度連線中斷，顯示最後一次回報。</p
                 >
               </template>
+              <p v-if="job.status === 'failed'" class="task-error"
+                >{{ job.failure_info?.title || '生成失敗' }}，可前往原任務載入原設定。</p
+              >
+              <p v-if="acting === job.id" role="status">正在核對原任務狀態…</p>
               <div class="task-drawer-actions">
+                <JobControls
+                  v-if="open && !terminal(job)"
+                  :job="job"
+                  :busy="!!acting"
+                  @cancel="control(job, 'cancel')"
+                  @stop="control(job, 'stop')"
+                />
                 <button type="button" class="secondary" @click="emit('locate', job)"
                   >前往原任務</button
                 >
@@ -277,6 +374,31 @@ defineExpose({ refresh, close })
                   >到作品庫匯入</button
                 >
               </div>
+              <details :open="display.value.uiStyle === 'advanced'">
+                <summary>任務詳情與恢復</summary>
+                <p>任務識別碼 {{ job.id }}</p>
+                <p class="job-endpoint">原引擎 {{ job.engine_url || '未知' }}</p>
+                <p>建立於 {{ new Date(job.created_at).toLocaleString() }}</p>
+                <p v-if="job.progress"
+                  >上次節點回報 {{ new Date(job.progress.updated_at).toLocaleString() }} ·
+                  {{ job.progress.node }}</p
+                >
+                <p v-if="job.error" class="task-error">{{ job.error }}</p>
+                <template v-if="job.failure_info">
+                  <p>{{ job.failure_info.message }}</p>
+                  <p v-for="tip in job.failure_info.suggestions" :key="tip">{{ tip }}</p>
+                </template>
+                <p v-if="job.status === 'failed'"
+                  >在原任務選擇「載入原設定並調整」，確認設定後再手動生成。</p
+                >
+                <p v-else-if="job.status === 'unknown'"
+                  >請在工作台核對原提交請求及引擎歷史。更新清單不會重新派送。</p
+                >
+                <p v-else-if="job.status === 'completed'"
+                  >可到作品庫匯入或補齊圖片。缺少縮圖時仍可查閱原任務。</p
+                >
+                <a :href="'/api/jobs/' + job.id" target="_blank" rel="noopener">任務／歷史 JSON</a>
+              </details>
             </li>
           </ul>
         </template>
@@ -352,6 +474,45 @@ defineExpose({ refresh, close })
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 12px;
+}
+.task-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.task-thumbnail {
+  flex: 0 0 64px;
+  height: 64px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  background: var(--panel);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--ink3);
+}
+.task-thumbnail img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.task-list progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.task-list details {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.task-list summary {
+  cursor: pointer;
+  padding-top: 10px;
+}
+.task-list details[open] summary {
+  margin-bottom: 10px;
 }
 .task-error {
   color: var(--text-notice);

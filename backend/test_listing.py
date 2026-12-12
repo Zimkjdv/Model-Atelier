@@ -92,6 +92,20 @@ class ListingTests(unittest.TestCase):
             [row['id'] for row in clamped['items'][:20]], [row['id'] for row in unfinished[5:]]
         )
 
+    def test_overview_includes_recorded_progress_outside_live_streams(self):
+        self.populate(5)
+        progress = dict(
+            node='KSampler', current=4, max=10, percent=40, updated_at='2026-12-12T12:00:00Z'
+        )
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute(
+                "UPDATE settings SET value=json_set(value,'$.status','running','$.progress',json(?)) "
+                "WHERE key GLOB 'job:*'",
+                (json.dumps(progress),),
+            )
+        items = self.client.get('/api/library/jobs/overview').json()['items']
+        self.assertEqual(items[4]['progress'], progress)
+
     def test_active_job_count_tracks_new_and_terminal_jobs_without_loading_a_page(self):
         endpoint = '/api/library/jobs/active-count'
         self.populate(4)

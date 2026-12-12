@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 const countPath = '/api/library/jobs/active-count'
@@ -210,4 +211,223 @@ test('the closed drawer polls only for its count and reopening replaces a pendin
   await expect(badge).toHaveText(String(initial + 20))
   expect(await streamStats()).toEqual({ ids: [], peak: 4 })
   expect(reads.slice(-2)).toEqual([overviewPath, countPath])
+})
+
+test('drawer styles keep the same tasks and only confirmed controls write to the original job', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const streams = await trackProgressStreams(page)
+  const [queued, running, unknown] = ['queued', 'running', 'unknown'].map((status, index) => ({
+    status,
+    id: '12345678-9000-4000-8000-00000000000' + index,
+    revision: 1,
+    created_at: '2026-12-12T12:00:00Z',
+    engine_url: 'http://original.invalid:8188',
+    checkpoint: 'demo.safetensors',
+    error: status === 'unknown' ? '待引擎確認提交' : null,
+    progress:
+      status === 'running'
+        ? { node: 'Sampler', percent: 35, updated_at: '2026-12-12T12:01:00Z' }
+        : null,
+  }))
+  const tasks = [queued, running, unknown]
+  const writes: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/') && req.method() !== 'GET')
+      writes.push(new URL(req.url()).pathname)
+  })
+  await page.route('**' + overviewPath + '?*', (route) =>
+    route.fulfill({
+      json: {
+        items: tasks,
+        active_page: 1,
+        active_limit: 20,
+        active_total: tasks.filter((item) => !['cancelled', 'stopped'].includes(item.status))
+          .length,
+      },
+    }),
+  )
+  for (const [index, action] of ['cancel', 'stop'].entries()) {
+    const task = tasks[index]
+    await page.route('**/api/jobs/' + task.id + '/' + action, (route) => {
+      task.status = index === 0 ? 'cancelled' : 'stopped'
+      task.revision++
+      return route.fulfill({ json: task })
+    })
+  }
+  await page.goto('/#/system')
+  await page.getByRole('button', { name: /任務抽屜/ }).click()
+  const drawer = page.getByRole('dialog', { name: '生成任務' })
+  const entries = tasks.map((task) => drawer.locator('[data-task-id="' + task.id + '"]'))
+  const [waiting, active, uncertain] = entries
+  await expect(waiting).toContainText('已排隊')
+  await expect(active.getByRole('progressbar')).toHaveAttribute('value', '35')
+  await expect(uncertain.getByText(/避免重複送出/)).toBeVisible()
+  await expect(uncertain.getByRole('button')).toHaveCount(1)
+  await expect(uncertain.locator('.job-endpoint')).toBeHidden()
+  await uncertain.locator('summary').click()
+  await expect(uncertain.getByText(unknown.id, { exact: false })).toBeVisible()
+  await expect(uncertain.getByText('待引擎確認提交')).toBeVisible()
+  await waiting.getByRole('button', { name: '取消排隊' }).click()
+  await active.getByRole('button', { name: '停止此任務' }).click()
+  await drawer.getByRole('button', { name: '完整模式' }).click()
+  for (const entry of entries) await expect(entry.locator('.job-endpoint')).toBeVisible()
+  await expect(waiting.getByRole('button', { name: '確認取消此任務' })).toBeVisible()
+  await expect(active.getByRole('button', { name: '確認停止此任務' })).toBeVisible()
+  await drawer.getByRole('button', { name: '簡潔模式' }).click()
+  await expect(uncertain.locator('.job-endpoint')).toBeHidden()
+  await expect(active.getByRole('progressbar')).toHaveAttribute('value', '35')
+  expect(await drawer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect((await streams()).ids).toEqual(tasks.map((t) => t.id))
+  await waiting.getByRole('button', { name: '保留任務' }).click()
+  await active.getByRole('button', { name: '繼續生成' }).click()
+  expect(writes).toEqual([])
+  await waiting.getByRole('button', { name: '取消排隊' }).click()
+  await waiting.getByRole('button', { name: '確認取消此任務' }).click()
+  await expect(waiting).toContainText('已取消排隊')
+  await active.getByRole('button', { name: '停止此任務' }).click()
+  await active.getByRole('button', { name: '確認停止此任務' }).click()
+  await expect(active).toContainText('已停止生成')
+  await expect(drawer.getByText('1 個未完成', { exact: true })).toBeVisible()
+  expect(writes).toEqual([
+    '/api/jobs/' + queued.id + '/cancel',
+    '/api/jobs/' + running.id + '/stop',
+  ])
+})
+
+test('drawer opens the selected import, uses local thumbnails and tolerates missing files', async ({
+  page,
+  request,
+}) => {
+  await request.post('/qa/engine/success')
+  const [job] = await (await request.post('/qa/studio-results?registered=true&multi=true')).json()
+  try {
+    const images: string[] = []
+    page.on('request', (req) => {
+      if (req.url().includes('/results/') && req.url().endsWith('/image')) images.push(req.url())
+    })
+    await page.goto('/#/system')
+    const trigger = page.getByRole('button', { name: /任務抽屜/ })
+    const drawer = page.getByRole('dialog', { name: '生成任務' })
+    const entry = drawer.locator('[data-task-id="' + job.id + '"]')
+    const manifest = page.waitForResponse('**/api/jobs/' + job.id + '/results')
+    await trigger.click()
+    expect((await manifest).ok()).toBeTruthy()
+    await expect(entry.getByText('無縮圖')).toBeVisible()
+    await entry.getByRole('button', { name: '到作品庫匯入' }).click()
+    await expect(page.locator('#artwork-job')).toHaveValue(job.id)
+    const imported = page.waitForResponse('**/api/jobs/' + job.id + '/artworks')
+    await page.getByRole('button', { name: '匯入／補齊圖片' }).click()
+    expect((await imported).ok()).toBeTruthy()
+    await trigger.click()
+    const image = entry.getByRole('img', { name: '生成結果縮圖' })
+    await expect(image).toHaveAttribute('src', /\/api\/artworks\/.+\/image\?thumbnail=true/)
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+    await drawer.getByRole('button', { name: '完整模式' }).click()
+    await expect(image).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.route('**/api/artworks/*/image?thumbnail=true', (route) =>
+      route.fulfill({ status: 404 }),
+    )
+    const missing = page.waitForResponse(
+      (r) => r.status() === 404 && r.url().includes('thumbnail=true'),
+    )
+    await trigger.click()
+    await missing
+    await expect(entry.getByText('無縮圖')).toBeVisible()
+    await expect(entry.getByRole('button', { name: '前往原任務' })).toBeEnabled()
+    await page.unroute('**/api/artworks/*/image?thumbnail=true')
+    await drawer.getByRole('button', { name: '更新任務清單' }).click()
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+    expect(images).toEqual([])
+  } finally {
+    await request.post('/qa/studio-results/reset')
+    await request.post('/qa/engine/uncertain')
+  }
+})
+
+test('failed task details survive style changes and restore settings without resubmission', async ({
+  page,
+  request,
+}) => {
+  await request.post('/qa/engine/failed')
+  try {
+    const source = await page.context().newPage()
+    await source.goto('/#/studio/checkpoint')
+    await source.locator('#draft-model').selectOption('demo.safetensors')
+    await source.locator('#draft-prompt').fill('A mountain at dusk')
+    const submitted = source.waitForResponse('**/api/generate')
+    await source.getByRole('button', { name: '生成圖片', exact: true }).click()
+    const job = await (await submitted).json()
+    await source.close({ runBeforeUnload: false })
+    const failed = await (await request.post('/api/jobs/' + job.id + '/refresh')).json()
+    expect(failed.status).toBe('failed')
+    const before = (await (await request.get('/qa/state')).json()).prompts
+    await page.goto('/#/system')
+    await page.getByRole('button', { name: /任務抽屜/ }).click()
+    const drawer = page.getByRole('dialog', { name: '生成任務' })
+    const entry = drawer.locator('[data-task-id="' + job.id + '"]')
+    await expect(entry.getByText(/可前往原任務載入原設定/)).toBeVisible()
+    await drawer.getByRole('button', { name: '完整模式' }).click()
+    await expect(entry.getByText(failed.error, { exact: true })).toBeVisible()
+    await expect(entry.locator('details')).toContainText(failed.failure_info.message)
+    await drawer.getByRole('button', { name: '簡潔模式' }).click()
+    await entry.getByRole('button', { name: '前往原任務' }).click()
+    await page.getByRole('button', { name: '載入原設定並調整：' + job.id }).click()
+    await expect(page.locator('#draft-prompt')).toHaveValue('A mountain at dusk')
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+  } finally {
+    await request.post('/qa/engine/uncertain')
+  }
+})
+
+test('starting generation invalidates queue confirmation and keeps the drawer accessible', async ({
+  page,
+}, info) => {
+  await trackProgressStreams(page)
+  const job = {
+    id: '50288f6c-1c7b-4ae0-9ba4-6d1c4ddc03ca',
+    status: 'queued',
+    revision: 1,
+    checkpoint: 'demo.safetensors',
+    engine_url: 'http://original.invalid:8188',
+    created_at: '2026-12-12T12:00:00Z',
+  }
+  const posts: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/') && req.method() === 'POST') posts.push(req.url())
+  })
+  await page.route('**' + overviewPath + '?*', (route) =>
+    route.fulfill({ json: { items: [job], active_total: 1, active_limit: 20, active_page: 1 } }),
+  )
+  await page.goto('/#/system')
+  await page.getByRole('button', { name: /任務抽屜/ }).click()
+  const drawer = page.getByRole('dialog', { name: '生成任務' })
+  await drawer.getByRole('button', { name: '取消排隊' }).press('Enter')
+  await expect(drawer.getByRole('button', { name: '確認取消此任務' })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: '保留任務' })).toBeFocused()
+  job.status = 'running'
+  job.revision++
+  await drawer.getByRole('button', { name: '更新任務清單' }).click()
+  await expect(drawer.getByRole('button', { name: '停止此任務', exact: true })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: /確認取消此任務|確認停止此任務/ })).toHaveCount(0)
+  await drawer.getByRole('button', { name: '完整模式' }).click()
+  await drawer.getByRole('button', { name: '停止此任務' }).press('Enter')
+  await expect(drawer.getByRole('button', { name: '確認停止此任務' })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: '繼續生成' })).toBeFocused()
+  const results = await new AxeBuilder({ page })
+    .include('.task-drawer')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze()
+  await drawer.screenshot({ path: info.outputPath('drawer-confirm.png') })
+  expect(results.violations).toEqual([])
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /任務抽屜/ }).click()
+  await expect(drawer.getByRole('button', { name: '停止此任務', exact: true })).toBeVisible()
+  expect(posts).toEqual([])
 })

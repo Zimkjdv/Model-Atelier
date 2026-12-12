@@ -2,6 +2,7 @@
 import RecentResults from './RecentResults.vue'
 import { useResultStage } from './resultStage'
 import { useStudioPreferences } from './studioPreferences'
+import JobControls from './JobControls.vue'
 import UiIcon from './UiIcon.vue'
 import {
   fieldLabels,
@@ -164,8 +165,6 @@ async function showHistory() {
   row?.scrollIntoView({ block: 'center' })
 }
 watch(previewJob, (value) => emit('preview', value), { immediate: true, deep: true })
-const cancelChoice = ref<string | null>(null)
-const stopChoice = ref<string | null>(null)
 const pending = ref<Record<string, unknown> | null>(null)
 try {
   pending.value = JSON.parse(localStorage.getItem(pendingKey) || 'null')
@@ -396,7 +395,6 @@ async function cancel(job: Job) {
   if (busy.value) return
   busy.value = true
   error.value = ''
-  cancelChoice.value = null
   try {
     await request(`jobs/${job.id}/cancel`, 'POST')
     await load()
@@ -411,7 +409,6 @@ async function stop(job: Job) {
   if (busy.value) return
   busy.value = true
   error.value = ''
-  stopChoice.value = null
   try {
     await request(`jobs/${job.id}/stop`, 'POST')
     await load()
@@ -778,57 +775,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
             · 上次進度可能已過期</template
           ></p
         >
-        <template v-if="job.status === 'queued'"
-          ><button
-            v-if="cancelChoice !== job.id"
-            type="button"
-            class="secondary"
-            :disabled="busy"
-            @click="cancelChoice = job.id"
-            >取消排隊</button
-          ><div v-else class="notice"
-            ><p>只移除這個任務的排隊項目。若它已開始執行，平台會保留任務並提示最新狀態。</p
-            ><button type="button" class="secondary" :disabled="busy" @click="cancelChoice = null"
-              >保留任務</button
-            ><button type="button" class="secondary" :disabled="busy" @click="cancel(job)"
-              >確認取消此任務</button
-            ></div
-          ></template
-        >
-        <button
-          v-if="['cancelling', 'cancel_unknown'].includes(job.status)"
-          type="button"
-          class="secondary"
-          :disabled="busy"
-          @click="cancel(job)"
-          >確認取消結果</button
-        >
-        <template v-if="job.status === 'running'"
-          ><button
-            v-if="stopChoice !== job.id"
-            type="button"
-            class="secondary"
-            :disabled="busy"
-            @click="stopChoice = job.id"
-            >停止此任務</button
-          ><div v-else class="notice warning"
-            ><p
-              >只停止這個任務。需原引擎具備已驗證的指定任務停止能力；若已完成會保留結果，停止請求仍需歷史確認。</p
-            ><button type="button" class="secondary" :disabled="busy" @click="stopChoice = null"
-              >繼續生成</button
-            ><button type="button" class="secondary" :disabled="busy" @click="stop(job)"
-              >確認停止此任務</button
-            ></div
-          ></template
-        >
-        <button
-          v-if="['stopping', 'stop_unknown'].includes(job.status)"
-          type="button"
-          class="secondary"
-          :disabled="busy"
-          @click="stop(job)"
-          >確認停止結果</button
-        >
+        <JobControls :job="job" :busy="busy" @cancel="cancel(job)" @stop="stop(job)" />
         <template
           v-if="
             job.status === 'failed' ||
