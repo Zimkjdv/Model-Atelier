@@ -263,6 +263,7 @@
     "frontend/src/AssetLibrary.vue",
     "frontend/src/ModelLibrary.vue",
     "frontend/src/modelMarks.ts",
+    "frontend/src/modelCoverUrl.ts",
     "frontend/src/ModelCover.vue",
     "frontend/src/ControlStudio.vue",
     "frontend/src/LocalEnvironmentCheck.vue",

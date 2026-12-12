@@ -2,8 +2,8 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
-import { changeMark, coverUrl, mark } from './modelMarks'
-import type { Model } from './modelMarks'
+import { changeMark, mark, type Model } from './modelMarks'
+import { coverUrl } from './modelCoverUrl'
 import UiIcon from './UiIcon.vue'
 const props = defineProps<{ identity: string; model: Model; checkpoint?: boolean }>()
 const preference = computed(() => mark(props.identity))

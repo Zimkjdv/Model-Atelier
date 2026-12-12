@@ -10,7 +10,8 @@ import {
 } from './modelProfiles'
 import { createRequestScope } from './requestScope'
 import type { ListedModel } from './simpleCreation'
-import { coverUrl, modelKey, mark } from './modelMarks'
+import { modelKey, mark } from './modelMarks'
+import { coverUrl } from './modelCoverUrl'
 import { useStudioPreferences } from './studioPreferences'
 import UiIcon from './UiIcon.vue'
 

@@ -1,6 +1,5 @@
 import { reactive, ref, type InjectionKey } from 'vue'
-import { simpleModelTemplates, type ListedModel } from './simpleCreation'
-import { simpleExamplePreviews } from './simpleExamples'
+import type { ListedModel } from './simpleCreation'
 
 export type Model = Pick<ListedModel, 'name' | 'architecture' | 'sha256'> & { source_url?: string }
 export type ComponentChoice = {
@@ -46,16 +45,4 @@ export function changeMark(key: string, patch: Mark) {
   } catch {
     marksError.value = '瀏覽器無法保存模型偏好，目前的變更只在本次有效。'
   }
-}
-export function coverUrl(key: string, model: Model, checkpoint: boolean) {
-  const custom = mark(key).cover
-  if (custom !== undefined)
-    return custom
-      ? '/api/artworks/' + encodeURIComponent(custom) + '/image?thumbnail=true&cover=true'
-      : undefined
-  if (!checkpoint || !model.sha256 || model.architecture !== 'sdxl') return
-  const recipe = simpleModelTemplates.find(
-    (item) => item.family === 'checkpoint' && item.manifest?.sha256 === model.sha256,
-  )
-  return recipe && simpleExamplePreviews[recipe.id]
 }
