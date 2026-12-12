@@ -22,7 +22,14 @@ type Asset = {
   archived: boolean
   purpose: Purpose
   revision: number
-  preprocessing: { version: number; library_version: string } | null
+  image_available?: boolean
+  preprocessing: {
+    version: number
+    library_version: string
+    source_format?: string
+    source_size?: number[]
+    operations?: string[]
+  } | null
 }
 type Workflow = {
   id: string
@@ -103,6 +110,36 @@ function dismissAssetName(event: KeyboardEvent) {
     hideAssetName()
   }
 }
+const destinations = [
+  ['unspecified', '圖片重繪'],
+  ['inpaint', '局部修補'],
+  ['composition', '結構引導'],
+  ['style', '畫風參考'],
+  ['character', '角色外觀參考'],
+  ['flux', 'FLUX VAE 圖生圖'],
+] as const
+const detailRead = createRequestScope()
+const checking = ref(false)
+const missing = ref(false)
+async function handoff(item: Asset, target: string) {
+  if (item.archived || checking.value || editing.value !== null) return
+  const request = detailRead.begin()
+  checking.value = true
+  error.value = ''
+  try {
+    const current = await api<Asset>('/' + item.id, { signal: request.signal })
+    if (!request.isCurrent()) return
+    if (current.id !== item.id || current.archived)
+      throw new Error('素材已封存或已變更，請重新整理後確認。')
+    if (current.image_available === false) throw new Error('素材檔案已遺失，請還原檔案後再帶入。')
+    if (item.revision !== current.revision) throw new Error('素材資料已更新，請重新整理後確認。')
+    emit('use', item.id, target)
+  } catch (e) {
+    if (request.isCurrent()) error.value = e instanceof Error ? e.message : '無法確認素材狀態。'
+  } finally {
+    if (request.isCurrent()) checking.value = false
+  }
+}
 let opener: HTMLElement | null = null
 const dirty = computed(() => {
   const item =
@@ -118,18 +155,35 @@ function editAsset(item: Asset) {
   purpose.value = item.purpose
 }
 async function openAsset(item: Asset, event: Event) {
+  if (checking.value) return
   if (editing.value && dirty.value && !window.confirm('素材資料尚未保存，確定放棄編輯？')) return
   hideAssetName()
   editing.value = null
+  missing.value = false
   selected.value = item
   opener = event.currentTarget as HTMLElement
   error.value = ''
   await nextTick()
   dialog.value?.showModal()
+  const read = detailRead.begin()
+  try {
+    const full = await api<Asset>('/' + item.id, { signal: read.signal })
+    if (
+      read.isCurrent() &&
+      selected.value === item &&
+      full.id === item.id &&
+      full.revision === item.revision
+    )
+      selected.value = { ...item, preprocessing: full.preprocessing }
+  } catch (e) {
+    if (read.isCurrent()) error.value = e instanceof Error ? e.message : '前處理資訊無法讀取。'
+  }
 }
 function closeAsset() {
   if (mutating.value || (dirty.value && !window.confirm('素材資料尚未保存，確定放棄編輯並關閉？')))
     return
+  detailRead.cancel()
+  checking.value = false
   const id = selected.value?.id
   editing.value = null
   dialog.value?.close()
@@ -206,6 +260,7 @@ watch([search, archived, filter], () => {
 onBeforeUnmount(() => {
   clearTimeout(timer)
   reads.dispose()
+  detailRead.dispose()
   window.removeEventListener('beforeunload', beforeUnload)
   window.removeEventListener('keydown', dismissAssetName)
   window.removeEventListener('scroll', hideAssetName, true)
@@ -282,13 +337,13 @@ onMounted(() => {
   <div class="page-intro"
     ><div
       ><h2><UiIcon name="assets" :size="25" class="page-mark" />我的素材</h2
-      ><p>先指定用途，再帶入相容的創作類型。素材不會自動用於訓練。</p></div
+      ><p>開啟素材即可選擇六種創作方式。素材不會自動用於訓練。</p></div
     ><button class="primary" @click="uploadOpen = !uploadOpen"
       ><UiIcon name="upload" :size="17" />上傳素材</button
     ></div
   ><article v-show="uploadOpen" class="panel upload-panel"
     ><span class="chip">REFERENCE ASSETS</span><h2>收集創作的起點</h2
-    ><p>標記參考用途，再於創作工作台選擇相容流程。用途標籤僅供整理，不會自動套用畫風或鎖定角色。</p
+    ><p>開啟素材可直接帶入創作。用途標籤僅供整理，不會自動套用畫風或鎖定角色。</p
     ><label class="upload-label"
       ><UiIcon name="upload" :size="21" />選擇圖片<input
         type="file"
@@ -343,7 +398,7 @@ onMounted(() => {
         ? '調整搜尋名稱或用途，或清除目前條件。'
         : archived
           ? '封存的素材會出現在這裡，可隨時還原。'
-          : '上傳圖片並指定用途，不會自動用於訓練。'
+          : '上傳圖片後即可帶入創作，不會自動用於訓練。'
     }}</p
     ><button
       v-if="hasFilters"
@@ -402,7 +457,7 @@ onMounted(() => {
           ><button
             class="secondary"
             :disabled="busy || editing !== null || item.archived"
-            @click="emit('use', item.id, item.purpose)"
+            @click="handoff(item, item.purpose)"
             ><UiIcon name="studio" :size="16" />用於創作</button
           ></div
         ><details class="asset-management"
@@ -510,7 +565,7 @@ onMounted(() => {
         ><div class="asset-detail-tools"
           ><button
             class="secondary"
-            :disabled="busy || editing !== null"
+            :disabled="busy || checking || editing !== null"
             @click="update(selected, !selected.archived)"
             >{{ selected.archived ? '還原素材' : '封存素材' }}</button
           ><button class="secondary" :disabled="mutating" autofocus @click="closeAsset"
@@ -521,10 +576,22 @@ onMounted(() => {
       <div class="asset-detail-grid"
         ><div class="asset-detail-image"
           ><div class="asset-detail-canvas"
-            ><img :src="'/api/assets/' + selected.id + '/image'" :alt="selected.title" /></div
+            ><p v-if="missing" role="alert">素材檔案已遺失或圖片無法讀取，請先還原檔案。</p>
+            <img
+              v-else
+              :src="'/api/assets/' + selected.id + '/image'"
+              :alt="selected.title"
+              @error="missing = true" /></div
           ><div class="asset-image-footer"
-            ><span>保留原始比例</span
             ><a
+              v-if="!missing"
+              class="asset-original-link"
+              :href="'/api/assets/' + selected.id + '/image'"
+              :download="selected.title.replace(/\.[^.]+$/, '') + '.png'"
+              title="下載正規化 PNG"
+              ><UiIcon name="download" :size="16" />下載 PNG</a
+            ><a
+              v-if="!missing"
               class="asset-original-link"
               :href="'/api/assets/' + selected.id + '/image'"
               target="_blank"
@@ -549,11 +616,25 @@ onMounted(() => {
             ><div
               ><dt>像素量</dt
               ><dd
-                >{{ ((selected.width * selected.height) / 1e6).toFixed(2) }} <small>MP</small></dd
+                ><template v-if="selected.width * selected.height < 10000"
+                  >{{ (selected.width * selected.height).toLocaleString() }}
+                  <small>px</small></template
+                ><template v-else
+                  >{{ ((selected.width * selected.height) / 1e6).toFixed(2) }}
+                  <small>MP</small></template
+                ></dd
               ></div
             ><div
               ><dt>檔案大小</dt
-              ><dd>{{ (selected.size / 1024 / 1024).toFixed(2) }} <small>MiB</small></dd></div
+              ><dd
+                ><template v-if="selected.size < 1024"
+                  >{{ selected.size }} <small>B</small></template
+                ><template v-else-if="selected.size < 1048576"
+                  >{{ (selected.size / 1024).toFixed(1) }} <small>KiB</small></template
+                ><template v-else
+                  >{{ (selected.size / 1024 / 1024).toFixed(2) }} <small>MiB</small></template
+                ></dd
+              ></div
             ></dl
           ><details class="asset-technical-details"
             ><summary>前處理資訊</summary
@@ -566,7 +647,15 @@ onMounted(() => {
                     ' · Pillow ' +
                     selected.preprocessing.library_version
                   : '版本未知'
-              }}</dd></dl
+              }}</dd>
+              <dt>素材修訂版</dt><dd>{{ selected.revision }}</dd> <dt>來源格式</dt
+              ><dd
+                >{{ selected.preprocessing?.source_format || '未知' }}
+                {{ selected.preprocessing?.source_size?.join(' × ') }}</dd
+              >
+              <dt>處理步驟</dt
+              ><dd>{{ selected.preprocessing?.operations?.join(' → ') || '未記錄' }}</dd>
+              <dt>保存大小</dt><dd>{{ selected.size.toLocaleString() }} bytes</dd></dl
             ></details
           >
           <p v-if="error" class="notice warning" role="alert">{{ error }}</p
@@ -600,17 +689,28 @@ onMounted(() => {
             ><div class="asset-actions"
               ><button
                 class="primary asset-action-create"
-                :disabled="busy || selected.archived"
-                @click="emit('use', selected.id, selected.purpose)"
+                :disabled="busy || checking || missing || selected.archived"
+                @click="handoff(selected, selected.purpose)"
                 ><UiIcon name="studio" :size="18" />用於創作</button
               ><button
                 class="secondary asset-action-edit"
-                :disabled="busy"
+                :disabled="busy || checking"
                 @click="editAsset(selected)"
                 ><UiIcon name="edit" :size="18" />編輯素材資料</button
               ></div
             ></div
           >
+          <section v-if="!editing" class="asset-shortcuts" aria-label="選擇創作方式">
+            <button
+              v-for="[target, label] in destinations"
+              :key="target"
+              type="button"
+              class="secondary"
+              :disabled="busy || checking || missing || selected.archived"
+              @click="handoff(selected, target)"
+              >{{ label }}<UiIcon name="arrow" :size="15"
+            /></button>
+          </section>
           <p class="footnote"
             >用途標籤只用於整理。帶入創作後仍需確認模型與流程，不會自動生成或加入訓練。</p
           >

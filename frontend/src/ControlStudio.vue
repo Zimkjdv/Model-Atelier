@@ -318,13 +318,14 @@ watch(
       !request ||
       locked.value ||
       request.token === appliedAssetToken ||
-      !assets.value.some((item) => item.id === request.id)
+      !assets.value.some((item) => item.id === request.id && !item.archived)
     )
       return
     appliedAssetToken = request.token
     if (dirty.value && !window.confirm('帶入素材會更換目前來源圖片，其他參數保留，確定套用？'))
       return
     selectSource(request.id)
+    stageView.value = 'source'
   },
   { flush: 'post' },
 )

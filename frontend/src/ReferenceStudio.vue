@@ -335,7 +335,7 @@ watch(
       !request ||
       locked.value ||
       request.token === appliedAssetToken ||
-      !assets.value.some((item) => item.id === request.id)
+      !assets.value.some((item) => item.id === request.id && !item.archived)
     )
       return
     appliedAssetToken = request.token

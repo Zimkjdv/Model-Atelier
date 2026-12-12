@@ -21,7 +21,7 @@ import {
 import { apiJson as api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
-import { fluxProblem, fluxRoles, newFlux } from './fluxSettings'
+import { fluxProblem, fluxRoles, newFlux, type FluxCatalog } from './fluxSettings'
 import {
   fluxImageId,
   fluxLoraId,
@@ -46,6 +46,7 @@ type Profile = {
 }
 const props = defineProps<{
   imageRequest?: number
+  assetRequest?: { id: string; token: number } | null
   restoration?: Restoration | null
   trackTasks?: boolean
 }>()
@@ -101,6 +102,7 @@ const locked = computed(
   () => busy.value || loading.value || generationBusy.value || generationPending.value,
 )
 useUnsavedChanges(dirty, busy)
+const inventory = ref<FluxCatalog>()
 const problem = computed(() => {
   const general = fluxProblem(base)
   if (general) return general
@@ -119,6 +121,16 @@ const problem = computed(() => {
     if (!Number.isFinite(strength.value) || strength.value < 0 || strength.value > 1)
       return 'LoRA 強度需介於 0 與 1。'
   } else {
+    if (inventory.value && inventory.value.engine_url === base.engine_url) {
+      const missing = fluxRoles.filter(
+        (role) =>
+          !inventory.value?.groups[role.category]?.some(
+            (entry) => entry.listed && entry.name === base[role.key],
+          ),
+      )
+      if (missing.length)
+        return '請同步或補齊 FLUX 元件：' + missing.map((role) => role.label).join('、')
+    }
     if (!assets.value.some((item) => item.id === imageId.value && !item.archived))
       return '請選擇可用的原圖素材。'
     if (!Number.isFinite(denoise.value) || denoise.value < 0.05 || denoise.value >= 1)
@@ -151,10 +163,11 @@ async function load(sync = false) {
       })
       if (loraCatalog.sync_error) throw new Error(loraCatalog.sync_error)
     }
-    const [description, records, latest] = await Promise.all([
+    const [description, records, latest, components] = await Promise.all([
       api<Profile>('flux/extensions/workflow', { signal: request.signal }),
       api<Draft[]>('flux/extensions/drafts', { signal: request.signal }),
       api<{ comfy_url: string }>('settings', { signal: request.signal }),
+      api<FluxCatalog>('flux/components', { signal: request.signal }).catch(() => undefined),
     ])
     if (!request.isCurrent()) return
     if (
@@ -163,6 +176,7 @@ async function load(sync = false) {
       !description.ids.includes(fluxImageId)
     )
       throw new Error('引擎或 FLUX 附加流程版本已變更，請重讀。')
+    inventory.value = components
     profile.value = description
     drafts.value = records
     engine.value = current.comfy_url
@@ -301,6 +315,23 @@ watch(
     if (value !== undefined) kind.value = 'image'
   },
   { immediate: true },
+)
+let appliedAssetToken = 0
+watch(
+  [() => props.assetRequest, locked, engine],
+  ([request, blocked, current]) => {
+    if (!request || !current || blocked || appliedAssetToken === request.token) return
+    appliedAssetToken = request.token
+    if (
+      dirty.value &&
+      !window.confirm('帶入素材會切換到 FLUX VAE 圖生圖並更換原圖，其他參數保留，確定套用？')
+    )
+      return
+    kind.value = 'image'
+    imageId.value = request.id
+    origin.value = null
+  },
+  { flush: 'post' },
 )
 const fieldProblems = computed(() => generationFieldProblems(form.value))
 const preflightBlockers = computed(() => {

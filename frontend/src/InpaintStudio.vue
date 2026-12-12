@@ -54,7 +54,10 @@ import {
   type FeatherForm,
 } from './inpaintSettings'
 import { type ModelProfile, validateProfile } from './modelProfiles'
-const props = defineProps<{ restoreRequest?: { artworkId: string; token: number } | null }>()
+const props = defineProps<{
+  assetRequest?: { id: string; token: number } | null
+  restoreRequest?: { artworkId: string; token: number } | null
+}>()
 const emit = defineEmits<{ models: []; assets: []; gallery: [jobId: string] }>()
 type Catalog = {
   engine_url: string
@@ -244,6 +247,27 @@ const block = computed(() => {
     return '目前取樣器或 scheduler 未在原引擎選項內，請手動調整。'
   return ''
 })
+let appliedAssetToken = 0
+watch(
+  [() => props.assetRequest, assets, locked],
+  ([request, items, blocked]) => {
+    if (
+      !request ||
+      blocked ||
+      appliedAssetToken === request.token ||
+      !items.some((item) => item.id === request.id && !item.archived)
+    )
+      return
+    appliedAssetToken = request.token
+    if (form.image_asset_id !== request.id) {
+      if (dirty.value && !window.confirm('更換原圖會清除目前遮罩，其他設定保留，確定套用？')) return
+      chooseSource(form, request.id)
+      origin.value = null
+    }
+    stageView.value = 'source'
+  },
+  { flush: 'post' },
+)
 function selectSource(event: Event) {
   const input = event.target as HTMLSelectElement
   const id = input.value || null
@@ -686,7 +710,9 @@ const preflightBlockers = computed(() => {
             /></template>
             <AssetChoices
               :selected-ids="
-                [form.image_asset_id, form.mask_asset_id].filter((v): v is string => !!v)
+                [form.image_asset_id, form.mask_asset_id, assetRequest?.id].filter(
+                  (v): v is string => !!v,
+                )
               "
               @items="assets = $event" /></details></div
         ><div class="studio-submit" id="studio-submit-inpaint"></div></div

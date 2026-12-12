@@ -61,6 +61,8 @@ type Restoration = {
   warnings: string[]
 }
 const props = defineProps<{
+  assetRequest?: { id: string; token: number } | null
+
   simpleRequest?: SimpleTransfer | null
   transferRequest?: number
   purposeRequest?: { image: boolean; token: number } | null
@@ -86,6 +88,13 @@ watch(
   (image) => emit('purpose', image),
 )
 const extensionRestoration = ref<FluxExtensionRestoration | null>(null)
+watch(
+  () => props.assetRequest,
+  (request) => {
+    if (request) openExtensions()
+  },
+  { immediate: true },
+)
 function openExtensions() {
   extensionsOpened.value = true
   showExtensions.value = true
@@ -420,6 +429,7 @@ const preflightBlockers = computed(() => {
       :restoration="extensionRestoration"
       :track-tasks="showExtensions"
       @purpose="extensionImage = $event"
+      :asset-request="assetRequest"
       :image-request="purposeRequest?.image ? purposeRequest.token : undefined"
       @models="emit('models')"
       @assets="emit('assets')"

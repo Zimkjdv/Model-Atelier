@@ -436,11 +436,13 @@ function useModel(architecture: string, name?: string, engineUrl?: string) {
 const assetRequest = ref<{ id: string; purpose: string; token: number } | null>(null)
 function useAsset(id: string, purpose: string) {
   const mode =
-    purpose === 'composition'
-      ? 'control'
-      : purpose === 'style' || purpose === 'character'
-        ? 'reference'
-        : 'checkpoint'
+    purpose === 'inpaint' || purpose === 'flux'
+      ? purpose
+      : purpose === 'composition'
+        ? 'control'
+        : purpose === 'style' || purpose === 'character'
+          ? 'reference'
+          : 'checkpoint'
   if (!navigate('創作工作台', mode)) return
   assetRequest.value = { id, purpose, token: Date.now() }
 }
@@ -657,6 +659,7 @@ async function testConnection() {
             @assets="navigate('參考素材')"
             @gallery="navigate('作品庫', studioMode, $event)"
             @studio="navigate('創作工作台', 'checkpoint')" /><FluxStudio
+            :asset-request="assetRequest?.purpose === 'flux' ? assetRequest : null"
             :simple-request="
               simpleTransfer && 'diffusion_model' in simpleTransfer.settings ? simpleTransfer : null
             "
@@ -674,6 +677,7 @@ async function testConnection() {
             :simple-request="simpleTransfer"
             :restore-request="krea2RestoreRequest"
             @gallery="openJobGallery" /><InpaintStudio
+            :asset-request="assetRequest?.purpose === 'inpaint' ? assetRequest : null"
             v-else-if="page === '創作工作台' && studioMode === 'inpaint'"
             :restore-request="inpaintRestoreRequest"
             @models="navigate('模型庫')"

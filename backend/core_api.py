@@ -265,7 +265,9 @@ def install(app, host):
     @app.get('/api/assets/{asset_id}')
     def asset_detail(asset_id: UUID):
         try:
-            return assets.get(host.DB, str(asset_id))
+            item = assets.get(host.DB, str(asset_id))
+            item['image_available'] = (host.DATA / 'assets' / (str(asset_id) + '.png')).is_file()
+            return item
         except KeyError:
             raise HTTPException(404, '找不到素材')
 

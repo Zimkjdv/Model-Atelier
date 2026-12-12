@@ -747,7 +747,7 @@ watch(
       generationBusy.value ||
       generationPending.value ||
       request.token === appliedAssetToken ||
-      !references.value.some((item) => item.id === request.id)
+      !references.value.some((item) => item.id === request.id && !item.archived)
     )
       return
     appliedAssetToken = request.token
