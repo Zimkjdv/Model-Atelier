@@ -5,6 +5,7 @@ import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { fluxImageId } from './fluxExtensions'
 import UiIcon from './UiIcon.vue'
+import UiStyleSwitch from './UiStyleSwitch.vue'
 const emit = defineEmits<{
   use: [id: string, purpose: string]
   dirty: [value: boolean]
@@ -563,7 +564,7 @@ onMounted(() => {
       <div class="asset-detail-heading"
         ><h2 id="asset-detail-title">{{ selected.title }}</h2
         ><div class="asset-detail-tools"
-          ><button
+          ><UiStyleSwitch compact /><button
             class="secondary"
             :disabled="busy || checking || editing !== null"
             @click="update(selected, !selected.archived)"

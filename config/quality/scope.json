@@ -262,6 +262,7 @@
     "frontend/src/redesign.css",
     "frontend/tests/ui-redesign.spec.ts",
     "frontend/tests/ui-style.spec.ts",
+    "frontend/tests/workspace-ux14.spec.ts",
     "frontend/tests/compact-studio.spec.ts",
     "frontend/src/AssetLibrary.vue",
     "frontend/src/ModelLibrary.vue",

@@ -206,9 +206,6 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
                 return httpx.Response(200, json={name: nodes[name]})
         if state.get('simple_style') and request.url.path.startswith('/object_info/'):
             if name == 'LoraLoader':
-                weight = json.loads(
-                    (ROOT / 'models/pixel-art-lora-sdxl-comfy-v1.json').read_text(encoding='utf-8')
-                )
                 return httpx.Response(
                     200,
                     json={
@@ -217,7 +214,7 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
                                 required=dict(
                                     model=['MODEL'],
                                     clip=['CLIP'],
-                                    lora_name=[[weight['filename']]],
+                                    lora_name=[state['style_loras']],
                                     strength_model=['FLOAT', dict(min=-20, max=20)],
                                     strength_clip=['FLOAT', dict(min=-20, max=20)],
                                 )
@@ -427,7 +424,7 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
     style_catalogs = None
 
     @wrapper.post('/qa/simple-style')
-    def prepare_simple_style(enabled: bool = True):
+    def prepare_simple_style(enabled: bool = True, pair: bool = False):
         nonlocal style_catalogs
         from backend import loras, adapter_catalog
 
@@ -451,7 +448,15 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
         weight = json.loads(
             (ROOT / 'models/pixel-art-lora-sdxl-comfy-v1.json').read_text(encoding='utf-8')
         )
-        loras.merge(context.DB, ENGINE, [weight['filename']])
+        names = [weight['filename']]
+        if pair:
+            names.append('fixture-second.safetensors')
+        state['style_loras'] = names
+        loras.merge(context.DB, ENGINE, names)
+        if pair:
+            loras.update_metadata(
+                context.DB, ENGINE, names[1], dict(architecture='sdxl', version='test')
+            )
         loras.update_metadata(
             context.DB,
             ENGINE,

@@ -9,7 +9,7 @@ import PageTabs from './PageTabs.vue'
 import ReferenceLibrary from './ReferenceLibrary.vue'
 import FluxPlan from './FluxPlan.vue'
 import FluxComponentLibrary from './FluxComponentLibrary.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import ModelValidation from './ModelValidation.vue'
 import LoraLibrary from './LoraLibrary.vue'
 import ControlLibrary from './ControlLibrary.vue'
@@ -52,6 +52,7 @@ const category = ref(
 )
 const display = useStudioPreferences()
 const view = computed(() => display.value.models)
+const compactCards = computed(() => display.value.uiStyle === 'essential' && view.value === 'cards')
 const loraLibrary = ref<InstanceType<typeof LoraLibrary> | null>(null)
 const controlLibrary = ref<InstanceType<typeof ControlLibrary> | null>(null)
 const referenceLibrary = ref<InstanceType<typeof ReferenceLibrary> | null>(null)
@@ -166,7 +167,7 @@ async function load(sync = false) {
     busy.value = false
   }
 }
-function edit(model: Model) {
+async function edit(model: Model) {
   editing.value = model.name
   notes.value = model.notes
   source.value = model.source_url
@@ -183,6 +184,8 @@ function edit(model: Model) {
   licenseUrl.value = model.license_url ?? ''
   feedback.value = ''
   error.value = ''
+  await nextTick()
+  document.getElementById('version-' + model.name)?.focus()
 }
 async function update(model: Model, metadata = false) {
   if (busy.value || !catalog.value) return
@@ -495,7 +498,11 @@ onMounted(() => {
                   :refresh-key="validationModel?.metadata_updated_at || ''"
                 /> </template
               ><div class="library-actions"
-                ><button class="secondary" :disabled="busy || editing !== null" @click="edit(model)"
+                ><button
+                  v-if="!compactCards"
+                  class="secondary"
+                  :disabled="busy || editing !== null"
+                  @click="edit(model)"
                   >編輯資料</button
                 ><button
                   class="primary"
@@ -514,7 +521,15 @@ onMounted(() => {
               title="清單登記狀態；實際生成仍需提交前預檢"
               >{{ model.listed ? '可使用' : '最近清單未列出' }}</span
             ></div
-          ><div class="model-footer model-entry-action"
+          ><button
+            v-if="compactCards"
+            type="button"
+            class="secondary"
+            :disabled="busy || editing !== null"
+            @click="edit(model)"
+            >編輯資料</button
+          >
+          <div class="model-footer model-entry-action"
             ><button
               class="secondary"
               :disabled="busy || !model.listed || editing !== null"

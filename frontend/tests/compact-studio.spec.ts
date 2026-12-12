@@ -425,6 +425,9 @@ test('model covers and favorites follow the exact catalog entry across sync, eng
     await expect(cover.locator('svg')).toBeVisible()
     for (const id of [second.id, artwork_id]) {
       await cover.click()
+      const { title } = await (await request.get('/api/artworks/' + id)).json()
+      await dialog.getByRole('searchbox', { name: '搜尋作品' }).fill(title)
+      await dialog.getByRole('button', { name: '搜尋', exact: true }).click()
       await dialog.locator('img[src*="' + id + '"]').click()
       await expect(cover.locator('img')).toHaveAttribute(
         'src',
@@ -497,7 +500,10 @@ test('library components apply to their own workflow without generating', async 
       await page.goto('/#/models')
       await page.getByRole('tab', { name: tab, exact: true }).click()
       const panel = page.getByRole('tabpanel').filter({ visible: true })
-      const row = panel.locator('.model-entry').first()
+      const row = panel
+        .locator('.model-entry')
+        .filter({ has: page.getByRole('button', { name: '套用到創作', disabled: false }) })
+        .first()
       const name = await row.locator('h3').innerText()
       await row.getByRole('button', { name: '套用到創作' }).click()
       if (tab === 'LoRA') await expect(page.locator(selector)).toContainText('啟用 1 / 1')
