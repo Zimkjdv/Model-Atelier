@@ -9,8 +9,8 @@ import {
   type PresetSettings,
 } from './modelProfiles'
 import { createRequestScope } from './requestScope'
-import { simpleModelTemplates, type ListedModel } from './simpleCreation'
-import { simpleExamplePreviews } from './simpleExamples'
+import type { ListedModel } from './simpleCreation'
+import { coverUrl, modelKey, mark } from './modelMarks'
 import { useStudioPreferences } from './studioPreferences'
 import UiIcon from './UiIcon.vue'
 
@@ -34,23 +34,25 @@ const profile = ref<ModelProfile | null>(null)
 const readProfile = createRequestScope()
 const loading = ref(false)
 const error = ref('')
+const onlyFavorites = ref(false)
+const identity = (model: ListedModel) => modelKey(props.engineUrl, 'checkpoint', model)
 const broken = ref(new Set<string>())
 const selected = computed(() => props.models.find((model) => model.name === props.current))
 const choice = computed(() => props.models.find((model) => model.name === candidate.value))
 const matches = computed(() =>
-  props.models.filter((model) =>
-    model.name.toLowerCase().includes(query.value.trim().toLowerCase()),
+  props.models.filter(
+    (model) =>
+      (!onlyFavorites.value || mark(identity(model)).favorite) &&
+      model.name.toLowerCase().includes(query.value.trim().toLowerCase()),
   ),
 )
 const rows = computed(() =>
   props.parameters ? comparePreset(props.parameters, profile.value?.preset) : [],
 )
 function preview(model?: ListedModel) {
-  if (!model?.sha256 || model.architecture !== 'sdxl' || broken.value.has(model.name)) return
-  const recipe = simpleModelTemplates.find(
-    (item) => item.family === 'checkpoint' && item.manifest?.sha256 === model.sha256,
-  )
-  return recipe && simpleExamplePreviews[recipe.id]
+  if (!model) return
+  const url = coverUrl(identity(model), model, true)
+  if (url && !broken.value.has(url)) return url
 }
 function reason(model: ListedModel) {
   if (!model.listed) return '已不在引擎清單'
@@ -130,7 +132,12 @@ onUnmounted(readProfile.dispose)
       aria-label="瀏覽模型縮圖"
       @click="open"
     >
-      <img v-if="preview(selected)" :src="preview(selected)" alt="" @error="broken.add(current)" />
+      <img
+        v-if="preview(selected)"
+        :src="preview(selected)"
+        alt=""
+        @error="broken.add(preview(selected)!)"
+      />
       <UiIcon v-else name="models" :size="22" />
     </button>
     <slot />
@@ -153,6 +160,7 @@ onUnmounted(readProfile.dispose)
       autofocus
       @keydown.enter.prevent
     />
+    <label><input type="checkbox" v-model="onlyFavorites" />只看常用模型</label>
     <div class="picker-options">
       <button
         v-for="model in matches"
@@ -167,11 +175,11 @@ onUnmounted(readProfile.dispose)
           v-if="preview(model)"
           :src="preview(model)"
           alt="範例圖"
-          @error="broken.add(model.name)"
+          @error="broken.add(preview(model)!)"
         />
         <UiIcon v-else name="models" :size="32" />
         <span
-          >{{ model.name
+          >{{ mark(identity(model)).favorite ? '★ ' : '' }}{{ model.name
           }}<small>{{ reason(model) || architectureLabel(model.architecture) }}</small></span
         >
       </button>

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { inject } from 'vue'
+import { applyComponent } from './modelMarks'
+const apply = inject(applyComponent, null)
+import ModelCover from './ModelCover.vue'
+import { modelKey, mark } from './modelMarks'
+const favoritesOnly = ref(false)
 import UiIcon from './UiIcon.vue'
 import { onMounted, onBeforeUnmount, computed, nextTick, ref } from 'vue'
 import { apiJson } from './apiClient'
@@ -51,8 +57,11 @@ onMounted(() => load())
 onBeforeUnmount(() => reads.dispose())
 const search = ref('')
 const visible = computed(() =>
-  (library.value?.components || []).filter((item) =>
-    item.name.toLowerCase().includes(search.value.trim().toLowerCase()),
+  (library.value?.components || []).filter(
+    (item) =>
+      (!favoritesOnly.value ||
+        mark(modelKey(library.value?.engine_url, 'reference' + ':' + item.role, item)).favorite) &&
+      item.name.toLowerCase().includes(search.value.trim().toLowerCase()),
   ),
 )
 const syncDisabled = computed(
@@ -82,6 +91,24 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
           type="search"
           placeholder="搜尋參考元件"
           v-model="search" /></span
+      ><button
+        type="button"
+        class="secondary favorite-filter"
+        :aria-pressed="favoritesOnly"
+        @click="favoritesOnly = !favoritesOnly"
+        ><UiIcon name="star" :size="16" />只看常用</button
+      >
+      <button
+        v-if="visible.length && (search || favoritesOnly)"
+        type="button"
+        class="text-button"
+        @click="
+          () => {
+            favoritesOnly = false
+            search = ''
+          }
+        "
+        >清除篩選</button
       ><span role="status">{{ visible.length }} 個參考元件</span></div
     >
     <article v-if="!library && busy" class="panel placeholder" role="status"
@@ -93,7 +120,15 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
     >
     <article v-else-if="library && !visible.length" class="panel placeholder"
       ><UiIcon name="reference" :size="27" class="empty-icon" /><h3>沒有符合的參考元件</h3
-      ><button type="button" class="secondary" @click="search = ''"
+      ><button
+        type="button"
+        class="secondary"
+        @click="
+          () => {
+            favoritesOnly = false
+            search = ''
+          }
+        "
         >清除參考元件篩選</button
       ></article
     >
@@ -107,8 +142,30 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
         :key="item.role + item.name"
         class="panel reference-model-card model-entry"
       >
-        <UiIcon name="reference" :size="22" class="model-emblem" /><div class="model-entry-info"
-          ><h3>{{ item.name }}</h3>
+        <ModelCover
+          :identity="modelKey(library?.engine_url, 'reference' + ':' + item.role, item)"
+          :model="item"
+          ><UiIcon name="reference" :size="22" class="model-emblem" /></ModelCover
+        ><div class="model-entry-info"
+          ><h3>{{ item.name }}</h3
+          ><button
+            v-if="apply && library"
+            class="text-button"
+            type="button"
+            :disabled="busy || !!editing || !item.listed"
+            @click="
+              apply({
+                target: 'reference',
+                engine: library.engine_url,
+                name: item.name,
+                role: item.role,
+                identity: modelKey(library.engine_url, 'reference' + ':' + item.role, item),
+              })
+            "
+            >套用到創作</button
+          ><p class="model-description"
+            >{{ item.notes?.trim() || '尚無簡述' }} · {{ fileSize(item.size_bytes) }}</p
+          >
           <p
             >{{ item.role === 'ipadapter' ? 'IP-Adapter' : 'CLIP Vision' }} ·
             {{ architectureLabel(item.architecture) }}</p

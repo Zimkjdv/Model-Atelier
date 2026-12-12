@@ -402,3 +402,116 @@ test('Ctrl+Enter invokes only the visible FLUX editor when both are mounted', as
     await request.post('/qa/flux-extensions?enabled=false')
   }
 })
+
+test('model covers and favorites follow the exact catalog entry across sync, engine, picker and reload', async ({
+  page,
+  request,
+}, info) => {
+  const { artwork_id } = await (await request.get('/qa/state')).json()
+  const [job] = await (await request.post('/qa/studio-results')).json()
+  try {
+    const second = (await (await request.post('/api/jobs/' + job.id + '/artworks')).json())
+      .imported[0]
+    await page.goto('/#/models')
+    const panel = page.locator('#models-panel-checkpoint')
+    const card = panel.locator('.model-card').filter({ hasText: demo })
+    const cover = card.locator('.cover-image')
+    const star = card.locator('.mark-model')
+    const dialog = page.getByRole('dialog', { name: '從作品庫設定封面' })
+    await page.getByRole('button', { name: '卡片', exact: true }).click()
+    await expect(cover.locator('img')).toBeVisible()
+    await cover.click()
+    await dialog.getByText('移除封面').click()
+    await expect(cover.locator('svg')).toBeVisible()
+    for (const id of [second.id, artwork_id]) {
+      await cover.click()
+      await dialog.locator('img[src*="' + id + '"]').click()
+      await expect(cover.locator('img')).toHaveAttribute(
+        'src',
+        '/api/artworks/' + id + '/image?thumbnail=true&cover=true',
+      )
+    }
+    await star.click()
+    await panel.getByText('只看常用').click()
+    await expect(panel.locator('.model-card')).toHaveCount(1)
+    await topbar(page).getByRole('button', { name: '完整模式' }).click()
+    await expect(panel.locator('.model-card')).toHaveCount(1)
+    await topbar(page).getByRole('button', { name: '簡潔模式' }).click()
+    await page.screenshot({ path: info.outputPath('model-cover.png') })
+    await card.getByText('套用到創作').click()
+    await expect(page.locator('.model-thumb img')).toHaveAttribute('src', new RegExp(artwork_id))
+    await page.reload()
+    await expect(page.locator('.model-thumb img')).toHaveAttribute('src', new RegExp(artwork_id))
+    await page.goto('/#/models')
+    await page.getByRole('button', { name: '同步Checkpoint清單' }).click()
+    await expect(star).toHaveAttribute('aria-pressed', 'true')
+    for (const patch of [
+      { engine_url: 'http://localhost:9999' },
+      { source_url: 'https://example.org/different' },
+      { sha256: 'd'.repeat(64) },
+    ]) {
+      await page.route('**/api/models', async (route) => {
+        const response = await route.fetch()
+        const data = await response.json()
+        if (patch.engine_url) data.engine_url = patch.engine_url
+        else
+          Object.assign(
+            data.models.find((model: { name: string }) => model.name === demo),
+            patch,
+          )
+        await route.fulfill({ json: data })
+      })
+      await page.reload()
+      await expect(star).toHaveAttribute('aria-pressed', 'false')
+      await expect(cover.locator('img[src*="' + artwork_id + '"]')).toHaveCount(0)
+      await page.unroute('**/api/models')
+    }
+    await page.route('**/api/artworks/' + artwork_id + '/image?*', (r) => r.abort())
+    await page.reload()
+    await expect(cover.locator('svg')).toBeVisible()
+    await expect(star).toHaveAttribute('aria-pressed', 'true')
+    await panel.getByText('只看常用').click()
+    await star.click()
+    await expect(panel.locator('.model-card')).toHaveCount(0)
+    await panel.getByText('清除篩選').click()
+    await expect(card).toBeVisible()
+  } finally {
+    await request.post('/qa/studio-results/reset')
+  }
+})
+
+test('library components apply to their own workflow without generating', async ({
+  page,
+  request,
+}) => {
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  const { engine_url } = await (await request.get('/api/models')).json()
+  await request.post('/qa/simple-style')
+  try {
+    await request.post('/api/controlnets/sync', { data: { engine_url } })
+    for (const [tab, selector] of [
+      ['LoRA', '.lora-section summary'],
+      ['結構控制', '#control-model'],
+      ['元件', '#reference-ipadapter, #reference-clip_vision'],
+    ] as const) {
+      await page.goto('/#/models')
+      await page.getByRole('tab', { name: tab, exact: true }).click()
+      const panel = page.getByRole('tabpanel').filter({ visible: true })
+      const row = panel.locator('.model-entry').first()
+      const name = await row.locator('h3').innerText()
+      await row.getByRole('button', { name: '套用到創作' }).click()
+      if (tab === 'LoRA') await expect(page.locator(selector)).toContainText('啟用 1 / 1')
+      else
+        await expect
+          .poll(() =>
+            page
+              .locator(selector)
+              .evaluateAll((items) => items.map((e) => (e as HTMLSelectElement).value)),
+          )
+          .toContain(name)
+    }
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+  } finally {
+    await request.post('/qa/simple-style?enabled=false')
+  }
+})

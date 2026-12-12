@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { applyComponent, type ComponentChoice } from './modelMarks'
 import { openResultArtwork } from './resultStage'
 import { useStudioPreferences } from './studioPreferences'
 import { apiJson as api } from './apiClient'
@@ -421,6 +422,11 @@ const workflowHint = computed(() => {
   if (mode === 'flux') return 'FLUX 僅支援文字與重繪，其餘流程轉至 Checkpoint。'
   return hasImagePurpose.value ? '以一張圖片作為創作起點。' : ''
 })
+const componentRequest = ref<ComponentChoice>()
+provide(applyComponent, (choice) => {
+  if (navigate('創作工作台', choice.target === 'lora' ? 'checkpoint' : choice.target))
+    componentRequest.value = choice
+})
 const modelRequest = ref<{ name: string; engineUrl: string; token: number } | null>(null)
 function useModel(architecture: string, name?: string, engineUrl?: string) {
   if (!navigate('創作工作台', architecture === 'flux' ? 'flux' : 'checkpoint')) return
@@ -627,6 +633,7 @@ async function testConnection() {
             @models="openSimpleModels"
             @settings="openConnection"
             @gallery="navigate('作品庫', studioMode, $event)" /><CreationStudio
+            :component-request="componentRequest?.target === 'lora' ? componentRequest : undefined"
             :simple-request="
               simpleTransfer &&
               'checkpoint' in simpleTransfer.settings &&
@@ -672,12 +679,18 @@ async function testConnection() {
             @models="navigate('模型庫')"
             @assets="navigate('參考素材')"
             @gallery="navigate('作品庫', studioMode, $event)" /><ControlStudio
+            :component-request="
+              componentRequest?.target === 'control' ? componentRequest : undefined
+            "
             :asset-request="assetRequest?.purpose === 'composition' ? assetRequest : null"
             v-else-if="page === '創作工作台' && studioMode === 'control'"
             :restore-request="controlRestoreRequest"
             @models="navigate('模型庫')"
             @assets="navigate('參考素材')"
             @gallery="navigate('作品庫', studioMode, $event)" /><ReferenceStudio
+            :component-request="
+              componentRequest?.target === 'reference' ? componentRequest : undefined
+            "
             :asset-request="
               assetRequest?.purpose === 'style' || assetRequest?.purpose === 'character'
                 ? assetRequest

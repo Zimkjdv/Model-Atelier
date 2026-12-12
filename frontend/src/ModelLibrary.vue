@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import ModelCover from './ModelCover.vue'
+import { modelKey, mark, marksError } from './modelMarks'
+const favoritesOnly = ref(false)
 import UiIcon from './UiIcon.vue'
 import { useStudioPreferences } from './studioPreferences'
 import { outputPresets } from './outputPresets'
@@ -125,6 +128,8 @@ async function refreshEngine() {
 const visible = computed(() =>
   (catalog.value?.models ?? []).filter(
     (model) =>
+      (!favoritesOnly.value ||
+        mark(modelKey(catalog.value?.engine_url, 'checkpoint', model)).favorite) &&
       model.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()) &&
       (filter.value === 'all' || (filter.value === 'listed' ? model.listed : !model.listed)),
   ),
@@ -219,7 +224,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="library">
+  <div class="library"
+    ><p v-if="marksError" role="alert" class="notice warning">{{ marksError }}</p>
     <div class="page-intro"
       ><div
         ><h2><UiIcon name="models" :size="25" class="page-mark" />本機模型</h2
@@ -280,6 +286,25 @@ onMounted(() => {
             ><option value="listed">最近清單內</option
             ><option value="missing">最近清單未列出</option></select
           ></label
+        ><button
+          type="button"
+          class="secondary favorite-filter"
+          :aria-pressed="favoritesOnly"
+          @click="favoritesOnly = !favoritesOnly"
+          ><UiIcon name="star" :size="16" />只看常用</button
+        >
+        <button
+          v-if="visible.length && (search || favoritesOnly || filter !== 'all')"
+          type="button"
+          class="text-button"
+          @click="
+            () => {
+              favoritesOnly = false
+              search = ''
+              filter = 'all'
+            }
+          "
+          >清除篩選</button
         ><span role="status">{{ visible.length }} 個模型</span
         ><button class="secondary" :disabled="busy || editing !== null" @click="load()"
           >重新讀取模型庫</button
@@ -301,6 +326,7 @@ onMounted(() => {
           class="secondary"
           @click="
             () => {
+              favoritesOnly = false
               search = ''
               filter = 'all'
             }
@@ -315,9 +341,15 @@ onMounted(() => {
           class="panel model-card model-entry"
           :class="{ preferred: catalog?.selected === model.name }"
         >
-          <UiIcon name="models" :size="22" class="model-emblem" /><div
-            class="model-summary model-entry-info"
+          <ModelCover
+            :identity="modelKey(catalog?.engine_url, 'checkpoint', model)"
+            :model="model"
+            checkpoint
+            ><UiIcon name="models" :size="22" class="model-emblem" /></ModelCover
+          ><div class="model-summary model-entry-info"
             ><h2>{{ model.name }}</h2
+            ><p class="model-description"
+              >{{ model.notes?.trim() || '尚無簡述' }} · {{ fileSize(model.size_bytes) }}</p
             ><p class="footnote"
               >{{ architectureLabel(model.architecture)
               }}{{

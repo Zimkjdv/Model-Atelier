@@ -269,8 +269,15 @@ def install(app, host):
         )
 
     @app.get('/api/artworks/{artwork_id}/image')
-    def image(artwork_id: UUID, download: bool = False, thumbnail: bool = False):
+    def image(
+        artwork_id: UUID, download: bool = False, thumbnail: bool = False, cover: bool = False
+    ):
         item = lookup(artwork_id)
+        if (
+            cover
+            and not (host.DATA / 'artworks' / (item['id'] + '.' + item['extension'])).is_file()
+        ):
+            raise HTTPException(404, '作品原圖已遺失')
         extension = 'thumb.png' if thumbnail else item['extension']
         target = host.DATA / 'artworks' / (str(artwork_id) + '.' + extension)
         if not target.is_file():

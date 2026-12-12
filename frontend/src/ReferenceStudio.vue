@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modelKey, type ComponentChoice } from './modelMarks'
 import NegativePrompt from './NegativePrompt.vue'
 import CheckpointPicker from './CheckpointPicker.vue'
 import SamplingDrawer from './SamplingDrawer.vue'
@@ -53,6 +54,7 @@ import type { ReferenceAsset, ReferenceSnapshot as ReferenceMetadata } from './r
 import type { RuntimeMetadata } from './runtimeMetadata'
 
 const props = defineProps<{
+  componentRequest?: ComponentChoice
   simpleRequest?: SimpleTransfer | null
   assetRequest?: { id: string; purpose: string; token: number } | null
   restoreRequest?: { artworkId: string; token: number } | null
@@ -366,6 +368,29 @@ const preflightBlockers = computed(() => {
     issues.push({ message: block.value })
   return issues
 })
+let handledChoice: ComponentChoice | undefined
+watch(
+  [() => props.componentRequest, () => components.value, locked],
+  ([choice, list]) => {
+    if (!choice || !list || locked.value || handledChoice === choice) return
+    handledChoice = choice
+    const item = list.components.find(
+      (item) =>
+        item.listed &&
+        modelKey(list.engine_url, 'reference' + ':' + item.role, item) === choice.identity,
+    )
+    if (!item || choice.engine !== form.engine_url) {
+      error.value = '元件來源或清單已變更，請重新選取。'
+      return
+    }
+    if (dirty.value && !window.confirm('要更換草稿中的元件嗎？其他設定保留。')) return
+    const spec = referenceRoles.find((option) => option.role === item.role)
+    if (!spec) return
+    form[spec.key] = item.name
+    message.value = '已帶入 ' + item.name + '，尚未生成。'
+  },
+  { flush: 'post', immediate: true },
+)
 </script>
 <template>
   <section aria-label="畫風角色參考工作台">

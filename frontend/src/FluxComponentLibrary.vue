@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import ModelCover from './ModelCover.vue'
+import { modelKey, mark } from './modelMarks'
+const favoritesOnly = ref(false)
 import UiIcon from './UiIcon.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { fluxRoles, type FluxCatalog, type FluxComponent } from './fluxSettings'
@@ -51,8 +54,11 @@ const entries = computed(() =>
         item,
       })),
     )
-    .filter(({ item }) =>
-      (item.name + item.version + item.notes).toLowerCase().includes(search.value.toLowerCase()),
+    .filter(
+      ({ category, item }) =>
+        (!favoritesOnly.value ||
+          mark(modelKey(catalog.value?.engine_url, 'flux' + ':' + category, item)).favorite) &&
+        (item.name + item.version + item.notes).toLowerCase().includes(search.value.toLowerCase()),
     ),
 )
 const total = computed(() =>
@@ -187,6 +193,24 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
           v-model="search"
           type="search"
           placeholder="搜尋 FLUX 元件" /></span
+      ><button
+        type="button"
+        class="secondary favorite-filter"
+        :aria-pressed="favoritesOnly"
+        @click="favoritesOnly = !favoritesOnly"
+        ><UiIcon name="star" :size="16" />只看常用</button
+      >
+      <button
+        v-if="entries.length && (search || favoritesOnly)"
+        type="button"
+        class="text-button"
+        @click="
+          () => {
+            favoritesOnly = false
+            search = ''
+          }
+        "
+        >清除篩選</button
       ><span role="status">{{ entries.length }} 個 FLUX 元件</span></div
     ><article v-if="!catalog && busy" class="panel placeholder" role="status"
       ><h3>正在讀取 FLUX 元件…</h3></article
@@ -197,7 +221,16 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
     >
     <article v-else-if="catalog && !entries.length" class="panel placeholder"
       ><UiIcon name="bolt" :size="27" class="empty-icon" /><h3>沒有符合的 FLUX 元件</h3
-      ><button class="secondary" @click="search = ''">清除 FLUX 篩選</button></article
+      ><button
+        class="secondary"
+        @click="
+          () => {
+            favoritesOnly = false
+            search = ''
+          }
+        "
+        >清除 FLUX 篩選</button
+      ></article
     >
     <div
       v-if="entries.length"
@@ -207,8 +240,14 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
         v-for="{ category, role, item } in entries"
         :key="category + ':' + item.name"
         class="component-row panel model-entry"
-        ><UiIcon name="bolt" :size="22" class="model-emblem" /><div class="model-entry-info"
+        ><ModelCover
+          :identity="modelKey(catalog?.engine_url, 'flux' + ':' + category, item)"
+          :model="item"
+          ><UiIcon name="bolt" :size="22" class="model-emblem" /></ModelCover
+        ><div class="model-entry-info"
           ><h3>{{ item.name }}</h3
+          ><p class="model-description"
+            >{{ item.notes?.trim() || '尚無簡述' }} · {{ fileSize(item.size_bytes) }}</p
           ><p>{{ architectureLabel(item.architecture) }} · {{ role }}</p>
           <details class="collection-details"
             ><summary>來源、授權與檔案資訊</summary

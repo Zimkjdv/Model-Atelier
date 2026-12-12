@@ -262,6 +262,8 @@
     "frontend/tests/compact-studio.spec.ts",
     "frontend/src/AssetLibrary.vue",
     "frontend/src/ModelLibrary.vue",
+    "frontend/src/modelMarks.ts",
+    "frontend/src/ModelCover.vue",
     "frontend/src/ControlStudio.vue",
     "frontend/src/LocalEnvironmentCheck.vue",
     "frontend/src/EngineEnvironment.vue",

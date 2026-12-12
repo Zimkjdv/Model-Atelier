@@ -56,6 +56,11 @@ class JobResultTests(unittest.TestCase):
             self.assertTrue(item['saved'])
             self.assertEqual((item['width'], item['height']), (800, 600))
             self.assertEqual(self.client.get(path + '/0/image').content, raw)
+            cover = '/api/artworks/' + item['artwork_id'] + '/image?thumbnail=true'
+            self.client.get(cover + '&cover=true').raise_for_status()
+            (self.host.DATA / 'artworks' / (item['artwork_id'] + '.png')).unlink()
+            self.assertEqual(self.client.get(cover + '&cover=true').status_code, 404)
+            self.client.get(cover).raise_for_status()
 
     def test_import_selected_output_and_read_its_own_favorite_and_thumbnail(self):
         job = self.job(('first.png', 'second.png'))

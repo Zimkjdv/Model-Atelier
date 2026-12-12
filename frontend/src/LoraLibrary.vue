@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { inject } from 'vue'
+import { applyComponent } from './modelMarks'
+const apply = inject(applyComponent, null)
+import ModelCover from './ModelCover.vue'
+import { modelKey, mark } from './modelMarks'
+const favoritesOnly = ref(false)
 import UiIcon from './UiIcon.vue'
 import { computed, ref, watch } from 'vue'
 import LoraValidation from './LoraValidation.vue'
@@ -92,6 +98,7 @@ const assessmentCounts = computed(() =>
 const visible = computed(() =>
   (catalog.value?.loras ?? []).filter(
     (item) =>
+      (!favoritesOnly.value || mark(modelKey(catalog.value?.engine_url, 'lora', item)).favorite) &&
       item.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()) &&
       (filter.value === 'all' || (filter.value === 'listed' ? item.listed : !item.listed)),
   ),
@@ -280,6 +287,7 @@ watch(catalog, () => {
   void checkCompatibility()
 })
 function clearFilters() {
+  favoritesOnly.value = false
   search.value = ''
   filter.value = 'all'
 }
@@ -333,7 +341,20 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
           ><option value="missing">最近清單未列出</option></select
         ></label
       >
-      <span class="muted" role="status">{{ visible.length }} 個 LoRA</span> </div
+      <button
+        type="button"
+        class="secondary favorite-filter"
+        :aria-pressed="favoritesOnly"
+        @click="favoritesOnly = !favoritesOnly"
+        ><UiIcon name="star" :size="16" />只看常用</button
+      >
+      <button
+        v-if="visible.length && (search || favoritesOnly || filter !== 'all')"
+        type="button"
+        class="text-button"
+        @click="clearFilters"
+        >清除篩選</button
+      ><span class="muted" role="status">{{ visible.length }} 個 LoRA</span> </div
     ><article v-if="!catalog && busy" class="panel" role="status">正在讀取 LoRA…</article>
     <article v-else-if="catalog && !catalog.loras.length" class="panel placeholder"
       ><UiIcon name="layers" :size="27" class="empty-icon" /><h3>尚無 LoRA 登記</h3
@@ -352,8 +373,26 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       :class="view === 'cards' ? 'collection-cards' : 'collection-list'"
     >
       <article v-for="item in visible" :key="item.name" class="panel lora-card model-entry">
-        <UiIcon name="layers" :size="22" class="model-emblem" /><div class="model-entry-info"
+        <ModelCover :identity="modelKey(catalog?.engine_url, 'lora', item)" :model="item"
+          ><UiIcon name="layers" :size="22" class="model-emblem" /></ModelCover
+        ><div class="model-entry-info"
           ><h3>{{ item.name }}</h3
+          ><button
+            v-if="apply && catalog"
+            class="text-button"
+            type="button"
+            :disabled="busy || !!editing || !item.listed"
+            @click="
+              apply({
+                target: 'lora',
+                engine: catalog.engine_url,
+                name: item.name,
+                identity: modelKey(catalog.engine_url, 'lora', item),
+              })
+            "
+            >套用到創作</button
+          ><p class="model-description"
+            >{{ item.notes?.trim() || '尚無簡述' }} · {{ fileSize(item.size_bytes) }}</p
           ><p class="footnote">{{ architectureLabel(item.architecture) }} · LoRA</p>
           <details
             class="collection-details"

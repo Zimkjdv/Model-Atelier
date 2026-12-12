@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modelKey, type ComponentChoice } from './modelMarks'
 import NegativePrompt from './NegativePrompt.vue'
 import CheckpointPicker from './CheckpointPicker.vue'
 import SamplingDrawer from './SamplingDrawer.vue'
@@ -58,6 +59,7 @@ import {
 } from './controlSettings'
 import { type ModelProfile, validateProfile } from './modelProfiles'
 const props = defineProps<{
+  componentRequest?: ComponentChoice
   assetRequest?: { id: string; purpose: string; token: number } | null
   restoreRequest?: { artworkId: string; token: number } | null
 }>()
@@ -347,6 +349,26 @@ const preflightBlockers = computed(() => {
     issues.push({ message: block.value })
   return issues
 })
+let handledChoice: ComponentChoice | undefined
+watch(
+  [() => props.componentRequest, () => controls.value, locked],
+  ([choice, list]) => {
+    if (!choice || !list || locked.value || handledChoice === choice) return
+    handledChoice = choice
+    const item = list.controlnets.find(
+      (item) => item.listed && modelKey(list.engine_url, 'control', item) === choice.identity,
+    )
+    if (!item || choice.engine !== form.engine_url) {
+      error.value = '元件來源或清單已變更，請重新選取。'
+      return
+    }
+    if (dirty.value && !window.confirm('要更換草稿中的元件嗎？其他設定保留。')) return
+    changeKind(item.kind)
+    form.control_net_name = item.name
+    message.value = '已帶入 ' + item.name + '，尚未生成。'
+  },
+  { flush: 'post', immediate: true },
+)
 </script>
 <template>
   <section aria-label="結構參考工作台">

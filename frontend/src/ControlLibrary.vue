@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { inject } from 'vue'
+import { applyComponent } from './modelMarks'
+const apply = inject(applyComponent, null)
+import ModelCover from './ModelCover.vue'
+import { modelKey, mark } from './modelMarks'
+const favoritesOnly = ref(false)
 import UiIcon from './UiIcon.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
@@ -49,6 +55,8 @@ const kind = ref('unknown')
 const visible = computed(() =>
   (catalog.value?.controlnets ?? []).filter(
     (item) =>
+      (!favoritesOnly.value ||
+        mark(modelKey(catalog.value?.engine_url, 'control', item)).favorite) &&
       item.name.toLocaleLowerCase().includes(search.value.toLocaleLowerCase()) &&
       (filter.value === 'all' || (filter.value === 'listed' ? item.listed : !item.listed)),
   ),
@@ -159,6 +167,7 @@ onBeforeUnmount(() => {
   busy.value = false
 })
 function clearFilters() {
+  favoritesOnly.value = false
   search.value = ''
   filter.value = 'all'
 }
@@ -212,7 +221,20 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
           ><option value="missing">最近清單未列出</option></select
         ></label
       >
-      <span class="muted" role="status">{{ visible.length }} 個 ControlNet</span> </div
+      <button
+        type="button"
+        class="secondary favorite-filter"
+        :aria-pressed="favoritesOnly"
+        @click="favoritesOnly = !favoritesOnly"
+        ><UiIcon name="star" :size="16" />只看常用</button
+      >
+      <button
+        v-if="visible.length && (search || favoritesOnly || filter !== 'all')"
+        type="button"
+        class="text-button"
+        @click="clearFilters"
+        >清除篩選</button
+      ><span class="muted" role="status">{{ visible.length }} 個 ControlNet</span> </div
     ><article v-if="!catalog && busy" class="panel" role="status">正在讀取 ControlNet…</article>
     <article v-else-if="catalog && !catalog.controlnets.length" class="panel placeholder"
       ><UiIcon name="control" :size="27" class="empty-icon" /><h3>尚無 ControlNet 登記</h3
@@ -231,8 +253,26 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       :class="view === 'cards' ? 'collection-cards' : 'collection-list'"
     >
       <article v-for="item in visible" :key="item.name" class="panel control-card model-entry">
-        <UiIcon name="control" :size="22" class="model-emblem" /><div class="model-entry-info"
+        <ModelCover :identity="modelKey(catalog?.engine_url, 'control', item)" :model="item"
+          ><UiIcon name="control" :size="22" class="model-emblem" /></ModelCover
+        ><div class="model-entry-info"
           ><h3>{{ item.name }}</h3
+          ><button
+            v-if="apply && catalog"
+            class="text-button"
+            type="button"
+            :disabled="busy || !!editing || !item.listed"
+            @click="
+              apply({
+                target: 'control',
+                engine: catalog.engine_url,
+                name: item.name,
+                identity: modelKey(catalog.engine_url, 'control', item),
+              })
+            "
+            >套用到創作</button
+          ><p class="model-description"
+            >{{ item.notes?.trim() || '尚無簡述' }} · {{ fileSize(item.size_bytes) }}</p
           ><p class="footnote"
             >{{ architectureLabel(item.architecture) }} · 控制類型：{{ item.kind }}</p
           >

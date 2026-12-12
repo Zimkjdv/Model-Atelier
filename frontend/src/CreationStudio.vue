@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { modelKey, type ComponentChoice } from './modelMarks'
 import NegativePrompt from './NegativePrompt.vue'
 import CheckpointPicker from './CheckpointPicker.vue'
 import SamplingDrawer from './SamplingDrawer.vue'
@@ -94,6 +95,7 @@ const emit = defineEmits<{
   purpose: [image: boolean]
 }>()
 const props = defineProps<{
+  componentRequest?: ComponentChoice
   simpleRequest?: SimpleTransfer | null
   transferRequest?: number
   modelRequest?: { name: string; engineUrl: string; token: number } | null
@@ -766,6 +768,61 @@ function showSampling(field: 'sampler' | 'seed') {
   control?.focus({ preventScroll: true })
   control?.scrollIntoView({ block: 'center' })
 }
+let handledChoice: ComponentChoice | undefined
+let loraTicket = 0
+watch(
+  [
+    () => props.componentRequest,
+    () => models.value,
+    () => busy.value,
+    () => restoring.value,
+    () => generationBusy.value,
+    () => generationPending.value,
+  ],
+  async ([choice]) => {
+    if (
+      !choice ||
+      !models.value ||
+      busy.value ||
+      restoring.value ||
+      generationBusy.value ||
+      generationPending.value ||
+      handledChoice === choice
+    )
+      return
+    handledChoice = choice
+    const ticket = ++loraTicket
+    try {
+      const result = await api<{
+        engine_url: string
+        loras: { name: string; listed: boolean; sha256?: string; source_url?: string }[]
+      }>('loras')
+      if (ticket !== loraTicket || props.componentRequest !== choice) return
+      if (
+        form.engine_url !== choice.engine ||
+        !result.loras.some(
+          (item) => item.listed && modelKey(result.engine_url, 'lora', item) === choice.identity,
+        )
+      )
+        throw new Error('LoRA 來源或清單已變更，請重新選取。')
+      if (busy.value || restoring.value || generationBusy.value || generationPending.value)
+        throw new Error('請先完成目前操作再帶入 LoRA。')
+      const existing = form.loras.find((item) => item.name === choice.name)
+      if (!existing && form.loras.length >= 4) throw new Error('最多四個 LoRA，請先移除其中一個。')
+      if (dirty.value && !window.confirm('要在目前草稿啟用選取的 LoRA 嗎？其他設定保留。')) return
+      if (existing) existing.enabled = true
+      else
+        form.loras.push({ name: choice.name, enabled: true, strength_model: 1, strength_clip: 1 })
+      message.value = '已啟用 ' + choice.name + '，尚未生成。'
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : 'LoRA 讀取失敗'
+    }
+  },
+  { flush: 'post', immediate: true },
+)
+onDeactivated(() => {
+  loraTicket++
+})
 </script>
 
 <template>
