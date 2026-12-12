@@ -62,14 +62,26 @@ for (const width of [1440, 390]) {
     })
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('/#/training')
-    await page.getByRole('button', { name: '4 執行與產物 追蹤結果', exact: true }).click()
-    await page.locator('.training-run-management > summary').click()
+    if (width === 390) {
+      await page.getByRole('button', { name: '查看歷史報告', exact: true }).click()
+      await expect(page.locator('#training-run-history')).toBeFocused()
+    } else {
+      await page.getByRole('button', { name: '4 執行與產物 追蹤結果', exact: true }).click()
+      await page.locator('.training-run-management > summary').click()
+    }
     await expect(page.getByLabel('報告 run', { exact: true })).toHaveValue(first)
     expect(reports).toBe(0)
     await page.getByRole('button', { name: '預覽訓練報告', exact: true }).click()
     const preview = page.getByRole('region', { name: '訓練報告 JSON 預覽', exact: true })
     await expect(preview).toBeVisible()
     await expect(preview).toHaveText(expected)
+    await page.locator('.app-topbar').getByRole('button', { name: '完整模式' }).click()
+    await expect(preview).toHaveText(expected)
+    await page.locator('.app-topbar').getByRole('button', { name: '簡潔模式' }).click()
+    await page.getByRole('button', { name: '查看歷史報告', exact: true }).click()
+    await expect(preview).toHaveText(expected)
+    expect(reports).toBe(1)
+    expect(writes).toBe(0)
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: '下載此訓練報告 JSON', exact: true }).click()
     const file = await download

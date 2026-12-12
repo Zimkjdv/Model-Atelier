@@ -12,7 +12,12 @@ for (const width of [1440, 1280]) {
       resources_released: true,
       manifest_sha256: 'a'.repeat(64),
       configuration: { label: 'Synthetic web case', max_steps: 3, seed: 4294967295 },
-      dataset: { id: 'self-authored-fixture' },
+      dataset: {
+        id: 'self-authored-fixture',
+        version: 'fixed-2',
+        train_count: 3,
+        manifest_sha256: 'd'.repeat(64),
+      },
       base: { id: 'animagine-xl-4.0-opt' },
       environment: { trainer_revision: 'b'.repeat(40) },
       state: { steps_completed: 0 },
@@ -125,6 +130,23 @@ for (const width of [1440, 1280]) {
     await expect(page.getByRole('alert')).toBeVisible()
     await page.getByRole('button', { name: '查回原訓練請求', exact: true }).click()
     await page.getByRole('button', { name: '開啟新 run', exact: true }).click()
+    const mode = (name: string) =>
+      page.locator('.app-topbar').getByRole('button', { name, exact: true })
+    const conditions = page.getByRole('region', { name: '訓練啟動條件' })
+    await expect(conditions).toContainText('fixed-2')
+    await expect(conditions).toContainText('4294967295')
+    await expect(conditions).toContainText('ComfyUI 8188')
+    await mode('完整模式').click()
+    const frozen = page
+      .locator('details')
+      .filter({ has: page.getByText('凍結設定與來源', { exact: true }) })
+      .last()
+      .locator('pre')
+    await expect(frozen).toBeVisible()
+    await expect(frozen).toContainText('d'.repeat(64))
+    await expect(frozen).toContainText('animagine-xl-4.0-opt')
+    await expect(frozen).toContainText('b'.repeat(40))
+    await mode('簡潔模式').click()
     expect(prepares).toBe(1)
     expect(starts).toBe(0)
     await page.getByRole('button', { name: '開始此 run 的訓練', exact: true }).click()
@@ -134,6 +156,19 @@ for (const width of [1440, 1280]) {
     await expect(
       page.getByRole('button', { name: '開始此 run 的訓練', exact: true }),
     ).toBeDisabled()
+    await page.getByRole('button', { name: /4 執行與產物/ }).click()
+    const progress = page.getByRole('progressbar', { name: '訓練步數進度' })
+    await expect(progress).toHaveAttribute('value', '0')
+    await expect(conditions).toContainText('程序或運算租約尚未釋放')
+    await mode('完整模式').click()
+    await mode('簡潔模式').click()
+    await expect(progress).toHaveAttribute('max', '3')
+    await expect(page.locator('.training-run-management')).not.toHaveAttribute('open', '')
+    await expect(conditions).toContainText('勿重複啟動')
+    await conditions.getByRole('button', { name: '核對原 run 與操作' }).click()
+    await expect(page.locator('#training-run-settings')).toBeFocused()
+    expect([prepares, starts, stops, resumes]).toEqual([1, 1, 0, 0])
+    await page.getByRole('button', { name: /3 準備訓練/ }).click()
     await page.getByRole('button', { name: '要求停止此 run', exact: true }).click()
     await expect(page.getByText('狀態：停止中 · 程序或租約尚未釋放', { exact: true })).toBeVisible()
     current = {
@@ -143,7 +178,9 @@ for (const width of [1440, 1280]) {
       checkpoints: [{ id: 'step-1', step: 1 }],
     }
     await page.getByRole('button', { name: '查回原 run 狀態', exact: true }).click()
+    await expect(conditions).toContainText('請先選擇「準備另一個請求」')
     await page.getByRole('button', { name: '準備另一個請求', exact: true }).click()
+    await expect(conditions).toContainText('以新 UUID 準備續訓')
     await page.getByLabel('完整 checkpoint', { exact: true }).selectOption('step-1')
     await page.getByRole('button', { name: '以新 UUID 準備續訓（不開始）', exact: true }).click()
     await page.getByRole('button', { name: '開啟新 run', exact: true }).click()

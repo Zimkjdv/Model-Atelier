@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { useStudioPreferences } from './studioPreferences'
 import { trainingIssue, type Readiness, type TrainingImage } from './trainingTypes'
 
 const props = defineProps<{
@@ -14,6 +15,7 @@ const props = defineProps<{
   pendingCandidates: number | null
 }>()
 const emit = defineEmits<{ select: [id: string, focus: boolean] }>()
+const display = useStudioPreferences()
 const onlyPending = ref(true)
 const search = ref(''),
   split = ref(''),
@@ -110,9 +112,15 @@ watch(
   { flush: 'post' },
 )
 function nextIssue() {
-  const rows = blockingImages.value
-  if (rows.length)
-    locate(rows[(rows.findIndex((v) => v.id === props.selected) + 1) % rows.length]!.id)
+  const currentIndex = props.images.findIndex((row) => row.id === props.selected)
+  const next =
+    props.images
+      .slice(currentIndex + 1)
+      .find((row) => byImage.value.get(row.id)?.some((issue) => issue.blocking)) ??
+    blockingImages.value[0]
+  if (!next) return
+  if (filteredIds.value.has(next.id)) emit('select', next.id, true)
+  else void locate(next.id)
 }
 </script>
 
@@ -157,7 +165,17 @@ function nextIssue() {
     <label class="pending-filter"
       ><input type="checkbox" v-model="onlyPending" :disabled="busy" />只顯示待補項目</label
     >
-    <details class="review-navigation-details"
+    <button
+      class="secondary next-blocker"
+      type="button"
+      :disabled="busy || !blockingImages.length"
+      @click="nextIssue"
+      >下一張有阻擋缺項</button
+    >
+    <p v-if="onlyPending && !filtered.length" class="footnote">{{
+      report ? '目前篩選下沒有待補圖片。' : '尚未取得檢查結果。'
+    }}</p>
+    <details class="review-navigation-details" :open="display.value.uiStyle === 'advanced'"
       ><summary>圖片篩選與完整缺項</summary> <h3>圖片與缺項導覽</h3
       ><div class="review-progress"
         ><span
@@ -198,12 +216,6 @@ function nextIssue() {
       <div class="actions"
         ><button class="secondary" type="button" :disabled="busy" @click="clear"
           >清除圖片篩選</button
-        ><button
-          class="secondary"
-          type="button"
-          :disabled="busy || !blockingImages.length"
-          @click="nextIssue"
-          >下一張有阻擋缺項</button
         ></div
       >
       <p role="status"
@@ -279,6 +291,12 @@ function nextIssue() {
 </template>
 
 <style scoped>
+.next-blocker {
+  width: 100%;
+  margin: 6px 0 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .review-navigation {
   margin: 20px 0;
   min-width: 0;

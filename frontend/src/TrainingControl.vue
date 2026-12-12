@@ -4,6 +4,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
+import { useStudioPreferences } from './studioPreferences'
+import type { TrainingExport } from './trainingTypes'
 import TrainingReport from './TrainingReport.vue'
 
 type RequestRecord = {
@@ -36,9 +38,10 @@ type Listing = {
   available: boolean
   requests: RequestRecord[]
   runs: Pick<Run, 'run_id' | 'status' | 'configuration'>[]
-  exports: { request_id: string; dataset_label: string; revision: number; kind: string }[]
+  exports: (TrainingExport & { dataset_label: string; kind: string })[]
 }
-const props = defineProps<{ stage?: number }>()
+const props = defineProps<{ stage?: number; initialExport?: string }>()
+const display = useStudioPreferences()
 const emit = defineEmits<{ dirty: [value: boolean]; experiments: [] }>()
 const listing = ref<Listing | null>(null),
   current = ref<Run | null>(null),
@@ -53,7 +56,7 @@ const busy = ref(false),
   checkpoint = ref('')
 const environment = ref<{ ready: boolean; issues: string[] } | null>(null)
 const form = ref({
-  export_id: '',
+  export_id: props.initialExport || '',
   label: '',
   purpose: 'development-training',
   gpu_index: 0,
@@ -63,6 +66,29 @@ const form = ref({
   max_steps: 100,
   save_every_steps: 100,
   seed: 42,
+})
+const bundle = computed(() =>
+  listing.value?.exports.find((item) => item.request_id === form.value.export_id),
+)
+const parameterErrors = ref<Record<string, string>>({})
+function validateParameter(event: Event) {
+  const input = event.target
+  if (!(input instanceof HTMLInputElement)) return
+  const name = input.labels?.[0]?.textContent?.trim() || '參數'
+  if (input.validity.valid) delete parameterErrors.value[name]
+  else parameterErrors.value[name] = input.validationMessage
+}
+const prepareIssues = computed(() => {
+  const reasons: string[] = []
+  if (requestId.value) reasons.push('已有訓練請求，請查回原 UUID 或選擇「準備另一個請求」。')
+  if (!form.value.label.trim()) reasons.push('請填寫訓練名稱。')
+  if (!bundle.value)
+    reasons.push(
+      form.value.export_id ? '所選資料包已不在完成清單，請重新選擇。' : '請選擇已封存資料包。',
+    )
+  for (const [field, message] of Object.entries(parameterErrors.value))
+    reasons.push(field + ' · ' + message)
+  return reasons
 })
 const saved = ref(JSON.stringify(form.value)),
   dirty = computed(() => saved.value !== JSON.stringify(form.value))
@@ -95,6 +121,22 @@ const statusNames: Record<string, string> = {
 const label = (status: string) => statusNames[status] || status
 const runCheckedAt = ref(''),
   runReadFailed = ref(false)
+const startIssues = computed(() => {
+  const run = current.value
+  if (!run) return ['尚未選擇已準備的 run。']
+  const reasons: string[] = []
+  if (runReadFailed.value) reasons.push('狀態更新失敗，請查回原 run 狀態。')
+  if (run.status !== 'prepared')
+    reasons.push('目前狀態為「' + label(run.status) + '」，僅已準備的 run 可啟動。')
+  if (!run.resources_released) reasons.push('程序或運算租約尚未釋放。')
+  if (
+    startPending.value === run.run_id ||
+    (run.start_requested &&
+      ['prepared', 'running', 'starting', 'start_unknown'].includes(run.status))
+  )
+    reasons.push('已送出啟動要求，請查回原 run，勿重複啟動。')
+  return reasons
+})
 const runProgress = computed(() => {
   const state = current.value?.state
   const steps = state?.steps_completed ?? state?.last_checkpoint_step
@@ -124,7 +166,7 @@ const resumable = computed(() =>
   ),
 )
 async function openHistory() {
-  if (!listing.value) await refresh()
+  if (!listing.value) await (initialRead ?? refresh())
   await nextTick()
   showRunSection('training-run-history')
 }
@@ -198,6 +240,7 @@ async function queryRequest(id = requestId.value) {
   if (alive && request.isCurrent() && id === requestId.value) requestRecord.value = result
 }
 async function prepare(kind: 'new' | 'resume' | 'evaluation') {
+  if (requestId.value || (kind === 'new' && prepareIssues.value.length)) return
   await action(async () => {
     const id = crypto.randomUUID()
     remember(id)
@@ -226,6 +269,7 @@ function newRequest() {
 }
 async function checkEnvironment() {
   checking.value = true
+  environment.value = null
   error.value = ''
   try {
     const value = await api<{ ready: boolean; issues: string[] }>('training/runtime/check', 'POST')
@@ -237,7 +281,7 @@ async function checkEnvironment() {
   }
 }
 async function runAction(operation: 'start' | 'stop' | 'artifact' | 'publish') {
-  if (!current.value) return
+  if (!current.value || (operation === 'start' && startIssues.value.length)) return
   const id = current.value.run_id
   await action(async () => {
     if (operation === 'start') startPending.value = id
@@ -295,8 +339,11 @@ async function poll() {
     polling = false
   }
 }
+let initialRead: Promise<void> | undefined
 onMounted(async () => {
-  await refresh()
+  initialRead = refresh()
+  await initialRead
+  initialRead = undefined
   try {
     const id = localStorage.getItem('atelier-training-request') || ''
     if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) {
@@ -432,7 +479,18 @@ onUnmounted(() => {
             ></select
           ></label
         >
-        <details class="training-prepare-parameters"
+        <div v-if="bundle" class="bundle-info">
+          <strong
+            >{{ bundle.dataset_label }} · {{ bundle.kind }} · 修訂 {{ bundle.revision }}</strong
+          >
+          <p>匯出 UUID　{{ bundle.request_id }}</p>
+          <p>清單 SHA256　{{ bundle.manifest_sha256 || '未知' }}</p>
+          <p>資料包路徑　{{ bundle.path || '未知' }}</p>
+        </div>
+        <details
+          class="training-prepare-parameters"
+          :open="display.value.uiStyle === 'advanced'"
+          @input="validateParameter"
           ><summary>訓練參數與裝置設定</summary
           ><div class="training-fields">
             <label
@@ -490,11 +548,85 @@ onUnmounted(() => {
                 max="15"
                 required
             /></label> </div></details
-        ><button type="submit" class="primary" :disabled="!form.export_id || !form.label"
+        ><p class="parameter-summary"
+          >{{ form.resolution }} px · Rank {{ form.rank }} · {{ form.max_steps || '—' }} 步 · 每
+          {{ form.save_every_steps || '—' }} 步保存 · LR {{ form.learning_rate || '—' }} · Seed
+          {{ form.seed }} · GPU {{ form.gpu_index }}</p
+        >
+        <div v-if="prepareIssues.length" class="prepare-issues" aria-live="polite">
+          <strong>準備前請確認</strong
+          ><ul
+            ><li v-for="issue in prepareIssues" :key="issue">{{ issue }}</li></ul
+          >
+        </div>
+        <button type="submit" class="primary" :disabled="!bundle || !form.label.trim()"
           >準備新 run（不開始訓練）</button
         ></fieldset
       ><p v-if="!listing.exports.length">尚無完成的資料包，先到資料審查完成標註並匯出。</p></form
     >
+    <p v-if="requestRecord?.error" role="alert" class="notice warning"
+      >原請求 {{ requestRecord.request_id }} · {{ requestRecord.error }}</p
+    >
+    <p v-if="listing && !listing.available" class="notice warning"
+      >此環境不支援本機訓練，請使用 Windows 原生平台。</p
+    >
+    <div v-if="environment && !environment.ready" class="notice warning"
+      >訓練環境尚未就緒 · {{ environment.issues.join('、') || '請重新檢查獨立訓練環境' }}</div
+    >
+    <section
+      v-if="listing?.available && (current || props.stage === 3)"
+      class="panel run-conditions"
+      aria-label="訓練啟動條件"
+    >
+      <div class="collection-top"
+        ><h2>啟動條件</h2>
+        <button
+          v-if="current"
+          class="secondary"
+          type="button"
+          @click="showRunSection('training-run-settings')"
+          >核對原 run 與操作</button
+        ></div
+      >
+      <template v-if="current">
+        <p>{{ current.configuration.label }} · {{ current.run_id }}</p>
+        <p
+          >凍結資料　{{ current.dataset?.id ?? '未知' }} · 版本
+          {{ current.dataset?.version ?? '未知' }} ·
+          {{ current.dataset?.train_count ?? '未知' }} 張</p
+        >
+        <p
+          >基底　{{ current.base?.id ?? '未知' }} · 訓練 Seed
+          {{ current.configuration.seed ?? '未知' }} ·
+          {{ current.configuration.max_steps ?? '未知' }} 步</p
+        >
+        <p
+          v-if="current.dispatch_error || current.state?.message"
+          role="alert"
+          class="notice warning"
+          >{{ [current.dispatch_error, current.state?.message].filter(Boolean).join(' · ') }}</p
+        >
+        <p v-if="current.status === 'stopped' || current.status === 'interrupted'"
+          >續訓 ·
+          {{
+            !current.resources_released
+              ? '請等待程序與租約釋放。'
+              : !resumable.length
+                ? '沒有可接續的完整 checkpoint。'
+                : requestId
+                  ? '請先選擇「準備另一個請求」，再核對 checkpoint。'
+                  : '可選擇完整 checkpoint，以新 UUID 準備續訓。'
+          }}</p
+        >
+      </template>
+      <ul v-if="startIssues.length"
+        ><li v-for="issue in startIssues" :key="issue">{{ issue }}</li></ul
+      >
+      <p v-else
+        >已準備。請先完成其他 GPU 工作並停止受管理的 ComfyUI 8188
+        與容器平台。按下開始後才會檢查引擎與運算租約。</p
+      >
+    </section>
     <details class="panel training-runtime-check"
       ><summary><UiIcon name="server" :size="18" />訓練環境與資料清單</summary><h2>本機訓練執行</h2
       ><p>準備 run、啟動訓練與續訓是分開的操作；離開頁面不會停止已啟動的 worker。</p>
@@ -542,7 +674,6 @@ onUnmounted(() => {
         >
         <template v-if="requestRecord"
           ><p role="status">請求狀態：{{ label(requestRecord.status) }}</p
-          ><p v-if="requestRecord.error" role="alert">{{ requestRecord.error }}</p
           ><button
             class="secondary"
             v-if="requestRecord.run_id && requestRecord.status === 'prepared'"
@@ -569,7 +700,9 @@ onUnmounted(() => {
           ></details
         >
       </details>
-      <details class="panel training-run-management" :open="props.stage !== 3 && !!current"
+      <details
+        class="panel training-run-management"
+        :open="display.value.uiStyle === 'advanced' || (props.stage !== 3 && !!current)"
         ><summary><UiIcon name="training" :size="18" />原 run、停止續訓與產物管理</summary
         ><h2>原 run 與狀態</h2
         ><form class="training-actions" @submit.prevent="importExisting"
@@ -594,14 +727,11 @@ onUnmounted(() => {
           ><TrainingReport :runs="listing.runs" :current-id="current?.run_id || ''"
         /></section>
         <template v-if="current"
-          ><h3>{{ current.configuration.label }}</h3
+          ><h3 id="training-run-settings" tabindex="-1">{{ current.configuration.label }}</h3
           ><p>Run UUID：{{ current.run_id }}</p
           ><p role="status"
             >狀態：{{ label(current.status) }} ·
             {{ current.resources_released ? '程序與租約已釋放' : '程序或租約尚未釋放' }}</p
-          ><p v-if="current.state?.message || current.dispatch_error" role="alert">{{
-            current.state?.message || current.dispatch_error
-          }}</p
           ><p class="footnote"
             >每 2 秒查閱活躍 run；失敗保留上次資料。開始前先完成目前 GPU 工作、停止受管理 ComfyUI
             8188 與容器平台。程式不結束其他服務或軟體。</p
@@ -610,13 +740,7 @@ onUnmounted(() => {
             ><button
               type="button"
               class="primary"
-              :disabled="
-                busy ||
-                current.status !== 'prepared' ||
-                !current.resources_released ||
-                current.start_requested ||
-                startPending === current.run_id
-              "
+              :disabled="busy || !!startIssues.length"
               @click="runAction('start')"
               >開始此 run 的訓練</button
             ><button
@@ -655,7 +779,7 @@ onUnmounted(() => {
           <p class="footnote"
             >續訓保留原設定與完整狀態，不增加總步數；需先按「準備另一個請求」再建立新請求。準備完成後仍要明確開始。</p
           >
-          <details
+          <details :open="display.value.uiStyle === 'advanced'"
             ><summary>凍結設定與來源</summary
             ><pre>{{
               JSON.stringify(
@@ -720,6 +844,38 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.bundle-info,
+.prepare-issues {
+  padding: 12px 16px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+.training-control > * {
+  min-width: 0;
+}
+.run-conditions p,
+.bundle-info p,
+.parameter-summary {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink2);
+  margin: 6px 0;
+}
+.prepare-issues ul,
+.run-conditions ul {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.run-conditions .collection-top {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .training-control {
   display: grid;
   gap: 20px;

@@ -2,6 +2,7 @@
 import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import UiIcon from './UiIcon.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useStudioPreferences } from './studioPreferences'
 import TrainingReviewNavigator from './TrainingReviewNavigator.vue'
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -15,7 +16,8 @@ import {
 } from './trainingTypes'
 
 const props = defineProps<{ stage?: number }>()
-const emit = defineEmits<{ dirty: [value: boolean]; review: [] }>()
+const emit = defineEmits<{ dirty: [value: boolean]; review: []; prepare: [id: string] }>()
+const display = useStudioPreferences()
 const list = ref<DatasetSummary[]>([]),
   current = ref<DatasetReview | null>(null),
   edited = ref<DatasetReview | null>(null)
@@ -102,6 +104,13 @@ async function saveNext() {
   const index = images.findIndex((item) => item.id === previous)
   selected.value = images[index + 1]?.id || previous
 }
+const selectedIssues = computed(() => [
+  ...new Set(
+    readiness.value?.issues
+      .filter((issue) => issue.image_id === selected.value)
+      .map((issue) => trainingIssue[issue.code] || issue.code),
+  ),
+])
 const image = computed(() => edited.value?.dataset.images.find((v) => v.id === selected.value))
 async function selectImage(id: string, focus: boolean) {
   selected.value = id
@@ -300,6 +309,19 @@ onUnmounted(() => {
       ></div
     >
     <template v-if="current && edited">
+      <div class="review-identity">
+        <strong>{{ current.dataset.dataset_id }} · {{ current.dataset.version }}</strong>
+        <span
+          >已保存修訂 {{ current.revision }} · {{ current.dataset.kind }} ·
+          {{ current.dataset.subject_id }}</span
+        >
+        <details :open="display.value.uiStyle === 'advanced'"
+          ><summary>資料版本與原圖來源</summary>
+          <p>原圖目錄　{{ current.source_root }}</p>
+          <p>清單 SHA256　{{ current.manifest_sha256 }}</p>
+          <p>觸發詞　{{ current.dataset.trigger }}</p>
+        </details></div
+      >
       <section v-show="props.stage !== 1" class="training-review-content">
         <div class="training-progress"
           ><span v-if="reviewSummary.counts.train"
@@ -375,7 +397,7 @@ onUnmounted(() => {
                 :alt="`審查原圖 ${image.id}`"
                 @error="imageFailed = true"
               /><p v-else role="alert">原圖預覽無法載入；請重新檢查來源，不能以舊預覽認定完整性。</p
-              ><details class="review-image-metadata"
+              ><details class="review-image-metadata" :open="display.value.uiStyle === 'advanced'"
                 ><summary>來源圖片資訊</summary
                 ><p class="footnote">{{ image.path }} · {{ image.width }} × {{ image.height }}</p
                 ><p class="footnote">SHA256 {{ image.sha256 }}</p></details
@@ -390,6 +412,9 @@ onUnmounted(() => {
               <h2
                 >圖片 {{ edited.dataset.images.findIndex((item) => item.id === selected) + 1 }} /
                 {{ edited.dataset.images.length }}</h2
+              >
+              <p v-if="selectedIssues.length" class="review-blockers"
+                >此圖已保存的缺項 · {{ selectedIssues.join('、') }}</p
               >
               <label
                 >圖片描述<textarea
@@ -417,7 +442,7 @@ onUnmounted(() => {
               <button class="primary" type="button" :disabled="busy || !dirty" @click="saveNext"
                 >保存並看下一張</button
               >
-              <details class="review-extra-fields"
+              <details class="review-extra-fields" :open="display.value.uiStyle === 'advanced'"
                 ><summary>標註、來源依據與角色詳細資料</summary>
                 <label
                   >畫風觀察<textarea
@@ -588,6 +613,18 @@ onUnmounted(() => {
         ><p v-if="exported" role="status"
           >匯出狀態：{{ exported.status }}<br />{{ exported.path }}</p
         >
+        <button
+          v-if="
+            exported?.status === 'completed' &&
+            exported.revision === current.revision &&
+            exported.manifest_sha256 === current.manifest_sha256
+          "
+          class="secondary"
+          type="button"
+          :disabled="busy || dirty"
+          @click="emit('prepare', exported.request_id)"
+          >帶入此資料包準備訓練</button
+        >
         <p class="footnote"
           >只複製 train 圖與
           caption，保留圖不進資料包。開始作者試訓前請逐張確認來源、角色及涵蓋範圍；最終品質比較前，另需未參與調參的不同原作評估圖。</p
@@ -665,6 +702,34 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.review-identity {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+.review-identity span,
+.review-identity p {
+  color: var(--ink2);
+}
+.review-identity details[open] {
+  flex-basis: 100%;
+}
+.review-identity summary {
+  cursor: pointer;
+}
+.review-blockers {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--asoft);
+  color: var(--ink);
+}
+
 .training-review {
   display: grid;
   gap: 20px;
