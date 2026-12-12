@@ -79,7 +79,9 @@
 
 ## 介面規劃與桌面驗收
 
-[桌面規格](ui-redesign/PLAN.md)與[第二版互動預覽](ui-redesign/atelier-preview.html)定義外觀。[功能保留表](ui-redesign/FEATURE-INVENTORY.md)與[元件核對表](ui-redesign/atelier-preview-audit.md)涵蓋原有操作和資訊。[驗收條件與結果](ui-redesign/ACCEPTANCE.md)記錄桌面矩陣及連續操作測試。舊版另見[原始預覽](ui-redesign/preview.html)與[整合說明](ui-redesign/INTEGRATION-NOTES.md)。
+[V3 離線互動預覽](ui-redesign/atelier-preview-v3.html)可原地切換簡潔／完整模式與深淺主題。[UX03 驗收紀錄](validation/ux03/preview-20261212.md)提供逐頁入口、11 項功能對照、三張代表畫面與重現步驟。
+
+正式版沿用[桌面規格](ui-redesign/PLAN.md)與[第二版互動預覽](ui-redesign/atelier-preview.html)的設計。[功能保留表](ui-redesign/FEATURE-INVENTORY.md)與[元件核對表](ui-redesign/atelier-preview-audit.md)涵蓋原有操作和資訊。[驗收條件與結果](ui-redesign/ACCEPTANCE.md)記錄桌面矩陣及連續操作測試。舊版另見[原始預覽](ui-redesign/preview.html)與[整合說明](ui-redesign/INTEGRATION-NOTES.md)。
 
 N05／N06／N07 的交付與現行待驗收項目可分別查閱。 [CHANGELOG 的 UI 交付範圍](history/changelog.md#backend-backlog) · [ROADMAP](planning/roadmap.md)
 
