@@ -8,7 +8,9 @@ import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, randomSeedText, vFieldError } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
 import StudioPreview from './StudioPreview.vue'
+import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
+provideResultStage()
 const previewJob = ref<PreviewJob | null>(null)
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'

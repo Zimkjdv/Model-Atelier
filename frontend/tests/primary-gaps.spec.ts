@@ -140,6 +140,9 @@ test('completed stage shows original dimensions, handles offline and does not im
   const artwork = await (await request.get('/api/artworks/' + state.artwork_id)).json()
   const before = (await (await request.get('/api/artworks')).json()).length
   await page.goto('/#/studio/checkpoint')
+  // Earlier generation cases can leave a newer, engine-only result in the same fixture.
+  const task = page.locator('.stage-job-choice select')
+  await task.selectOption(artwork.job_id)
   await expect(page.getByAltText('所選任務的生成結果')).toBeVisible()
   await expect(page.locator('.stage-dimensions')).toHaveText(artwork.width + ' × ' + artwork.height)
   await page
@@ -154,9 +157,15 @@ test('completed stage shows original dimensions, handles offline and does not im
   await expect(page.locator('.stage-dimensions')).toHaveText(artwork.width + ' × ' + artwork.height)
   expect((await (await request.get('/api/artworks')).json()).length).toBe(before)
   await request.post('/qa/engine/offline')
-  await page.reload()
-  await expect(page.getByAltText('所選任務的生成結果')).toBeVisible()
-  await request.post('/qa/engine/uncertain')
+  try {
+    await page.reload()
+    await task.selectOption(artwork.job_id)
+    await expect(page.getByAltText('所選任務的生成結果')).toBeVisible()
+    await expect(page.locator('.studio-preview .canvas-import')).toHaveText('開啟作品庫')
+    await expect(task).toHaveValue(artwork.job_id)
+  } finally {
+    await request.post('/qa/engine/uncertain')
+  }
   await page.screenshot({
     path: info.outputPath('platform-stage-result-fixture.png'),
     fullPage: true,

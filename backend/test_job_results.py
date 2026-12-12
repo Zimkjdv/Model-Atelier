@@ -57,6 +57,44 @@ class JobResultTests(unittest.TestCase):
             self.assertEqual((item['width'], item['height']), (800, 600))
             self.assertEqual(self.client.get(path + '/0/image').content, raw)
 
+    def test_import_selected_output_and_read_its_own_favorite_and_thumbnail(self):
+        job = self.job(('first.png', 'second.png'))
+        path = '/api/jobs/' + job['id']
+        seen = []
+
+        def handle(request):
+            seen.append(request.url.params['filename'])
+            return httpx.Response(200, content=self.image())
+
+        with self.remote(handle):
+            for index in (-1, 2):
+                response = self.client.post(f'{path}/artworks?index={index}')
+                self.assertEqual(response.status_code, 404)
+            selected = self.client.post(path + '/artworks?index=1').json()['imported'][0]
+            retry = self.client.post(path + '/artworks?index=1').json()
+            self.assertEqual(retry['existing'][0]['id'], selected['id'])
+            self.assertEqual(seen, ['second.png'])
+            first, second = self.client.get(path + '/results').json()['items']
+            self.assertFalse(first['saved'])
+            self.assertIsNone(first['artwork_id'])
+            self.assertFalse(first['thumbnail_available'])
+            self.assertEqual(second['artwork_id'], selected['id'])
+            self.assertTrue(second['thumbnail_available'])
+            self.assertFalse(second['favorite'])
+            self.client.patch(
+                '/api/artworks/' + selected['id'] + '/organization',
+                json={'revision': second['revision'], 'favorite': True},
+            ).raise_for_status()
+            (self.host.DATA / 'artworks' / (selected['id'] + '.thumb.png')).unlink()
+            item = self.client.get(path + '/results').json()['items'][1]
+            self.assertTrue(item['favorite'])
+            self.assertEqual(item['revision'], second['revision'] + 1)
+            self.assertFalse(item['thumbnail_available'])
+            batch = self.client.post(path + '/artworks').json()
+            self.assertEqual(batch['existing'][0]['id'], selected['id'])
+            self.assertEqual(len(batch['imported']), 1)
+            self.assertEqual(seen, ['second.png', 'first.png'])
+
     def test_invalid_incomplete_missing_and_unavailable_outputs(self):
         job = self.job()
         path = '/api/jobs/' + job['id'] + '/results'

@@ -5,7 +5,9 @@ import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
 import StudioPreview from './StudioPreview.vue'
+import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
+provideResultStage()
 const previewJob = ref<PreviewJob | null>(null)
 import { apiJson as api } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -665,6 +667,7 @@ const preflightBlockers = computed(() => {
         ><div class="studio-stage"
           ><StudioPreview
             :job="previewJob"
+            :inactive="showExtensions"
             text-workbench
             @reuse="restore('flux/jobs/' + $event + '/creation-settings')"
             @gallery="emit('gallery', $event)"

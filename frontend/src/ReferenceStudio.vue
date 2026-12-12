@@ -7,7 +7,9 @@ import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
 import StudioPreview from './StudioPreview.vue'
+import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
+provideResultStage()
 const previewJob = ref<PreviewJob | null>(null)
 import {
   computed,

@@ -1,7 +1,7 @@
 import { shallowReactive } from 'vue'
 
 // Never contact a remote engine just to fill the strip. Keep a small, session-only
-// copy of the first output that was actually displayed for each recent job.
+// copy of outputs that were actually displayed, keyed by job and output index.
 export const recentPreviews = shallowReactive(new Map<string, string>())
 
 export function rememberPreview(id: string, image: HTMLImageElement) {

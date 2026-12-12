@@ -84,6 +84,10 @@ E05 的 `measurements.continuous_resources` 為選填的新任務觀察欄位。
 
 損壞或版本不明的顯示資料會提示並回到預設，讀取時不覆寫原值。若僅風格值無法辨識，仍沿用有效的主題、排版和展開設定。瀏覽器拒絕讀寫時會顯示提示，仍可在目前頁面調整。「重設顯示偏好」恢復簡潔模式、深色主題、模型清單、作品固定排版與收合狀態，保留創作方式、草稿和待確認請求。
 
+[成圖畫布](../../frontend/src/StudioPreview.vue)與[近期生成](../../frontend/src/RecentResults.vue)共用[每個工作台的選取狀態](../../frontend/src/resultStage.ts)，以任務 ID 與從 0 起算的輸出序號定位。縮圖列讀取最近九筆已完成任務的 `GET /api/jobs/{job_id}/results`。每張輸出包含 `artwork_id`、`thumbnail_available`、`favorite` 和作品 `revision`。有縮圖時讀取 `/api/artworks/{artwork_id}/image?thumbnail=true`，其餘使用本次工作階段已看過的縮圖或任務短碼。只有選取的輸出會要求 `GET /api/jobs/{job_id}/results/{index}/image`。
+
+畫布呼叫 `POST /api/jobs/{job_id}/artworks?index={index}` 保存選取的輸出。省略 `index` 時仍匯入整筆任務。兩種方式共用同一套作品識別與去重規則。收藏沿用作品的 `PATCH /api/artworks/{artwork_id}/organization`，修訂衝突時重讀作品並顯示錯誤，避免覆蓋其他視窗的修改。
+
 創作頁上方提供「簡易創作／進階工作台」。首次點主要導覽的「創作」預設進入簡易模式，之後以瀏覽器 `atelier-creation-mode-v1` 記住所選模式；明確工作台網址、模型／素材帶入及作品還原仍導向指定流程。儲存不可用時只在本次頁面記住偏好。
 
 簡易模式依配方清冊顯示模型與任務，包含 Animagine 4.0 Opt、Pony V6 XL、FLUX.1 Schnell、Krea 2，以及「套用像素風格 LoRA」「參考一張圖片的畫風」。每個配方 ID 顯示最高版本。模型依 manifest 的登記 SHA256／架構匹配，FLUX 與 Krea 2 分別核對各自的元件清單。Checkpoint 取樣參數取自模型 profile，FLUX 起始配方使用 512²／4 steps／FP8／CPU，Krea 2 沿用專用工作流程的尺寸及參數。附有原圖的範例記錄該次設定與觀察。 [配方與畫風任務驗收](../validation/simple-recipes-20261030.md)

@@ -7,9 +7,13 @@ import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
 import StudioPreview from './StudioPreview.vue'
+import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
 const previewJob = ref<PreviewJob | null>(null)
 const stageView = ref('source')
+provideResultStage(() => {
+  stageView.value = 'result'
+})
 import { apiJson as api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'

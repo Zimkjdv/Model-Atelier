@@ -27,6 +27,7 @@ import {
 import GenerationPanel from './GenerationPanel.vue'
 import PromptConverter from './PromptConverter.vue'
 import StudioPreview from './StudioPreview.vue'
+import { provideResultStage } from './resultStage'
 import TemplateSnapshot from './TemplateSnapshot.vue'
 import { referenceProblem } from './adapterSettings'
 import {
@@ -101,10 +102,19 @@ const checking = ref(false)
 const generating = ref(false)
 const pending = ref(false)
 const saving = ref(false)
+const stage = provideResultStage()
 const previewJob = ref<Job | null>(null)
 const previewTemplate = ref<TemplateContext | null>(null)
 const previewTemplateJob = ref('')
-const savedJob = ref('')
+const canvasPreview = ref<InstanceType<typeof StudioPreview>>()
+const savedKey = ref('')
+const resultKey = computed(
+  () =>
+    previewJob.value?.id +
+    ':' +
+    (stage.selection.value.id === previewJob.value?.id ? stage.selection.value.index : 0),
+)
+const savedJob = computed(() => (savedKey.value === resultKey.value ? previewJob.value?.id : ''))
 const submittedForm = ref<{ id: string; signature: string } | null>(null)
 const resultMatchesForm = computed(
   () =>
@@ -119,7 +129,6 @@ function submitted(id: string, settings: Record<string, unknown>) {
     ),
   }
 }
-const previewRevision = ref(0)
 const reads = createRequestScope()
 const profiles = createRequestScope()
 const restores = createRequestScope()
@@ -230,6 +239,8 @@ function selectTemplate(id: SimpleTemplateId) {
   if (locked.value || loading.value || id === selectedId.value) return
   if (unsaved.value && !window.confirm('切換配方會取代簡易創作的未保存設定，確定切換？')) return
   profiles.cancel()
+  if (selected.value.family !== simpleTemplates.find((item) => item.id === id)?.family)
+    stage.select('')
   selectedId.value = id
   prefillDescription()
   loadedId.value = null
@@ -435,25 +446,15 @@ async function useDemoReference() {
   }
 }
 async function saveResult() {
-  const job = previewJob.value
-  if (!job || job.status !== 'completed' || saving.value) return
+  const original = resultKey.value
+  if (!previewJob.value || previewJob.value.status !== 'completed' || saving.value) return
   saving.value = true
   error.value = ''
   try {
-    const result = await apiJson<{
-      imported: unknown[]
-      existing: unknown[]
-      errors: { message: string }[]
-    }>('jobs/' + job.id + '/artworks', { method: 'POST' })
-    if (result.errors.length) throw new Error(result.errors.map((item) => item.message).join('；'))
-    if (!result.imported.length && !result.existing.length)
-      throw new Error('此任務沒有可保存的結果。')
-    savedJob.value = job.id
-    previewRevision.value++
-    message.value = '結果已存入作品庫，可離線查看。'
-  } catch (cause) {
-    error.value =
-      cause instanceof Error ? cause.message : '保存結果無法確認，請到作品庫查看原任務。'
+    if (await canvasPreview.value?.importImage()) {
+      savedKey.value = original
+      if (resultKey.value === original) message.value = '結果已存入作品庫，可離線查看。'
+    }
   } finally {
     saving.value = false
   }
@@ -800,7 +801,8 @@ onBeforeUnmount(() => {
           >右側仍為既有任務結果，不代表目前表單的成果；修改描述不會更新舊圖。</p
         >
         <StudioPreview
-          :key="selected.family + ':' + previewRevision"
+          :key="selected.family"
+          ref="canvasPreview"
           :job="previewJob"
           :width="form.width"
           :height="form.height"
@@ -875,7 +877,7 @@ onBeforeUnmount(() => {
                   saving ? '保存中…' : savedJob === previewJob.id ? '已存入作品庫' : '存入作品庫'
                 }}
               </button>
-              <button class="secondary" @click="emit('gallery', previewJob.id)">查看作品庫</button>
+              <button class="secondary" @click="canvasPreview?.gallery()">查看作品庫</button>
             </div>
           </template>
         </GenerationPanel>

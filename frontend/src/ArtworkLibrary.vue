@@ -91,7 +91,7 @@ import { referenceWorkflowId } from './adapterSettings'
 import { imageWorkflowId } from './referenceSettings'
 import { fluxWorkflowId } from './fluxSettings'
 import { fluxImageId, fluxLoraId } from './fluxExtensions'
-const props = defineProps<{ jobId?: string; comparing?: boolean }>()
+const props = defineProps<{ jobId?: string; artworkId?: string; comparing?: boolean }>()
 const emit = defineEmits<{
   studio: []
   restore: [artworkId: string, workflowId?: string | null]
@@ -432,11 +432,19 @@ async function importImages() {
     importing.value = false
   }
 }
-async function open(item: Artwork) {
+async function open(value: Artwork | string) {
+  let item: Artwork
   const request = details.begin()
   try {
-    if (!Object.hasOwn(item, 'parameters'))
-      item = await api<Artwork>('artworks/' + item.id, 'GET', undefined, request.signal)
+    item =
+      typeof value === 'string' || !Object.hasOwn(value, 'parameters')
+        ? await api<Artwork>(
+            'artworks/' + (typeof value === 'string' ? value : value.id),
+            'GET',
+            undefined,
+            request.signal,
+          )
+        : value
     if (!request.isCurrent()) return
   } catch (e) {
     if (request.isCurrent()) error.value = e instanceof Error ? e.message : '作品詳情讀取失敗'
@@ -552,6 +560,7 @@ const imageUrl = (item: Artwork, thumbnail = false) =>
 onMounted(() => {
   window.addEventListener('beforeunload', beforeUnload)
   void refresh()
+  if (props.artworkId) void open(props.artworkId)
 })
 onBeforeUnmount(() => {
   disposed = true

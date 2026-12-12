@@ -5128,17 +5128,28 @@ html {
 }
 #app .atelier-shell .generation-statusbar:has(.recent-results) {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: 10px;
   padding-block: 10px 18px;
 }
 #app .atelier-shell .recent-results {
   grid-column: 1/-1;
+  overflow-x: auto;
+  min-width: 0;
+  padding: 5px;
+  margin: -5px;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 5px;
   display: flex;
   gap: 12px;
 }
 #app .atelier-shell .recent-results button {
   display: grid;
+  flex: none;
+  scroll-snap-align: start;
+  min-width: 0;
+  overflow: hidden;
   align-content: center;
   justify-items: center;
   gap: 3px;
@@ -5151,7 +5162,7 @@ html {
   font-size: 11px;
 }
 #app .atelier-shell .recent-results button img {
-  height: 64px;
+  height: 100%;
   width: 100%;
   object-fit: cover;
   min-width: 0;
@@ -5173,24 +5184,11 @@ html {
   }
 }
 @media (max-width: 1150px) {
-  #app .atelier-shell .recent-results {
-    overflow-x: auto;
-    padding: 5px;
-  }
   #app .atelier-shell .recent-results button {
-    flex: none;
     width: 72px;
   }
 }
 @media (max-width: 1000px) {
-  #app .atelier-shell .generation-statusbar:has(.recent-results) {
-    display: flex;
-    flex-wrap: wrap;
-  }
-  #app .atelier-shell .recent-results {
-    width: 100%;
-    min-width: 0;
-  }
   #app .atelier-shell .studio-stage .result-canvas {
     flex: none;
     height: 50dvh;
@@ -5776,7 +5774,6 @@ html {
     .settings-workspace h2:has(.ui-icon),
     #system-panel-overview h2,
     .stage-heading strong,
-    .krea-preview-header h2,
     .recipe-feedback,
     .preflight-blockers strong
   ) {
@@ -5859,13 +5856,7 @@ html {
 }
 #app
   .atelier-shell
-  :is(
-    .settings-workspace h2,
-    #system-panel-overview h2,
-    .stage-heading strong,
-    .krea-preview-header h2,
-    .task-drawer h2
-  )
+  :is(.settings-workspace h2, #system-panel-overview h2, .stage-heading strong, .task-drawer h2)
   .ui-icon {
   color: var(--accent);
 }
@@ -6242,14 +6233,7 @@ html {
 #app .atelier-shell :is(.stage-dimensions, .generation-statusbar) {
   font-variant-numeric: tabular-nums;
 }
-#app
-  .atelier-shell
-  :is(
-    .studio-preview .empty-canvas,
-    .mask-empty-stage,
-    .control-source-empty,
-    .krea-canvas:has(.workspace-art)
-  ) {
+#app .atelier-shell :is(.studio-preview .empty-canvas, .mask-empty-stage, .control-source-empty) {
   background:
     radial-gradient(var(--canvas-dot) 0.8px, transparent 0.9px) center / 18px 18px,
     radial-gradient(ellipse at center, var(--panel-glow), var(--panel) 72%),
@@ -6262,10 +6246,6 @@ html {
   width: 146px;
   max-height: 34%;
   margin: 0 auto 12px;
-}
-#app .atelier-shell .krea-canvas .muted {
-  text-align: center;
-  font-size: 14px;
 }
 #app .atelier-shell :is(.control-source-empty, .mask-empty-stage) p {
   font-size: 13px;
@@ -6319,10 +6299,6 @@ html {
 #app .atelier-shell .krea-submit .primary {
   min-height: 50px;
 }
-#app .atelier-shell .krea-preview-header h2 {
-  margin: 0;
-  font-size: 16px;
-}
 #app .atelier-shell .krea-content .krea-details summary {
   color: var(--ink2);
   font-size: 14px;
@@ -6345,12 +6321,6 @@ html {
     border-radius: 0;
     background: var(--bg);
     padding: 10px 12px 12px;
-  }
-  #app .atelier-shell .krea-content .krea-preview-header {
-    padding-bottom: 20px;
-  }
-  #app .atelier-shell .krea-content .krea-canvas {
-    min-height: 240px;
   }
 }
 
@@ -6614,5 +6584,228 @@ html {
   }
   :root[data-ui='essential'] #app .atelier-shell .studio-content .flux-mode-switch {
     top: calc(98px + var(--studio-image-hint-space));
+  }
+}
+
+#app .atelier-shell .canvas-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+#app .atelier-shell .canvas-actions .canvas-import {
+  margin-left: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+#app .atelier-shell .canvas-actions .result-favorite[aria-pressed='true'] {
+  color: var(--warm);
+}
+#app .atelier-shell .canvas-actions .result-favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#app .atelier-shell .result-info {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 16px;
+  border: 1px solid var(--line2);
+  width: min(500px, 92vw);
+  padding: 20px;
+}
+#app .atelier-shell .result-info::backdrop {
+  background: #08091899;
+}
+#app .atelier-shell .result-info header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 12px;
+}
+#app .atelier-shell .result-info h2 {
+  margin: 0;
+  font-size: 17px;
+}
+#app .atelier-shell .result-info dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-bottom: 0;
+  gap: 12px 18px;
+  font-size: 14px;
+}
+#app .atelier-shell .result-info dt {
+  color: var(--ink3);
+}
+#app .atelier-shell .result-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .result-canvas {
+  position: relative;
+}
+#app .atelier-shell .studio-preview .result-canvas .empty-canvas.result-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 12px 46px;
+  overflow: auto;
+}
+#app .atelier-shell .result-canvas .result-step {
+  position: absolute;
+  top: calc(50% - 38px);
+  z-index: 1;
+  border-radius: 50%;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  box-shadow: 0 2px 10px #0002;
+}
+#app .atelier-shell .result-step.previous {
+  left: 2px;
+}
+#app .atelier-shell .result-step.previous svg {
+  transform: rotate(180deg);
+}
+#app .atelier-shell .result-step.next {
+  right: 2px;
+}
+#app .atelier-shell .result-step:disabled {
+  opacity: 0.4;
+}
+#app .atelier-shell .result-step:enabled:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#app .atelier-shell .generation-statusbar .show-history {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink2);
+  margin-left: auto;
+  white-space: nowrap;
+}
+#app .atelier-shell .generation-statusbar .show-history:hover {
+  color: var(--accent);
+}
+#app .atelier-shell .recent-results button:has(img) {
+  grid-template-rows: minmax(0, 1fr);
+}
+#app .atelier-shell .recent-results button span {
+  font-variant-numeric: tabular-nums;
+}
+#app .atelier-shell :is(.simple-stage, .krea-preview) .generation-statusbar:has(.recent-results) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+}
+#app .atelier-shell :is(.simple-stage, .krea-preview) .recent-results {
+  width: 100%;
+  flex-basis: 100%;
+}
+#app .atelier-shell .krea-preview {
+  overflow: auto;
+}
+#app .atelier-shell .krea-preview .studio-preview {
+  flex: 1;
+  min-height: 300px;
+  height: auto;
+  padding: 12px;
+}
+#app .atelier-shell .krea-preview .empty-canvas {
+  flex: 1;
+  max-width: 100%;
+  min-height: 0;
+}
+#app .atelier-shell .krea-preview .stage-heading strong {
+  border: 0;
+}
+#app .atelier-shell .krea-preview .generation-statusbar {
+  padding-inline: 12px;
+}
+#app .atelier-shell .krea-preview .generation-statusbar,
+#app .atelier-shell .krea-history {
+  flex: none;
+}
+#app .atelier-shell .krea-preview .krea-history button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:root[data-ui='essential'] #app .atelier-shell .recent-results button {
+  width: clamp(84px, calc((100% - 96px) / 9), 144px);
+  height: clamp(70px, 8.2dvh, 96px);
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-preview:has(.result-canvas) {
+  gap: 10px;
+}
+:root[data-ui='essential'] #app .atelier-shell .result-viewport {
+  width: calc(100% - 86px);
+}
+:root[data-ui='essential'] #app .atelier-shell .result-viewport img {
+  display: block;
+}
+@media (min-width: 1001px) {
+  :root[data-ui='essential']
+    #app
+    .atelier-shell
+    .studio-stage:has(.recent-results)
+    > .studio-preview {
+    height: calc(100dvh - var(--top) - 122px - clamp(70px, 8.2dvh, 96px));
+    padding-bottom: 12px;
+  }
+  :root[data-ui='essential']
+    #app
+    .atelier-shell
+    .studio-stage:has(.recent-results)
+    > .stage-view-switch
+    + .studio-preview {
+    height: calc(100dvh - var(--top) - 182px - clamp(70px, 8.2dvh, 96px));
+  }
+  :root[data-ui='essential'] #app .atelier-shell .studio-stage .recent-title {
+    font-size: 14px;
+  }
+  :root[data-ui='essential'] #app .atelier-shell .generation-statusbar:has(.recent-results) {
+    padding-block: 12px 18px;
+    gap: 12px;
+  }
+  #app .atelier-shell .simple-stage:has(.recent-results) .studio-preview .result-canvas {
+    height: clamp(200px, calc(100cqh - 300px), min(60dvh, 680px));
+  }
+}
+@media (max-width: 1200px) {
+  #app .atelier-shell .studio-stage .generation-statusbar:has(.recent-results) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #app .atelier-shell .studio-stage .recent-results {
+    width: 100%;
+  }
+}
+@media (max-width: 780px) {
+  #app .atelier-shell .studio-preview .canvas-actions {
+    gap: 2px;
+  }
+  #app .atelier-shell .krea-preview .studio-preview {
+    min-height: 420px;
+  }
+  :root[data-ui='essential'] #app .atelier-shell .result-viewport {
+    width: 100%;
+  }
+  #app .atelier-shell .result-canvas:has(.result-tools) .result-step {
+    top: auto;
+    bottom: 2px;
+  }
+  #app .atelier-shell .result-tools {
+    max-width: calc(100% - 76px);
+    gap: 0;
+  }
+  #app .atelier-shell .stage-result-meta select {
+    max-width: 60vw;
   }
 }

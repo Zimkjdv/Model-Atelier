@@ -4,6 +4,7 @@ defineProps<{
   seed?: string | null
   saved: boolean
   busy: boolean
+  reuseDisabled?: boolean
 }>()
 const emit = defineEmits<{ reuse: []; save: []; gallery: [] }>()
 </script>
@@ -17,7 +18,9 @@ const emit = defineEmits<{ reuse: []; save: []; gallery: [] }>()
       >
     </div>
     <div class="text-result-buttons">
-      <button type="button" class="secondary" @click="emit('reuse')">沿用這張的設定</button>
+      <button type="button" class="secondary" :disabled="reuseDisabled" @click="emit('reuse')"
+        >沿用這張的設定</button
+      >
       <button v-if="saved" type="button" class="secondary" @click="emit('gallery')"
         >開啟作品庫</button
       >

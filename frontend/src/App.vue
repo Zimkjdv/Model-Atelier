@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { openResultArtwork } from './resultStage'
 import { useStudioPreferences } from './studioPreferences'
 import { apiJson as api } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -85,6 +86,13 @@ function locateJob(job: Job) {
   taskDrawer.value?.close(false)
   generationTarget.value = { job }
 }
+const artworkTarget = ref<string>()
+provide(openResultArtwork, (jobId, artworkId) => {
+  if (navigate('作品庫', studioMode.value, jobId)) artworkTarget.value = artworkId
+})
+watch(page, (value) => {
+  if (value !== '作品庫') artworkTarget.value = undefined
+})
 function openJobGallery(id: string) {
   if (navigate('作品庫', studioMode.value, id)) taskDrawer.value?.close(false)
 }
@@ -867,6 +875,7 @@ async function testConnection() {
         <ArtworkLibrary
           v-else-if="page === '作品庫'"
           :job-id="galleryJob"
+          :artwork-id="artworkTarget"
           :comparing="galleryComparison"
           @compare="navigate('作品庫', studioMode, galleryJob, $event)"
           @studio="navigate('創作工作台')"

@@ -283,7 +283,7 @@ def install(app, host):
         )
 
     @app.post('/api/jobs/{job_id}/artworks')
-    async def import_outputs(job_id: UUID):
+    async def import_outputs(job_id: UUID, index: int | None = None):
         async with import_lock:
             try:
                 job = jobs.get(host.DB, str(job_id))
@@ -293,6 +293,11 @@ def install(app, host):
                 sources = gallery.outputs(job)
             except ValueError as exc:
                 raise HTTPException(409, str(exc))
+            # The gallery imports the entire job. The canvas addresses one recorded output.
+            if index is not None:
+                if not 0 <= index < len(sources):
+                    raise HTTPException(404, '找不到此任務輸出')
+                sources = [sources[index]]
             imported, existing, errors = [], [], []
             async with host.http_client(
                 timeout=30, trust_env=False, follow_redirects=False

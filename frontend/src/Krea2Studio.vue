@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import WorkspaceIllustration from './WorkspaceIllustration.vue'
-import { computed, inject, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
-import { api, apiResponse, ApiError } from './apiClient'
+import StudioPreview from './StudioPreview.vue'
+import RecentResults from './RecentResults.vue'
+import { provideResultStage } from './resultStage'
+import {
+  computed,
+  inject,
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  ref,
+  watch,
+} from 'vue'
+import { api, ApiError } from './apiClient'
 import { generationNavigation } from './generationNavigation'
 import TextWorkbenchStatus from './TextWorkbenchStatus.vue'
-import TextResultActions from './TextResultActions.vue'
 import { submitOnce } from './generationRequest'
 import { mergeJob, terminal, useJobEvents, type Job } from './jobEvents'
 import {
@@ -28,13 +38,19 @@ const props = defineProps<{
 const emit = defineEmits<{ gallery: [jobId: string] }>()
 type Draft = Krea2Form & { id: string; revision: number }
 type Pending = Krea2Form & { request_id: string }
-type Preview = {
-  jobId: string
-  settings: Krea2Form
-  image: string
-  width: number
-  height: number
-  imported: boolean
+const stage = provideResultStage()
+const recent = computed(() => jobs.value.filter((item) => item.status === 'completed').slice(0, 9))
+const historyOpen = ref(false)
+const historyList = ref<HTMLElement>()
+function selectHistory(id: string) {
+  stage.select(id, stage.selection.value.id === id ? stage.selection.value.index : 0)
+  historyOpen.value = false
+}
+async function toggleHistory() {
+  historyOpen.value = !historyOpen.value
+  if (!historyOpen.value) return
+  await nextTick()
+  historyList.value?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
 }
 
 const nav = inject(generationNavigation, null)
@@ -53,7 +69,7 @@ const busy = ref(false)
 const error = ref('')
 const notice = ref('')
 const previewError = ref('')
-const preview = ref<Preview | null>(null)
+const preview = ref<{ jobId: string; settings: Krea2Form } | null>(null)
 const jobs = ref<Job[]>([])
 const focusedId = ref('')
 const pending = ref<Pending | null>(null)
@@ -64,10 +80,14 @@ let appliedSimpleToken = 0
 useUnsavedChanges(dirty, busy)
 
 const job = computed(() => jobs.value.find((item) => item.id === focusedId.value) || jobs.value[0])
-const completed = computed(() =>
-  job.value?.status === 'completed'
-    ? job.value
-    : jobs.value.find((item) => item.status === 'completed'),
+const completed = computed(
+  () =>
+    jobs.value.find(
+      (item) => item.id === stage.selection.value.id && item.status === 'completed',
+    ) ||
+    (job.value?.status === 'completed'
+      ? job.value
+      : jobs.value.find((item) => item.status === 'completed')),
 )
 const seedValid = computed(
   () => /^[0-9]{1,20}$/.test(form.value.seed) && BigInt(form.value.seed) < 2n ** 64n,
@@ -231,6 +251,7 @@ async function send(original: Pending) {
   notice.value = ''
   try {
     const value = await submitOnce<Job>({ path: 'krea2/generate', body: original }, clearPending)
+    stage.select('')
     rememberJob(value)
   } catch (cause) {
     error.value = message(cause)
@@ -281,67 +302,23 @@ async function loadPreview(id = completed.value?.id) {
   if (!active || !id || preview.value?.jobId === id) return
   const request = previews.begin()
   previewError.value = ''
-  let image = ''
+  preview.value = null
   try {
-    const [original, response, manifest] = await Promise.all([
-      api<Krea2RestoredSettings>(
-        'krea2/jobs/' + id + '/creation-settings',
-        'GET',
-        undefined,
-        request.signal,
-      ),
-      apiResponse('jobs/' + id + '/results/0/image', {
-        signal: request.signal,
-      }),
-      api<{ items: { saved: boolean }[] }>(
-        'jobs/' + id + '/results',
-        'GET',
-        undefined,
-        request.signal,
-      ),
-    ])
-    image = URL.createObjectURL(await response.blob())
-    const candidate = new Image()
-    candidate.src = image
-    await candidate.decode()
-    if (!request.isCurrent()) return
-    if (preview.value) URL.revokeObjectURL(preview.value.image)
-    preview.value = {
-      jobId: id,
-      settings: restoredForm(original),
-      image,
-      width: candidate.naturalWidth,
-      height: candidate.naturalHeight,
-      imported: !!manifest.items[0]?.saved,
-    }
-    image = ''
+    const original = await api<Krea2RestoredSettings>(
+      'krea2/jobs/' + id + '/creation-settings',
+      'GET',
+      undefined,
+      request.signal,
+    )
+    if (request.isCurrent() && id === completed.value?.id)
+      preview.value = { jobId: id, settings: restoredForm(original) }
   } catch (cause) {
     if (request.isCurrent() && !request.signal.aborted) previewError.value = message(cause)
-  } finally {
-    if (image) URL.revokeObjectURL(image)
   }
 }
 
-async function importPreview() {
-  const current = preview.value
-  if (busy.value || !current) return
-  busy.value = true
-  error.value = ''
-  try {
-    const result = await api<{
-      imported: unknown[]
-      existing: unknown[]
-      errors: { message: string }[]
-    }>('jobs/' + current.jobId + '/artworks', 'POST')
-    if (!result.imported.length && !result.existing.length)
-      throw new Error(result.errors[0]?.message || '作品匯入失敗。')
-    current.imported = true
-    notice.value = '已匯入作品庫。'
-  } catch (cause) {
-    error.value = message(cause)
-  } finally {
-    busy.value = false
-  }
+function reuseResult(id: string) {
+  if (preview.value?.jobId === id && confirmReplace()) apply(preview.value.settings)
 }
 
 async function restoreArtwork() {
@@ -381,7 +358,10 @@ watch(
 watch(
   () => nav?.target.value,
   (target) => {
-    if (target?.job.workflow_id === krea2WorkflowId) rememberJob(target.job)
+    if (target?.job.workflow_id === krea2WorkflowId) {
+      stage.select('')
+      rememberJob(target.job)
+    }
   },
 )
 
@@ -413,7 +393,6 @@ onBeforeUnmount(() => {
   reads.dispose()
   previews.dispose()
   restores.dispose()
-  if (preview.value) URL.revokeObjectURL(preview.value.image)
 })
 </script>
 
@@ -545,36 +524,55 @@ onBeforeUnmount(() => {
         >
           恢復原請求
         </button>
-        <button v-else type="submit" class="primary" :disabled="!canGenerate" aria-keyshortcuts="Control+Enter">
+        <button
+          v-else
+          type="submit"
+          class="primary"
+          :disabled="!canGenerate"
+          aria-keyshortcuts="Control+Enter"
+        >
           <UiIcon name="play" /> 生成一張 <kbd aria-hidden="true">Ctrl + Enter</kbd>
         </button>
       </footer>
     </form>
     <section class="krea-preview" aria-label="Krea 2 成圖預覽">
-      <div class="krea-preview-header">
-        <h2><UiIcon name="gallery" :size="18" />成圖預覽</h2>
-        <span v-if="notice" role="status">{{ notice }}</span>
-      </div>
-      <div class="krea-canvas">
-        <img v-if="preview" :src="preview.image" alt="Krea 2 生成結果" />
-        <span v-else class="muted"><WorkspaceIllustration kind="canvas" />{{
-          job?.status === 'completed' ? '正在讀取成圖' : '生成後在這裡查看成圖'
-        }}</span>
-      </div>
+      <p v-if="notice" role="status">{{ notice }}</p>
+      <StudioPreview
+        krea
+        text-workbench
+        title="Krea 2 Turbo"
+        :job="completed"
+        :width="form.width"
+        :height="form.height"
+        :seed="preview?.jobId === completed?.id ? preview?.settings.seed : undefined"
+        @gallery="emit('gallery', $event)"
+        @reuse="reuseResult"
+      />
       <div v-if="previewError" class="krea-preview-error">
         <p role="alert">{{ previewError }}</p>
-        <button type="button" class="secondary" @click="loadPreview()"> 重新讀取 </button>
+        <button type="button" class="secondary" @click="loadPreview()">重新讀取設定</button>
       </div>
-      <TextResultActions
-        v-if="preview"
-        :size="{ width: preview.width, height: preview.height }"
-        :seed="preview.settings.seed"
-        :saved="preview.imported"
-        :busy="busy"
-        @reuse="confirmReplace() && apply(preview.settings)"
-        @gallery="emit('gallery', preview.jobId)"
-        @save="importPreview"
-      />
+      <div v-if="recent.length" class="generation-statusbar">
+        <strong class="recent-title"><UiIcon name="history" :size="16" />近期生成</strong>
+        <button
+          type="button"
+          class="text-button show-history"
+          :aria-expanded="historyOpen"
+          @click="toggleHistory"
+          >查看全部 <UiIcon name="arrow" :size="14"
+        /></button>
+        <RecentResults :jobs="recent" :active-id="completed?.id" />
+      </div>
+      <div v-if="historyOpen" ref="historyList" class="krea-history">
+        <button
+          v-for="item in jobs.filter((entry) => entry.status === 'completed')"
+          :key="item.id"
+          class="secondary"
+          :aria-pressed="item.id === completed?.id"
+          @click="selectHistory(item.id)"
+          >{{ new Date(item.created_at).toLocaleString() }} · {{ item.id }}</button
+        >
+      </div>
     </section>
   </section>
 </template>
@@ -643,11 +641,8 @@ onBeforeUnmount(() => {
   color: var(--text-muted);
   font-size: 0.83rem;
 }
-.krea-submit,
-.krea-preview-header {
-  padding: 0.75rem 1rem;
-}
 .krea-submit {
+  padding: 0.75rem 1rem;
   border-top: 1px solid var(--line);
 }
 .krea-submit .primary {
@@ -656,22 +651,14 @@ onBeforeUnmount(() => {
   margin-top: 0.55rem;
   min-height: 2.7rem;
 }
-.krea-actions,
-.krea-preview-header {
+.krea-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
 }
-.krea-preview-header {
-  justify-content: space-between;
-}
 .krea-details .krea-actions {
   margin-top: 0.75rem;
-}
-.krea-preview-header span {
-  color: var(--text-muted);
-  font-size: 0.84rem;
 }
 .krea-feedback,
 .krea-preview-error {
@@ -687,24 +674,10 @@ onBeforeUnmount(() => {
 .krea-preview-error {
   padding: 0.65rem 1rem;
 }
-.krea-canvas {
-  position: relative;
+.krea-history {
   display: grid;
-  place-items: center;
-  flex: 1;
-  min-height: 0;
-  background: var(--stage);
-  margin: 0 0.75rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.krea-canvas img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  gap: 8px;
+  overflow-wrap: anywhere;
 }
 @media (max-width: 780px) {
   .krea-workspace {
@@ -713,9 +686,6 @@ onBeforeUnmount(() => {
   }
   .krea-settings-scroll {
     max-height: 58dvh;
-  }
-  .krea-canvas {
-    min-height: clamp(16rem, 55vw, 32rem);
   }
   .krea-row {
     grid-template-columns: minmax(0, 1fr);

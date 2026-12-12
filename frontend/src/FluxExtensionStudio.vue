@@ -4,7 +4,9 @@ import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
 import StudioPreview from './StudioPreview.vue'
+import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
+provideResultStage()
 const previewJob = ref<PreviewJob | null>(null)
 import {
   computed,
@@ -488,6 +490,7 @@ const preflightBlockers = computed(() => {
       ><div class="studio-stage"
         ><StudioPreview
           :job="previewJob"
+          :inactive="trackTasks === false"
           @gallery="emit('gallery', $event)"
           title="FLUX 創作"
           :width="form.width"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { recentPreviews } from './recentPreviews'
+import RecentResults from './RecentResults.vue'
+import { useResultStage } from './resultStage'
+import { useStudioPreferences } from './studioPreferences'
 import UiIcon from './UiIcon.vue'
 import {
   fieldLabels,
@@ -130,7 +132,9 @@ const emit = defineEmits<{
 }>()
 const navigation = inject(generationNavigation, null)
 const focusedJob = ref<Job>()
-const previewId = ref('')
+const display = useStudioPreferences()
+const stage = useResultStage()
+const previewId = computed(() => stage.selection.value.id)
 const previewJob = computed(
   () =>
     jobs.value.find((job) => job.id === previewId.value) ||
@@ -143,6 +147,22 @@ const jobs = ref<Job[]>([]),
   busy = ref(false),
   error = ref('')
 const recent = computed(() => jobs.value.filter((job) => job.status === 'completed').slice(0, 9))
+const showRecent = computed(
+  () =>
+    props.previewStage &&
+    props.trackTasks !== false &&
+    recent.value.length &&
+    (props.textWorkbench || display.value.uiStyle === 'essential'),
+)
+async function showHistory() {
+  const job = previewJob.value
+  if (!job) return
+  historyOpen.value = true
+  await nextTick()
+  const row = document.getElementById(`generation-task-${props.submitTarget}-${job.id}`)
+  row?.focus()
+  row?.scrollIntoView({ block: 'center' })
+}
 watch(previewJob, (value) => emit('preview', value), { immediate: true, deep: true })
 const cancelChoice = ref<string | null>(null)
 const stopChoice = ref<string | null>(null)
@@ -236,7 +256,7 @@ async function focusTask() {
   focusedJob.value = target.job
   const current = jobs.value.find((job) => job.id === target.job.id)
   if (!current) jobs.value = [target.job, ...jobs.value]
-  previewId.value = target.job.id
+  stage.select(target.job.id)
   historyOpen.value = true
   await nextTick()
   if (!panelActive || navigation?.target.value !== target) return
@@ -335,6 +355,7 @@ async function generate() {
       frozenSubmissionDescriptor(frozen),
       clearConfirmedSubmission,
     )
+    stage.select('')
     emit('submitted', receipt.id, frozen)
     await load()
   } catch (e) {
@@ -497,9 +518,15 @@ onBeforeUnmount(() => window.clearInterval(timer))
       ></Teleport
     >
     <div class="generation-statusbar"
-      ><strong v-if="textWorkbench && recent.length" class="recent-title"
-        ><UiIcon name="history" :size="16" />近期生成</strong
-      ><slot name="actions" /><div v-if="!$slots.actions && !textWorkbench"
+      ><strong v-if="showRecent" class="recent-title"
+        ><UiIcon name="history" :size="16" />近期生成
+        <small
+          v-if="!$slots.actions && !textWorkbench && jobs[0] && jobs[0].status !== 'completed'"
+          role="status"
+          >{{ labels[jobs[0].status] || jobs[0].status }}
+          {{ jobs[0].progress?.percent != null ? jobs[0].progress.percent + '%' : '' }}</small
+        ></strong
+      ><slot name="actions" /><div v-if="!$slots.actions && !textWorkbench && !showRecent"
         ><strong>{{ jobs[0] ? labels[jobs[0].status] || jobs[0].status : '尚未開始' }}</strong
         ><p>{{
           jobs[0]?.progress
@@ -513,7 +540,9 @@ onBeforeUnmount(() => window.clearInterval(timer))
               : '按下「生成」後，進度顯示在這裡。'
         }}</p></div
       ><label v-if="previewStage && jobs.length" class="stage-job-choice"
-        >舞台任務<select v-model="previewId"
+        >舞台任務<select
+          :value="previewId"
+          @change="stage.select(($event.target as HTMLSelectElement).value)"
           ><option value="">最近任務</option
           ><option v-for="job in jobs" :key="job.id" :value="job.id"
             >{{ job.id.slice(0, 8) }} · {{ labels[job.status] || job.status }}</option
@@ -526,26 +555,15 @@ onBeforeUnmount(() => window.clearInterval(timer))
         @click="historyOpen = !historyOpen"
         ><UiIcon name="queue" :size="16" />任務與歷史資訊</button
       >
-      <div
-        v-if="textWorkbench && recent.length"
-        class="recent-results"
-        role="group"
-        aria-label="近期生成"
-      >
-        <button
-          v-for="job in recent"
-          :key="job.id"
-          type="button"
-          :title="job.checkpoint + ' · ' + new Date(job.created_at).toLocaleString()"
-          :aria-label="'預覽任務 ' + job.id"
-          :aria-pressed="job.id === previewJob?.id"
-          @click="previewId = job.id"
-        >
-          <img v-if="recentPreviews.has(job.id)" :src="recentPreviews.get(job.id)" alt="" />
-          <template v-else><UiIcon name="gallery" :size="16" />{{ job.id.slice(0, 8) }}</template>
-        </button>
-      </div></div
-    >
+      <button
+        v-if="showRecent && display.value.uiStyle === 'essential'"
+        type="button"
+        class="text-button show-history"
+        @click="showHistory"
+        >查看全部 <UiIcon name="arrow" :size="14"
+      /></button>
+      <RecentResults v-if="showRecent" :jobs="recent" :active-id="previewJob?.id" />
+    </div>
     <details
       class="generation-records"
       :open="historyOpen"

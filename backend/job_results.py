@@ -41,6 +41,12 @@ def install(app, host):
                     index=index,
                     filename=source['filename'],
                     saved=bool(item),
+                    artwork_id=item['id'] if item else None,
+                    favorite=bool(item and item['favorite']),
+                    revision=item['revision'] if item else None,
+                    thumbnail_available=bool(
+                        item and (host.DATA / 'artworks' / (item['id'] + '.thumb.png')).is_file()
+                    ),
                     local_available=bool(item and local_path(item).is_file()),
                     width=item['width'] if item else None,
                     height=item['height'] if item else None,

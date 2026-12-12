@@ -120,6 +120,8 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
         raise ValueError('Empty and populated initial states are mutually exclusive')
     state = {'prompts': 0, 'uploads': 0, 'engine_requests': 0, 'mode': 'uncertain'}
     generated = {}
+    result_images = {}
+    result_keys = []
     audit = []
 
     def engine(request):
@@ -190,8 +192,11 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
         if request.url.path.startswith('/history/'):
             return httpx.Response(200, json={name: generated[name]} if name in generated else {})
         if request.url.path == '/view':
+            filename = request.url.params.get('filename', '')
             return httpx.Response(
-                200, content=raw.getvalue(), headers={'content-type': 'image/png'}
+                200,
+                content=result_images.get(filename, raw.getvalue()),
+                headers={'content-type': 'image/png'},
             )
         if state.get('krea2') and request.url.path.startswith('/object_info/'):
             from scripts.krea2_fixture import definitions
@@ -498,6 +503,63 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
     def conflict():
         value = gallery.get(context.DB, artwork['id'])
         gallery.organize(context.DB, artwork['id'], value['revision'], {'notes': 'another window'})
+        return {'ok': True}
+
+    @wrapper.post('/qa/studio-results')
+    def studio_results(multi: bool = False):
+        # Only the engine holds the pixels until the browser explicitly imports an output.
+        records = []
+        for index in range(9):
+            identifier = str(uuid4())
+            seed = str(2**64 - 1 - index)
+            model = f'canvas-{index}.safetensors'
+            workflow = workflows.build(
+                dict(
+                    checkpoint=model,
+                    prompt='canvas fixture',
+                    negative_prompt='',
+                    width=640,
+                    height=360,
+                    seed=seed,
+                    steps=20,
+                    cfg=7,
+                    sampler_name='euler',
+                    scheduler='normal',
+                    denoise=1,
+                )
+            )
+            jobs.reserve(context.DB, identifier, ENGINE, workflow, model)
+            result_keys.append(('job:' + identifier,))
+            images = []
+            for output in range(2 if multi and index == 8 else 1):
+                name = f'{identifier}-{output}.png'
+                size = (360, 640) if output else (640 + index * 8, 360)
+                image = Image.new('RGB', size, (54 + index * 18, 85 + output * 85, 128))
+                image.paste((250, 230, 190), (10, 10, 30 + index * 24, 70))
+                stream = io.BytesIO()
+                image.save(stream, 'PNG')
+                result_images[name] = stream.getvalue()
+                images.append(dict(filename=name, subfolder='', type='output'))
+            value = jobs.update(
+                context.DB,
+                identifier,
+                status='completed',
+                history={
+                    'status': {'completed': True, 'status_str': 'success'},
+                    'outputs': {'7': {'images': images}},
+                },
+            )
+            for source in gallery.outputs(value):
+                result_keys.append(('artwork:' + gallery.output_id(value, source),))
+            records.append(dict(id=identifier, seed=seed, model=model))
+        return records[::-1]
+
+    @wrapper.post('/qa/studio-results/reset')
+    def reset_studio_results():
+        with closing(sqlite3.connect(context.DB)) as db, db:
+            db.executemany('DELETE FROM settings WHERE key=?', result_keys)
+        result_keys.clear()
+        result_images.clear()
         return {'ok': True}
 
     @wrapper.post('/qa/artwork-set')
