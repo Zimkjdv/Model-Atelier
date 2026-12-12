@@ -68,6 +68,7 @@ test('workbench purposes, exact seed, cached forms and experiments navigation pr
   const before = (await (await request.get('/qa/state')).json()).prompts
   await page.goto('/#/studio/checkpoint')
   await page.locator('#draft-prompt').fill('retain my live workbench prompt')
+  await page.getByRole('button', { name: '完整模式' }).click()
   await page.getByRole('button', { name: '圖片重繪', exact: true }).click()
   await expect(page.locator('#checkpoint-workflow')).toHaveValue('image2image')
   await page.getByRole('button', { name: '文字創作', exact: true }).click()
@@ -371,6 +372,7 @@ test('model and asset handoff preserve live settings and never submit implicitly
       .getByRole('navigation')
       .getByRole('button', { name: '創作工作台', exact: true })
       .click()
+    await page.getByRole('button', { name: '完整模式' }).click()
     await page.getByRole('button', { name: '文字創作', exact: true }).click()
     await expect(page.locator('#draft-prompt')).toHaveValue('keep this when choosing a model')
     await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
@@ -666,6 +668,7 @@ test('workbench disclosures and preflight links keep the live draft and focus th
   const before = (await (await request.get('/qa/state')).json()).prompts
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/#/studio/checkpoint')
+  await page.getByRole('button', { name: '完整模式' }).click()
   await page.locator('#draft-prompt').fill('a watercolor landscape')
   const negative = page.locator('.studio-option > summary').filter({ hasText: '負面提示詞' })
   await negative.click()

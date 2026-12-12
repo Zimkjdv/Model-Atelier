@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import NegativePrompt from './NegativePrompt.vue'
+import CheckpointPicker from './CheckpointPicker.vue'
+import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
@@ -415,37 +418,64 @@ const preflightBlockers = computed(() => {
                   placeholder="描述編輯範圍內的新物件、動作或場景"
                 />
               </PromptConverter>
-              <label for="inpaint-checkpoint" class="studio-field-label"
-                ><UiIcon name="models" :size="15" />模型</label
-              ><select
-                v-field-error:checkpoint="fieldProblems.checkpoint"
-                id="inpaint-checkpoint"
-                v-model="form.checkpoint"
-                ><option value="">選擇模型</option
-                ><option
-                  v-if="form.checkpoint && !catalog?.models.some((m) => m.name === form.checkpoint)"
-                  :value="form.checkpoint"
-                  >{{ form.checkpoint }}（清單未確認）</option
-                ><option
-                  v-for="model in catalog?.models"
-                  :key="model.name"
-                  :value="model.name"
-                  :disabled="
-                    !model.listed || ['flux', 'sd3', 'other'].includes(model.architecture || '')
-                  "
-                  >{{ model.name
-                  }}{{
-                    !model.listed
-                      ? '（已不在清單）'
-                      : ['flux', 'sd3', 'other'].includes(model.architecture || '')
-                        ? '（此流程不支援）'
-                        : ''
-                  }}</option
-                ></select
+              <CheckpointPicker
+                input-id="inpaint-checkpoint"
+                :current="form.checkpoint"
+                :engine-url="form.engine_url"
+                :models="catalog?.engine_url === form.engine_url ? catalog.models : []"
+                require-registered
+                @select="form.checkpoint = $event"
+                ><select
+                  v-field-error:checkpoint="fieldProblems.checkpoint"
+                  id="inpaint-checkpoint"
+                  v-model="form.checkpoint"
+                  ><option value="">選擇模型</option
+                  ><option
+                    v-if="
+                      form.checkpoint && !catalog?.models.some((m) => m.name === form.checkpoint)
+                    "
+                    :value="form.checkpoint"
+                    >{{ form.checkpoint }}（清單未確認）</option
+                  ><option
+                    v-for="model in catalog?.models"
+                    :key="model.name"
+                    :value="model.name"
+                    :disabled="
+                      !model.listed || ['flux', 'sd3', 'other'].includes(model.architecture || '')
+                    "
+                    >{{ model.name
+                    }}{{
+                      !model.listed
+                        ? '（已不在清單）'
+                        : ['flux', 'sd3', 'other'].includes(model.architecture || '')
+                          ? '（此流程不支援）'
+                          : ''
+                    }}</option
+                  ></select
+                ></CheckpointPicker
               >
+              <NegativePrompt
+                input-id="inpaint-negative"
+                v-model="form.negative_prompt"
+                :error="fieldProblems.negative_prompt"
+              />
               <p class="size-summary"
                 >輸出尺寸：{{ form.width }} × {{ form.height }} 像素（可在進階設定調整）</p
-              ><details class="studio-advanced"
+              ><LoraControls
+                v-model="form.loras"
+                :engine-url="form.engine_url"
+                :checkpoint="form.checkpoint"
+                @blocked="loraBlock = $event"
+              />
+              <SamplingDrawer
+                :settings="form"
+                :capabilities="capabilities"
+                :refreshing="busy"
+                @refresh="load(true)"
+                v-model:seed="form.seed"
+                @apply="Object.assign(form, $event)"
+              />
+              <details class="studio-advanced"
                 ><summary>進階設定</summary><h2>原圖與生成設定</h2
                 ><label for="inpaint-title">名稱</label
                 ><input
@@ -453,7 +483,8 @@ const preflightBlockers = computed(() => {
                   id="inpaint-title"
                   v-model="form.title"
                   required
-                  maxlength="100" />
+                  maxlength="100"
+                />
 
                 <label for="inpaint-mask">已保存遮罩</label
                 ><select
@@ -483,13 +514,6 @@ const preflightBlockers = computed(() => {
                   Opt，需額外 head／patch 與節點；denoise 1，不組合
                   LoRA。切換不會生成或替換基底。</p
                 >
-                <label for="inpaint-negative">負面提示詞</label
-                ><textarea
-                  v-field-error:negative_prompt="fieldProblems.negative_prompt"
-                  id="inpaint-negative"
-                  v-model="form.negative_prompt"
-                  maxlength="20000"
-                  rows="3" />
                 <details class="custom-size"
                   ><summary>自訂像素尺寸</summary
                   ><div class="fields"
@@ -527,7 +551,8 @@ const preflightBlockers = computed(() => {
                   v-model="form.seed"
                   inputmode="numeric"
                   maxlength="20"
-                  pattern="[0-9]{1,20}" />
+                  pattern="[0-9]{1,20}"
+                />
                 <div class="fields"
                   ><label for="inpaint-steps"
                     >Steps<input
@@ -609,15 +634,8 @@ const preflightBlockers = computed(() => {
                   以上為編輯範圍。擴張供二值遮罩去噪使用；羽化只改最後灰階合成，原黑色範圍不擴散。0
                   保留二值行為；過大可能讓細小白色區域消失，不保證接縫改善。</p
                 >
-
-                <details class="advanced-controls"
-                  ><summary>LoRA 與有序組合</summary
-                  ><LoraControls
-                    v-model="form.loras"
-                    :engine-url="form.engine_url"
-                    :checkpoint="form.checkpoint"
-                    @blocked="loraBlock = $event" /></details
-              ></details> </fieldset></form
+              </details>
+            </fieldset></form
           ><StudioUtilityBar /><UnsavedChangesNotice
             :dirty="dirty"
             :saving="maskBusy"

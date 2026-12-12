@@ -545,8 +545,8 @@ onBeforeUnmount(() => {
         >
           恢復原請求
         </button>
-        <button v-else type="submit" class="primary" :disabled="!canGenerate">
-          <UiIcon name="play" /> 生成一張
+        <button v-else type="submit" class="primary" :disabled="!canGenerate" aria-keyshortcuts="Control+Enter">
+          <UiIcon name="play" /> 生成一張 <kbd aria-hidden="true">Ctrl + Enter</kbd>
         </button>
       </footer>
     </form>

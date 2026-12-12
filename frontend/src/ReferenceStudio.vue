@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import NegativePrompt from './NegativePrompt.vue'
+import CheckpointPicker from './CheckpointPicker.vue'
+import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
@@ -430,25 +433,39 @@ const preflightBlockers = computed(() => {
                   maxlength="20000"
                 />
               </PromptConverter>
-              <label for="reference-checkpoint" class="studio-field-label"
-                ><UiIcon name="models" :size="15" />模型 · SDXL</label
-              ><select
-                v-field-error:checkpoint="fieldProblems.checkpoint"
-                id="reference-checkpoint"
-                v-model="form.checkpoint"
-                ><option value="">選擇模型</option
-                ><option
-                  v-if="form.checkpoint && !catalog?.models.some((m) => m.name === form.checkpoint)"
-                  :value="form.checkpoint"
-                  >{{ form.checkpoint }}（清單未確認）</option
-                ><option
-                  v-for="m in catalog?.models"
-                  :key="m.name"
-                  :value="m.name"
-                  :disabled="!m.listed"
-                  >{{ m.name }}{{ m.listed ? '' : '（已不在清單）' }}</option
-                ></select
+              <CheckpointPicker
+                input-id="reference-checkpoint"
+                :current="form.checkpoint"
+                :engine-url="form.engine_url"
+                :models="catalog?.engine_url === form.engine_url ? catalog.models : []"
+                require-registered
+                @select="form.checkpoint = $event"
+                sdxl-only
+                ><select
+                  v-field-error:checkpoint="fieldProblems.checkpoint"
+                  id="reference-checkpoint"
+                  v-model="form.checkpoint"
+                  ><option value="">選擇模型</option
+                  ><option
+                    v-if="
+                      form.checkpoint && !catalog?.models.some((m) => m.name === form.checkpoint)
+                    "
+                    :value="form.checkpoint"
+                    >{{ form.checkpoint }}（清單未確認）</option
+                  ><option
+                    v-for="m in catalog?.models"
+                    :key="m.name"
+                    :value="m.name"
+                    :disabled="!m.listed"
+                    >{{ m.name }}{{ m.listed ? '' : '（已不在清單）' }}</option
+                  ></select
+                ></CheckpointPicker
               >
+              <NegativePrompt
+                input-id="reference-negative"
+                v-model="form.negative_prompt"
+                :error="fieldProblems.negative_prompt"
+              />
               <SizePresets
                 :family="profile?.architecture"
                 :width="form.width"
@@ -468,6 +485,14 @@ const preflightBlockers = computed(() => {
                 ><option value="style">畫風參考</option
                 ><option value="character">角色外觀參考</option></select
               >
+              <SamplingDrawer
+                :settings="form"
+                :capabilities="capabilities"
+                :refreshing="busy"
+                @refresh="load(true)"
+                v-model:seed="form.seed"
+                @apply="Object.assign(form, $event)"
+              />
               <details class="studio-advanced"
                 ><summary>進階設定</summary><h2>參考圖與生成設定</h2>
                 <label for="reference-title">名稱</label
@@ -549,14 +574,6 @@ const preflightBlockers = computed(() => {
                       step="any" /></label
                 ></div>
 
-                <label for="reference-negative">負面提示詞</label
-                ><textarea
-                  v-field-error:negative_prompt="fieldProblems.negative_prompt"
-                  id="reference-negative"
-                  v-model="form.negative_prompt"
-                  rows="3"
-                  maxlength="20000"
-                />
                 <details class="custom-size"
                   ><summary>自訂像素尺寸</summary
                   ><div class="fields"

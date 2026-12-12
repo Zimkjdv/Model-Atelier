@@ -9,6 +9,16 @@ export const presetFields = [
 ] as const
 export type PresetKey = typeof presetFields[number]['key']
 export type PresetSettings = Pick<CreationForm, PresetKey>
+export function comparePreset(current: PresetSettings, preset?: ModelPreset | null) {
+  return preset ? presetFields.map(field => ({
+    ...field, current: current[field.key], next: preset.settings[field.key],
+    changed: current[field.key] !== preset.settings[field.key],
+  })) : []
+}
+
+export function applyPreset(form: PresetSettings, settings: PresetSettings) {
+  for (const { key } of presetFields) Object.assign(form, { [key]: settings[key] })
+}
 export type ModelPreset = {
   id: string; name: string; description: string; validation: string
   reference: string; prompt_hint: string; settings: PresetSettings

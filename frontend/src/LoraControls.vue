@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import UiIcon from './UiIcon.vue'
+import { useStudioPreferences } from './studioPreferences'
+import { revealField } from './generationPreflight'
 import type { LoraSetting } from './creationSettings'
 import { architectureLabel } from './modelMetadata'
 
@@ -7,6 +10,8 @@ type Catalog = { engine_url: string; synced_at: string | null; sync_error: strin
   loras: { name: string; listed: boolean; version: string; architecture: string }[] }
 const props = defineProps<{ modelValue: LoraSetting[]; engineUrl: string; checkpoint: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: LoraSetting[]]; blocked: [reason: string] }>()
+const display = useStudioPreferences()
+const selector = ref<HTMLSelectElement>()
 const catalog = ref<Catalog | null>(null), busy = ref(false), error = ref('')
 const newName = ref('')
 const active = computed(() => props.modelValue.filter(item => item.enabled))
@@ -80,39 +85,49 @@ onBeforeUnmount(cancelRequests)
 </script>
 
 <template>
-  <section class="lora-controls" aria-labelledby="creation-lora-heading">
-    <div class="lora-heading"><h3 id="creation-lora-heading">LoRA 設定</h3><button type="button" class="secondary" :disabled="busy" @click="load">更新 LoRA 選項</button></div>
-    <p id="creation-lora-help" class="footnote">最多四個不同 LoRA，由上至下串接 MODEL 與 CLIP；順序會影響結果。選擇不載入權重；生成前逐個檢查登記架構、即時名稱與強度。文生圖可查看有序雜湊的歷史實測条件，畫面效果仍需依目前順序與強度確認。</p>
-    <p v-if="error" role="alert" class="notice warning">{{ error }}</p>
-    <p v-if="catalog?.sync_error" role="status" class="notice warning">{{ catalog.sync_error }} 選項為歷史快照。</p>
-    <label for="creation-lora">新增 LoRA</label>
-    <select id="creation-lora" v-model="newName" :disabled="busy || !catalog || modelValue.length >= 4" aria-describedby="creation-lora-help">
-      <option value="">選擇要加入的模型</option>
-      <option v-for="item in choices" :key="item.name" :value="item.name">{{ item.name }} · {{ item.version.trim() || '版本未知' }}</option>
-    </select>
-    <button type="button" class="secondary" :disabled="busy || !choices.some(item => item.name === newName) || modelValue.length >= 4" @click="add">加入 LoRA</button>
-    <p class="footnote" role="status">已選 {{ modelValue.length }} / 4 · 啟用 {{ active.length }} 個</p>
-    <p v-if="busy" role="status" class="footnote">正在讀取 LoRA 登記選項…</p>
-    <p v-else-if="catalog && !catalog.loras.some(item => item.listed)" class="footnote">最近清單沒有 LoRA；請先在模型庫同步。原選擇及強度仍保留。</p>
-    <article v-for="(chosen, index) in modelValue" :key="chosen.name" class="lora-item" :aria-label="`LoRA ${index + 1}：${chosen.name}`">
-      <h4>{{ index + 1 }}. {{ chosen.name }}</h4>
-      <p class="footnote">登記基礎架構：{{ architectureLabel(record(chosen.name)?.architecture) }} · 版本 {{ record(chosen.name)?.version.trim() || '未知' }}；不是權重驗證。{{ record(chosen.name)?.listed ? '' : '原設定，清單尚未確認。' }}</p>
-      <label class="lora-toggle"><input type="checkbox" :checked="chosen.enabled" :aria-label="`啟用 LoRA ${index + 1}`" @change="update(index, { enabled: ($event.target as HTMLInputElement).checked })">啟用此 LoRA</label>
-      <p v-if="chosen.enabled && assessmentBusy" role="status" class="footnote">正在比較登記架構…</p>
-      <p v-else-if="chosen.enabled" role="status" class="notice" :class="{ warning: comparison(chosen.name)?.status === 'incompatible' }">{{ assessmentError || (comparison(chosen.name) ? comparison(chosen.name)!.label + '：' + comparison(chosen.name)!.message : 'LoRA 架構未驗證；生成前由引擎再次檢查。') }}</p>
-      <div class="lora-strengths">
-        <label :for="`lora-model-strength-${index}`">模型強度<input :id="`lora-model-strength-${index}`" :aria-label="`LoRA ${index + 1} 模型強度`" :value="chosen.strength_model" type="number" min="-20" max="20" step="any" required aria-describedby="lora-strength-help" @input="update(index, { strength_model: ($event.target as HTMLInputElement).valueAsNumber })"></label>
-        <label :for="`lora-clip-strength-${index}`">CLIP 強度<input :id="`lora-clip-strength-${index}`" :aria-label="`LoRA ${index + 1} CLIP 強度`" :value="chosen.strength_clip" type="number" min="-20" max="20" step="any" required aria-describedby="lora-strength-help" @input="update(index, { strength_clip: ($event.target as HTMLInputElement).valueAsNumber })"></label>
-      </div>
-      <button type="button" class="secondary" :disabled="index === 0" :aria-label="`上移 LoRA ${index + 1}`" @click="move(index, -1)">上移</button>
-      <button type="button" class="secondary" :disabled="index === modelValue.length - 1" :aria-label="`下移 LoRA ${index + 1}`" @click="move(index, 1)">下移</button>
-      <button type="button" class="secondary" :aria-label="`移除 LoRA ${index + 1}`" @click="remove(index)">移除此 LoRA</button>
-    </article>
-    <p id="lora-strength-help" class="footnote">強度範圍 −20 至 20，允許負值及 0；停用保留設定且不進入流程，移除只清除此草稿的項目。</p>
-  </section>
+  <div class="lora-section">
+    <details class="advanced-controls studio-option">
+      <summary>
+        <span><UiIcon name="layers" :size="16" />LoRA 與有序組合</span>
+        <small>啟用 {{ active.length }} / {{ modelValue.length }}</small>
+      </summary>
+      <section class="lora-controls" aria-labelledby="creation-lora-heading">
+        <div class="lora-heading"><h2 id="creation-lora-heading">LoRA 設定</h2><button type="button" class="secondary" :disabled="busy" @click="load">更新 LoRA 選項</button></div>
+        <p id="creation-lora-help" class="footnote">最多四個不同 LoRA，由上至下串接 MODEL 與 CLIP；順序會影響結果。選擇不載入權重；生成前逐個檢查登記架構、即時名稱與強度。文生圖可查看有序雜湊的歷史實測条件，畫面效果仍需依目前順序與強度確認。</p>
+        <p v-if="error" role="alert" class="notice warning">{{ error }}</p>
+        <p v-if="catalog?.sync_error" role="status" class="notice warning">{{ catalog.sync_error }} 選項為歷史快照。</p>
+        <label for="creation-lora">新增 LoRA</label>
+        <select ref="selector" id="creation-lora" v-model="newName" :disabled="busy || !catalog || modelValue.length >= 4" aria-describedby="creation-lora-help">
+          <option value="">選擇要加入的模型</option>
+          <option v-for="item in choices" :key="item.name" :value="item.name">{{ item.name }} · {{ item.version.trim() || '版本未知' }}</option>
+        </select>
+        <button type="button" class="secondary" :disabled="busy || !choices.some(item => item.name === newName) || modelValue.length >= 4" @click="add">加入 LoRA</button>
+        <p class="footnote" role="status">已選 {{ modelValue.length }} / 4 · 啟用 {{ active.length }} 個</p>
+        <p v-if="busy" role="status" class="footnote">正在讀取 LoRA 登記選項…</p>
+        <p v-else-if="catalog && !catalog.loras.some(item => item.listed)" class="footnote">最近清單沒有 LoRA；請先在模型庫同步。原選擇及強度仍保留。</p>
+        <article v-for="(chosen, index) in modelValue" :key="chosen.name" class="lora-item" :aria-label="`LoRA ${index + 1}：${chosen.name}`">
+          <h3>{{ index + 1 }}. {{ chosen.name }}</h3>
+          <p class="footnote">登記基礎架構：{{ architectureLabel(record(chosen.name)?.architecture) }} · 版本 {{ record(chosen.name)?.version.trim() || '未知' }}；不是權重驗證。{{ record(chosen.name)?.listed ? '' : '原設定，清單尚未確認。' }}</p>
+          <label class="lora-toggle"><input type="checkbox" :checked="chosen.enabled" :aria-label="`啟用 LoRA ${index + 1}`" @change="update(index, { enabled: ($event.target as HTMLInputElement).checked })">啟用此 LoRA</label>
+          <p v-if="chosen.enabled && assessmentBusy" role="status" class="footnote">正在比較登記架構…</p>
+          <p v-else-if="chosen.enabled" role="status" class="notice" :class="{ warning: comparison(chosen.name)?.status === 'incompatible' }">{{ assessmentError || (comparison(chosen.name) ? comparison(chosen.name)!.label + '：' + comparison(chosen.name)!.message : 'LoRA 架構未驗證；生成前由引擎再次檢查。') }}</p>
+          <div class="lora-strengths">
+            <label :for="`lora-model-strength-${index}`">模型強度<input :id="`lora-model-strength-${index}`" :aria-label="`LoRA ${index + 1} 模型強度`" :value="chosen.strength_model" type="number" min="-20" max="20" step="any" required aria-describedby="lora-strength-help" @input="update(index, { strength_model: ($event.target as HTMLInputElement).valueAsNumber })"></label>
+            <label :for="`lora-clip-strength-${index}`">CLIP 強度<input :id="`lora-clip-strength-${index}`" :aria-label="`LoRA ${index + 1} CLIP 強度`" :value="chosen.strength_clip" type="number" min="-20" max="20" step="any" required aria-describedby="lora-strength-help" @input="update(index, { strength_clip: ($event.target as HTMLInputElement).valueAsNumber })"></label>
+          </div>
+          <button type="button" class="secondary" :disabled="index === 0" :aria-label="`上移 LoRA ${index + 1}`" @click="move(index, -1)">上移</button>
+          <button type="button" class="secondary" :disabled="index === modelValue.length - 1" :aria-label="`下移 LoRA ${index + 1}`" @click="move(index, 1)">下移</button>
+          <button type="button" class="secondary" :aria-label="`移除 LoRA ${index + 1}`" @click="remove(index)">移除此 LoRA</button>
+        </article>
+        <p id="lora-strength-help" class="footnote">強度範圍 −20 至 20，允許負值及 0；停用保留設定且不進入流程，移除只清除此草稿的項目。</p>
+      </section>
+    </details>
+    <button v-if="display.value.uiStyle === 'essential'" type="button" class="text-button add-lora"
+      :disabled="busy || modelValue.length >= 4" aria-label="新增 LoRA" @click="revealField(selector)">＋ 新增</button>
+  </div>
 </template>
 
 <style scoped>
-.lora-item{border:1px solid var(--border-control);border-radius:8px;padding:12px;margin:12px 0;min-width:0}.lora-item h4{font-size:12px;overflow-wrap:anywhere;margin:0}.lora-item button{margin:8px 8px 0 0;font-size:11px}
-.lora-controls{border-top:1px solid var(--border-control);margin-top:24px;padding-top:20px;min-width:0}.lora-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.lora-heading h3{margin:0;font-size:14px}.lora-heading button{font-size:11px;padding:8px 10px}.lora-controls label{display:block;font-size:12px;margin:16px 0 8px}.lora-controls select{width:100%;min-width:0;box-sizing:border-box;padding:12px}.lora-controls .lora-toggle{display:flex;gap:10px;align-items:center}.lora-toggle input{width:16px;flex-shrink:0}.lora-strengths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lora-strengths input{width:100%;min-width:0;box-sizing:border-box;padding:12px;margin-top:8px}.lora-controls p{overflow-wrap:anywhere}
+.lora-item{border:1px solid var(--border-control);border-radius:8px;padding:12px;margin:12px 0;min-width:0}.lora-item h3{font-size:12px;overflow-wrap:anywhere;margin:0}.lora-item button{margin:8px 8px 0 0;font-size:11px}
+.lora-controls{border-top:1px solid var(--border-control);margin-top:24px;padding-top:20px;min-width:0}.lora-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.lora-heading h2{margin:0;font-size:14px}.lora-heading button{font-size:11px;padding:8px 10px}.lora-controls label{display:block;font-size:12px;margin:16px 0 8px}.lora-controls select{width:100%;min-width:0;box-sizing:border-box;padding:12px}.lora-controls .lora-toggle{display:flex;gap:10px;align-items:center}.lora-toggle input{width:16px;flex-shrink:0}.lora-strengths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lora-strengths input{width:100%;min-width:0;box-sizing:border-box;padding:12px;margin-top:8px}.lora-controls p{overflow-wrap:anywhere}
 </style>

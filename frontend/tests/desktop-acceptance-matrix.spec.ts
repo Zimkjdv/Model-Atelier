@@ -73,6 +73,7 @@ test('five purpose icon shapes and sizes match the unchanged approved preview', 
   context,
 }) => {
   await page.goto('/#/studio/checkpoint')
+  await page.getByRole('button', { name: '完整模式' }).click()
   const ref = await context.newPage()
   await ref.goto(purposeIcons.href + '#studio')
   for (let i = 0; i < purposes.length; i++)
@@ -523,6 +524,7 @@ for (const [width, height] of dimensions) {
     const icons = await context.newPage()
     await icons.goto(purposeIcons.href + '#studio')
     await page.goto('/#/studio/checkpoint')
+    await page.getByRole('button', { name: '完整模式' }).click()
     const rows: unknown[] = []
     const workflow = page.getByRole('group', { name: '創作工作流程', exact: true })
     for (const [index, route, input] of [

@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import NegativePrompt from './NegativePrompt.vue'
+import CheckpointPicker from './CheckpointPicker.vue'
+import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import { presetEvidence } from './presetEvidence'
 import StudioUtilityBar from './StudioUtilityBar.vue'
-import { generationFieldProblems, vFieldError } from './generationPreflight'
+import { generationFieldProblems, randomSeedText, vFieldError } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
 import StudioPreview from './StudioPreview.vue'
 import type { Job as PreviewJob } from './jobEvents'
@@ -53,7 +56,7 @@ import type {
   GenerationFields,
 } from './creationSettings'
 import { architectureLabel } from './modelMetadata'
-import { presetFields, profileIdentity, validateProfile } from './modelProfiles'
+import { applyPreset, comparePreset, profileIdentity, validateProfile } from './modelProfiles'
 import type { ModelProfile } from './modelProfiles'
 import type { SimpleTransfer } from './simpleCreation'
 import { templateSelection, type TemplateSelection } from './templateContext'
@@ -221,16 +224,7 @@ const presetReferenceUrl = computed(() =>
       ? 'https://github.com/Zimkjdv/Model-Atelier/blob/main/docs/models/animagine-xl-4.0-opt.md'
       : '',
 )
-const presetRows = computed(() =>
-  matchingProfile.value?.preset
-    ? presetFields.map((field) => ({
-        ...field,
-        current: form[field.key],
-        next: matchingProfile.value!.preset!.settings[field.key],
-        changed: form[field.key] !== matchingProfile.value!.preset!.settings[field.key],
-      }))
-    : [],
-)
+const presetRows = computed(() => comparePreset(form, matchingProfile.value?.preset))
 
 const matchingCapabilities = computed(() =>
   capabilities.value?.engine_url === form.engine_url ? capabilities.value : null,
@@ -531,14 +525,7 @@ function confirmPreset() {
     message.value = '模型資料已變更，請重新確認預設參數。'
     return
   }
-  const settings = value.preset.settings
-  form.width = settings.width
-  form.height = settings.height
-  form.steps = settings.steps
-  form.cfg = settings.cfg
-  form.sampler_name = settings.sampler_name
-  form.scheduler = settings.scheduler
-  form.denoise = settings.denoise
+  applyPreset(form, value.preset.settings)
   presetChoice.value = null
   message.value = `已套用「${value.preset.name}」。請確認並保存草稿。`
 }
@@ -618,10 +605,6 @@ async function save(copy = false) {
     busy.value = false
     savingDraft.value = false
   }
-}
-function randomSeed() {
-  const bytes = crypto.getRandomValues(new Uint32Array(2))
-  form.seed = ((BigInt(bytes[0]!) << 32n) | BigInt(bytes[1]!)).toString()
 }
 onMounted(() => {
   void refresh()
@@ -833,30 +816,43 @@ function showSampling(field: 'sampler' | 'seed') {
                   :height="form.height"
                   @update:model-value="chooseImage"
                 />
-                <label for="draft-model" class="studio-field-label"
-                  ><UiIcon name="models" :size="15" />模型</label
-                ><select
-                  v-field-error:checkpoint="fieldProblems.checkpoint"
-                  id="draft-model"
-                  v-model="form.checkpoint"
-                  @change="draftVersion = ''"
-                  ><option value="">尚未選擇模型</option
-                  ><option
-                    v-if="form.checkpoint && !available.some((m) => m.name === form.checkpoint)"
-                    :value="form.checkpoint"
-                    >{{ form.checkpoint }}（目前清單未列出）</option
-                  ><option
-                    v-for="model in available"
-                    :key="model.name"
-                    :value="model.name"
-                    :disabled="['flux', 'sd3', 'other'].includes(model.architecture || '')"
-                    >{{ model.name
-                    }}{{
-                      ['flux', 'sd3', 'other'].includes(model.architecture || '')
-                        ? '（此流程不支援）'
-                        : ''
-                    }}</option
-                  ></select
+                <CheckpointPicker
+                  input-id="draft-model"
+                  :current="form.checkpoint"
+                  :engine-url="form.engine_url"
+                  :models="available"
+                  :parameters="isImage ? undefined : form"
+                  :require-registered="isImage"
+                  @select="
+                    (name, preset) => {
+                      if (form.checkpoint !== name) draftVersion = ''
+                      form.checkpoint = name
+                      if (preset) applyPreset(form, preset)
+                    }
+                  "
+                  ><select
+                    v-field-error:checkpoint="fieldProblems.checkpoint"
+                    id="draft-model"
+                    v-model="form.checkpoint"
+                    @change="draftVersion = ''"
+                    ><option value="">尚未選擇模型</option
+                    ><option
+                      v-if="form.checkpoint && !available.some((m) => m.name === form.checkpoint)"
+                      :value="form.checkpoint"
+                      >{{ form.checkpoint }}（目前清單未列出）</option
+                    ><option
+                      v-for="model in available"
+                      :key="model.name"
+                      :value="model.name"
+                      :disabled="['flux', 'sd3', 'other'].includes(model.architecture || '')"
+                      >{{ model.name
+                      }}{{
+                        ['flux', 'sd3', 'other'].includes(model.architecture || '')
+                          ? '（此流程不支援）'
+                          : ''
+                      }}</option
+                    ></select
+                  ></CheckpointPicker
                 >
 
                 <template v-if="editableWorkflow">
@@ -894,21 +890,12 @@ function showSampling(field: 'sampler' | 'seed') {
                     />
                   </PromptConverter>
                 </template>
-                <details v-show="editableWorkflow" class="studio-option"
-                  ><summary
-                    ><UiIcon name="minus" :size="16" />負面提示詞
-                    <small>{{ form.negative_prompt.trim() ? '已設定' : '未設定' }}</small></summary
-                  ><label for="draft-negative"
-                    >負面提示詞 <small>{{ form.negative_prompt.length }} / 20000</small></label
-                  ><textarea
-                    v-field-error:negative_prompt="fieldProblems.negative_prompt"
-                    id="draft-negative"
-                    v-model="form.negative_prompt"
-                    maxlength="20000"
-                    rows="3"
-                    placeholder="描述希望避免的畫面特徵…"
-                  ></textarea>
-                </details>
+                <NegativePrompt
+                  v-show="editableWorkflow"
+                  input-id="draft-negative"
+                  v-model="form.negative_prompt"
+                  :error="fieldProblems.negative_prompt"
+                />
                 <SizePresets
                   :family="matchingProfile?.architecture"
                   :width="form.width"
@@ -919,18 +906,24 @@ function showSampling(field: 'sampler' | 'seed') {
                       form.height = h
                     }
                   "
-                /><details class="advanced-controls studio-option"
-                  ><summary
-                    ><span><UiIcon name="layers" :size="16" />LoRA 與有序組合</span>
-                    <small>啟用 {{ activeLoraCount }} / {{ form.loras.length }}</small></summary
-                  ><LoraControls
-                    v-model="form.loras"
-                    :engine-url="form.engine_url"
-                    :checkpoint="form.checkpoint"
-                    @blocked="loraBlock = $event"
-                /></details>
-
-                <div v-if="editableWorkflow" class="sampling-links"
+                /><LoraControls
+                  v-model="form.loras"
+                  :engine-url="form.engine_url"
+                  :checkpoint="form.checkpoint"
+                  @blocked="loraBlock = $event"
+                />
+                <SamplingDrawer
+                  v-if="editableWorkflow"
+                  :settings="form"
+                  :capabilities="matchingCapabilities"
+                  v-model:seed="form.seed"
+                  @apply="Object.assign(form, $event)"
+                  @refresh="refreshCapabilities(true)"
+                  :refreshing="capabilityBusy"
+                />
+                <div
+                  v-if="editableWorkflow && display.value.uiStyle === 'advanced'"
+                  class="sampling-links"
                   ><button type="button" @click="showSampling('sampler')"
                     ><UiIcon name="sliders" :size="16" />取樣設定
                     <small>{{ form.steps }} 步 · CFG {{ form.cfg }}</small></button
@@ -1261,7 +1254,10 @@ function showSampling(field: 'sampler' | 'seed') {
                           inputmode="numeric"
                           pattern="[0-9]{1,20}"
                           required
-                        /><button type="button" class="secondary" @click="randomSeed"
+                        /><button
+                          type="button"
+                          class="secondary"
+                          @click="form.seed = randomSeedText()"
                           >隨機</button
                         ></div
                       ><p class="footnote"

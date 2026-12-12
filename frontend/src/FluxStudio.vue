@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
@@ -63,7 +64,12 @@ const props = defineProps<{
   purposeRequest?: { image: boolean; token: number } | null
   restoreRequest?: { artworkId: string; token: number } | null
 }>()
-const emit = defineEmits<{ models: []; assets: []; gallery: [id: string] }>()
+const emit = defineEmits<{
+  models: []
+  assets: []
+  gallery: [id: string]
+  purpose: [image: boolean]
+}>()
 watch(
   () => props.transferRequest,
   (value) => {
@@ -72,6 +78,11 @@ watch(
 )
 const showExtensions = ref(false),
   extensionsOpened = ref(false)
+const extensionImage = ref(false)
+watch(
+  () => showExtensions.value && extensionImage.value,
+  (image) => emit('purpose', image),
+)
 const extensionRestoration = ref<FluxExtensionRestoration | null>(null)
 function openExtensions() {
   extensionsOpened.value = true
@@ -406,6 +417,7 @@ const preflightBlockers = computed(() => {
       v-show="showExtensions"
       :restoration="extensionRestoration"
       :track-tasks="showExtensions"
+      @purpose="extensionImage = $event"
       :image-request="purposeRequest?.image ? purposeRequest.token : undefined"
       @models="emit('models')"
       @assets="emit('assets')"
@@ -475,6 +487,11 @@ const preflightBlockers = computed(() => {
                       form.height = h
                     }
                   "
+                />
+                <SamplingDrawer
+                  :settings="form"
+                  v-model:seed="form.seed"
+                  @apply="Object.assign(form, $event)"
                 />
                 <details class="studio-advanced"
                   ><summary>進階設定</summary><label for="flux-title">FLUX 草稿名稱</label
@@ -667,7 +684,7 @@ const preflightBlockers = computed(() => {
               :blockers="preflightBlockers"
               :field-problems="fieldProblems"
               :blocked-reason="block"
-              :disabled="busy || loading"
+              :disabled="busy || loading || !!pending"
               @busy="generationBusy = $event"
               @pending="generationPending = $event"
               @gallery="emit('gallery', $event)"

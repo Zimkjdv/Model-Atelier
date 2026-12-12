@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { outputPresets } from './outputPresets'
+import { revealField } from './generationPreflight'
+function customize(event: MouseEvent) {
+  revealField(
+    (event.currentTarget as HTMLElement)
+      .closest('form')
+      ?.querySelector<HTMLElement>('[data-preflight-field="width"]'),
+  )
+}
 const props = defineProps<{ width: number; height: number; family?: string; disabled?: boolean }>()
 const emit = defineEmits<{ select: [width: number, height: number] }>()
 const sizes = computed(() => {
@@ -39,6 +47,8 @@ const nearest = computed(() => {
     ><span
       >{{ width }} × {{ height }} 像素 · {{ ((width * height) / 1000000).toFixed(2) }} MP ·
       {{ nearest }}</span
-    ><small>可在進階設定自訂尺寸。</small></p
+    ><button type="button" class="text-button" :disabled="disabled" @click="customize"
+      >自訂尺寸</button
+    ></p
   >
 </template>

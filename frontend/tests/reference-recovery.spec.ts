@@ -108,6 +108,7 @@ for (const width of [1440, 390]) {
         await page.getByRole('button', { name: '草稿與設定交換', exact: true }).click()
         await page.locator('.reference-components').first().locator('summary').click()
         await expect(page.locator('.reference-components').first()).toContainText('fixture-r02')
+        await page.getByRole('button', { name: '完整模式' }).click()
         await page.getByRole('button', { name: '文字創作', exact: true }).click()
         await page.getByRole('button', { name: '風格參考', exact: true }).click()
         await expect(page.locator('#reference-prompt')).toHaveValue(

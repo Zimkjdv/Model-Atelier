@@ -439,6 +439,7 @@ test('a text recipe opens a new advanced studio without inheriting a previous re
 }) => {
   await register(request)
   await page.goto('/#/studio/flux')
+  await page.getByRole('button', { name: '完整模式' }).click()
   await page.getByRole('button', { name: '圖片重繪', exact: true }).click()
   await page.getByRole('tab', { name: '簡易創作', exact: true }).click()
   await page.getByRole('button', { name: '套用後修改', exact: true }).click()

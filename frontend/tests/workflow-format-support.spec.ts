@@ -94,6 +94,7 @@ for (const width of [1440, 390]) {
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
       ).toBe(true)
       await panel.screenshot({ path: info.outputPath('format-support.png') })
+      await page.getByRole('button', { name: '完整模式' }).click()
       await page
         .getByRole('button', {
           name: family === 'inpaint' ? '結構引導' : '局部修補',

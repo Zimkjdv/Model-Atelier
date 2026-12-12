@@ -1525,6 +1525,23 @@ html {
   gap: 4px;
   background: var(--bg);
 }
+#app .atelier-shell .workflow-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+#app .atelier-shell .workflow-menu select {
+  color: var(--ink);
+  background-color: var(--raised);
+  font-weight: 600;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+}
+#app .atelier-shell .workflow-menu .secondary {
+  gap: 6px;
+  font-size: 13px;
+}
 #app .atelier-shell .workflow-switch {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -3130,7 +3147,7 @@ html {
   margin: 22px 0;
 }
 #app .atelier-shell .workflow-hint {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.4;
   margin: 0;
 }
@@ -3330,6 +3347,12 @@ html {
   width: 100%;
   height: 100%;
   margin: 0;
+}
+#app .atelier-shell .studio-settings .size-summary .text-button {
+  font-size: 12px;
+  color: var(--accent);
+  padding: 2px 0;
+  min-height: 24px;
 }
 #app .atelier-shell .studio-settings .size-presets-label {
   color: var(--ink);
@@ -6442,5 +6465,154 @@ html {
   #app .atelier-shell .artwork-dialog .artwork-detail-tabs button {
     font-size: 12px;
     padding-inline: 2px;
+  }
+}
+
+#app .atelier-shell :is(.generation-submit, .krea-submit) .primary kbd {
+  line-height: 1.4;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 10%);
+  padding: 2px 6px;
+  margin-left: 5px;
+}
+#app .atelier-shell :is(.checkpoint-picker, .sampling-drawer) {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  padding: 22px;
+  box-shadow: 0 20px 80px #0004;
+}
+#app .atelier-shell :is(.sampling-drawer, .checkpoint-picker) > header {
+  padding: 0 0 14px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+}
+#app .atelier-shell .checkpoint-picker .picker-options button {
+  display: grid;
+  justify-content: start;
+}
+#app .atelier-shell .checkpoint-picker .picker-options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--asoft);
+}
+#app .atelier-shell .checkpoint-picker {
+  border-radius: 16px;
+}
+#app .atelier-shell :is(.checkpoint-picker, .sampling-drawer)::backdrop {
+  background: #08091899;
+}
+#app .atelier-shell .studio-settings .model-label label {
+  margin: 0;
+}
+#app .atelier-shell .studio-settings .model-choice :is(#draft-model, select) {
+  margin: 0;
+  min-width: 0;
+}
+#app .atelier-shell .studio-settings .model-thumb.secondary {
+  padding: 0;
+}
+#app .atelier-shell .studio-settings .quick-seed label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 10px;
+}
+#app .atelier-shell .studio-settings .sampling-drawer label {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+#app .atelier-shell .studio-settings .quick-seed button {
+  padding: 0;
+  flex: none;
+}
+#app .atelier-shell .studio-settings .quick-seed input[inputmode='numeric'] {
+  font-family: monospace;
+  font-size: 14px;
+  min-height: 36px;
+  padding-block: 5px;
+}
+#app .atelier-shell .studio-settings .lora-section {
+  position: relative;
+}
+#app .atelier-shell .studio-settings .add-lora {
+  position: absolute;
+  right: 22px;
+  top: 6px;
+}
+:root[data-ui='essential'] #app .atelier-shell .lora-section .studio-option summary small {
+  margin-right: 54px;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .studio-settings
+  .text-settings-scroll
+  .prompt-editor {
+  margin-bottom: 2px;
+}
+:root[data-ui='essential'] #app .atelier-shell .text-settings-scroll .size-presets button {
+  height: 54px;
+  padding-block: 5px;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .studio-settings
+  .text-settings-scroll
+  .size-presets-label {
+  margin-top: 2px;
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-submit .text-workbench-status {
+  margin-bottom: 0;
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-settings .studio-submit {
+  padding: 8px 0 12px;
+}
+#app .atelier-shell .studio-settings .model-label {
+  margin: 0 0 6px;
+}
+#app .atelier-shell .studio-settings :is(.model-label, .lora-section) .text-button {
+  color: var(--accent);
+  font-size: 12px;
+  padding: 2px;
+  min-height: 26px;
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-fields-scroll textarea[id$='-prompt'] {
+  min-height: 144px;
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-settings .studio-option {
+  margin-top: 4px;
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-settings .studio-option > summary {
+  min-height: 38px;
+  padding: 4px 0;
+}
+:root[data-ui='essential'] #app .atelier-shell .studio-settings .size-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 2px 0;
+}
+@media (min-width: 1001px) {
+  :root[data-ui='essential'] #app .atelier-shell .studio-content {
+    --studio-settings-top: 98px;
+  }
+  :root[data-ui='essential']
+    #app
+    .atelier-shell
+    .studio-content:has(.flux-mode-switch)
+    .studio-settings {
+    --studio-settings-top: 146px;
+  }
+  :root[data-ui='essential'] #app .atelier-shell .studio-content .flux-mode-switch {
+    top: calc(98px + var(--studio-image-hint-space));
   }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
@@ -46,7 +47,12 @@ const props = defineProps<{
   restoration?: Restoration | null
   trackTasks?: boolean
 }>()
-const emit = defineEmits<{ gallery: [id: string]; models: []; assets: [] }>()
+const emit = defineEmits<{
+  gallery: [id: string]
+  models: []
+  assets: []
+  purpose: [image: boolean]
+}>()
 const base = reactive({
   ...newFlux(),
   title: 'FLUX 附加流程',
@@ -262,6 +268,7 @@ watch(
   },
   { immediate: true },
 )
+watch(kind, (value) => emit('purpose', value === 'image'), { immediate: true })
 watch(
   kind,
   () => {
@@ -353,7 +360,13 @@ const preflightBlockers = computed(() => {
 
               <p class="size-presets-label">輸出尺寸</p
               ><p class="fixed-output-size">512 × 512 <small>固定實測配置</small></p
-              ><details class="studio-advanced"
+              ><SamplingDrawer
+                :settings="base"
+                v-model:seed="base.seed"
+                @apply="Object.assign(base, $event)"
+                fixed
+              />
+              <details class="studio-advanced"
                 ><summary>進階設定</summary
                 ><details class="studio-validation"
                   ><summary>固定配置與流程限制</summary

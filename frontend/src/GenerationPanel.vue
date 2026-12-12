@@ -484,13 +484,15 @@ onBeforeUnmount(() => window.clearInterval(timer))
         <button
           type="button"
           class="primary"
+          :aria-keyshortcuts="pending ? undefined : 'Control+Enter'"
           :disabled="
             busy || disabled || (!pending && (missingModel || !!blockedReason || hasFieldProblems))
           "
           @click="generate"
           ><UiIcon :name="pending ? 'refresh' : 'studio'" :size="20" /><span>{{
             busy ? '處理中…' : pending ? '恢復原提交請求' : '生成圖片'
-          }}</span></button
+          }}</span
+          ><kbd v-if="!pending" aria-hidden="true">Ctrl + Enter</kbd></button
         ></div
       ></Teleport
     >

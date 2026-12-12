@@ -44,6 +44,19 @@ export const fieldLabels: Record<string, string> = {
   feather_radius: '羽化半徑',
 }
 
+export function randomSeedText() {
+  return crypto.getRandomValues(new BigUint64Array(1))[0]!.toString()
+}
+
+export function seedProblem(value: unknown) {
+  if (
+    typeof value !== 'string' ||
+    !/^[0-9]{1,20}$/.test(value) ||
+    BigInt(value) > 18446744073709551615n
+  )
+    return '請輸入 0–18446744073709551615 的十進位整數；以文字保留完整精度。'
+}
+
 // Mirrors the common server input contract; workflow-specific validation remains in each studio.
 export function generationFieldProblems(input: object, limits: FieldLimits = {}): FieldProblems {
   const value = input as Record<string, unknown>,
@@ -85,12 +98,8 @@ export function generationFieldProblems(input: object, limits: FieldLimits = {})
     required('clip_vision_name')
   }
   if ('lora_name' in value) required('lora_name')
-  if (
-    typeof value.seed !== 'string' ||
-    !/^[0-9]{1,20}$/.test(value.seed) ||
-    BigInt(value.seed) > 18446744073709551615n
-  )
-    errors.seed = '請輸入 0–18446744073709551615 的十進位整數；以文字保留完整精度。'
+  const seedError = seedProblem(value.seed)
+  if (seedError) errors.seed = seedError
   for (const key of ['width', 'height']) {
     const number = value[key],
       multiple = flux ? 16 : 8
@@ -215,7 +224,10 @@ export function focusPreflightField(submitTarget: string | undefined, key: strin
   const root = submitTarget
     ? document.querySelector(submitTarget)?.closest('.studio-settings')
     : null
-  const element = root?.querySelector<HTMLElement>('[data-preflight-field="' + key + '"]')
+  revealField(root?.querySelector<HTMLElement>('[data-preflight-field="' + key + '"]'))
+}
+
+export function revealField(element?: HTMLElement | null) {
   if (!element) return
   let parent = element.parentElement
   while (parent) {

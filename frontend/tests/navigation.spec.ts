@@ -9,6 +9,7 @@ for (const [mode, label, input] of [
   await expect(page.locator(input)).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('button', { name: '創作工作台' })).toHaveAttribute('aria-current', 'page')
   await expect(page.locator('main')).toBeFocused()
+  await page.getByRole('button', { name: '完整模式' }).click()
   await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByLabel('提交能力狀態')).toBeVisible()
   await page.reload()

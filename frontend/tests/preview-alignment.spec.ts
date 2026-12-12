@@ -302,6 +302,7 @@ for (const [width, height] of [
       route.fulfill({ json: { items: [], next_cursor: null } }),
     )
     await page.goto('/#/studio/checkpoint')
+    await page.getByRole('button', { name: '完整模式' }).click()
     await aligned(page.locator('.studio-settings'), ref.locator('.config'))
     // Production keeps five workflow buttons and a dedicated prompt toolbar.
     const prompt = await box(page.locator('#draft-prompt'))

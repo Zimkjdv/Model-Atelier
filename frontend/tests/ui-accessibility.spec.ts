@@ -500,6 +500,7 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/#/studio/checkpoint')
     await page.waitForLoadState('networkidle')
+    await enter(page.getByRole('button', { name: '完整模式' }))
     await enter(page.getByRole('button', { name: '圖片重繪', exact: true }))
     await page.locator('#image-asset').selectOption(state.asset_id)
     await enter(page.getByRole('button', { name: '草稿與設定交換', exact: true }))

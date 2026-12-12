@@ -131,8 +131,7 @@ function transferSimple(
   if (!navigate('創作工作台', family)) return
   if (family === 'krea2') krea2RestoreRequest.value = null
   const image = 'checkpoint' in settings && settings.workflow_mode === 'image2image'
-  imagePurpose.value = image
-  purposeRequest.value = { image, token: Date.now() }
+  if (family === 'flux' || family === 'checkpoint') requestPurpose(family, image)
   simpleTransfer.value = { settings, templateSelection, token: ++simpleTransferToken }
 }
 let restoreToken = 0
@@ -232,7 +231,43 @@ async function save() {
     if (alive) connectionAction.value = null
   }
 }
+let composing = false
+function trackComposition(event: CompositionEvent) {
+  composing = event.type === 'compositionstart'
+}
+function generateShortcut(event: KeyboardEvent) {
+  if (
+    page.value !== '創作工作台' ||
+    event.defaultPrevented ||
+    event.key !== 'Enter' ||
+    !event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey ||
+    event.metaKey
+  )
+    return
+  event.preventDefault()
+  if (
+    event.repeat ||
+    composing ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    drawerOpen.value ||
+    document.querySelector('dialog[open], [aria-modal="true"], .preset-confirm')
+  )
+    return
+  // Only the foreground editor can submit. FLUX keeps its other editor mounted.
+  const actions = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(
+      '.studio-content button[aria-keyshortcuts="Control+Enter"]',
+    ),
+  ).filter((button) => button.getClientRects().length && !button.matches(':disabled'))
+  if (actions.length === 1) actions[0]!.click()
+}
 onMounted(async () => {
+  window.addEventListener('keydown', generateShortcut)
+  window.addEventListener('compositionstart', trackComposition)
+  window.addEventListener('compositionend', trackComposition)
   const epoch = settingsEpoch
   try {
     const value = await api<{ comfy_url: string }>('settings')
@@ -252,6 +287,9 @@ onMounted(async () => {
   }, 15000)
 })
 onUnmounted(() => {
+  window.removeEventListener('keydown', generateShortcut)
+  window.removeEventListener('compositionstart', trackComposition)
+  window.removeEventListener('compositionend', trackComposition)
   alive = false
   ++settingsEpoch
   refreshRequests.dispose()
@@ -323,11 +361,46 @@ const settingsItems = [
   { id: 'privacy', icon: 'shield', label: '資料與隱私' },
   { id: 'diagnostics', icon: 'monitor', label: '診斷' },
 ]
-const purposeRequest = ref<{ image: boolean; token: number } | null>(null)
-const imagePurpose = ref(false)
-const hasImagePurpose = computed(
-  () => (studioMode.value === 'checkpoint' || studioMode.value === 'flux') && imagePurpose.value,
+type PurposeFamily = 'checkpoint' | 'flux'
+const purposeRequests = reactive<Partial<Record<PurposeFamily, { image: boolean; token: number }>>>(
+  {},
 )
+const imagePurposes = reactive({ checkpoint: false, flux: false })
+let purposeToken = 0
+function requestPurpose(family: PurposeFamily, image: boolean) {
+  imagePurposes[family] = image
+  purposeRequests[family] = { image, token: ++purposeToken }
+}
+const hasImagePurpose = computed(() => {
+  const mode = studioMode.value
+  return (mode === 'checkpoint' || mode === 'flux') && imagePurposes[mode]
+})
+const purposes = [
+  { id: 'text', label: '文字創作', icon: 'text' },
+  { id: 'image', label: '圖片重繪', icon: 'redraw' },
+  { id: 'inpaint', label: '局部修補', icon: 'inpaint' },
+  { id: 'control', label: '結構引導', icon: 'control' },
+  { id: 'reference', label: '風格參考', icon: 'reference' },
+] as const
+type Purpose = (typeof purposes)[number]['id']
+const currentPurpose = computed(() => {
+  const mode = studioMode.value
+  return mode === 'inpaint' || mode === 'control' || mode === 'reference'
+    ? mode
+    : hasImagePurpose.value
+      ? 'image'
+      : 'text'
+})
+function switchesFamily(id: Purpose) {
+  return (
+    id !== 'text' &&
+    (studioMode.value === 'krea2' || (studioMode.value === 'flux' && id !== 'image'))
+  )
+}
+function switchWorkflow(id: Purpose) {
+  if (id === 'text' || id === 'image') selectPurpose(id === 'image')
+  else navigate('創作工作台', id)
+}
 const workflowHints = {
   inpaint: '只修改選定的區域。',
   control: '依照參考圖的結構創作。',
@@ -336,6 +409,8 @@ const workflowHints = {
 const workflowHint = computed(() => {
   const mode = studioMode.value
   if (mode === 'inpaint' || mode === 'control' || mode === 'reference') return workflowHints[mode]
+  if (mode === 'krea2') return 'Krea 2 僅支援文字創作，其餘流程轉至 Checkpoint。'
+  if (mode === 'flux') return 'FLUX 僅支援文字與重繪，其餘流程轉至 Checkpoint。'
   return hasImagePurpose.value ? '以一張圖片作為創作起點。' : ''
 })
 const modelRequest = ref<{ name: string; engineUrl: string; token: number } | null>(null)
@@ -356,21 +431,13 @@ function useAsset(id: string, purpose: string) {
   assetRequest.value = { id, purpose, token: Date.now() }
 }
 function selectPurpose(image: boolean) {
-  imagePurpose.value = image
-  purposeRequest.value = { image, token: Date.now() }
-  navigate(
-    '創作工作台',
-    studioMode.value === 'krea2' && !image
-      ? 'krea2'
-      : studioMode.value === 'flux'
-        ? 'flux'
-        : 'checkpoint',
-  )
+  if (studioMode.value === 'krea2' && !image) return
+  const family = studioMode.value === 'flux' ? 'flux' : 'checkpoint'
+  if (navigate('創作工作台', family)) requestPurpose(family, image)
 }
 function openFluxImage() {
   if (!navigate('創作工作台', 'flux')) return
-  imagePurpose.value = true
-  purposeRequest.value = { image: true, token: Date.now() }
+  requestPurpose('flux', true)
 }
 function openConnection() {
   settingsTab.value = 'connection'
@@ -474,7 +541,8 @@ async function testConnection() {
         class="content"
         :class="{
           'studio-content': page === '創作工作台',
-          'studio-image-purpose': page === '創作工作台' && hasImagePurpose,
+          'studio-image-purpose':
+            page === '創作工作台' && (hasImagePurpose || studioMode === 'flux'),
           'krea-content': page === '創作工作台' && studioMode === 'krea2',
           'simple-content': page === '創作工作台' && studioMode === 'simple',
           'system-content': page === '系統資訊',
@@ -494,29 +562,31 @@ async function testConnection() {
         <p v-if="routeNotice" class="notice" role="status">{{ routeNotice }}</p>
         <template v-if="page === '創作工作台' && studioMode !== 'simple'"
           ><div class="studio-navigation"
-            ><div class="workflow-switch" role="group" aria-label="創作工作流程"
-              ><button
-                :aria-pressed="
-                  studioMode === 'krea2' ||
-                  ((studioMode === 'checkpoint' || studioMode === 'flux') && !imagePurpose)
-                "
-                @click="selectPurpose(false)"
-                ><UiIcon name="text" />文字創作</button
-              ><button :aria-pressed="hasImagePurpose" @click="selectPurpose(true)"
-                ><UiIcon name="redraw" />圖片重繪</button
-              ><button
-                :aria-pressed="studioMode === 'inpaint'"
-                @click="navigate('創作工作台', 'inpaint')"
-                ><UiIcon name="inpaint" />局部修補</button
-              ><button
-                :aria-pressed="studioMode === 'control'"
-                @click="navigate('創作工作台', 'control')"
-                ><UiIcon name="control" />結構引導</button
-              ><button
-                :aria-pressed="studioMode === 'reference'"
-                @click="navigate('創作工作台', 'reference')"
-                ><UiIcon name="reference" />風格參考</button
-              ></div
+            ><div v-if="display.value.uiStyle === 'essential'" class="workflow-menu">
+              <select
+                aria-label="創作工作流程"
+                :value="currentPurpose"
+                @change="switchWorkflow(($event.target as HTMLSelectElement).value as Purpose)"
+              >
+                <option v-for="item in purposes" :key="item.id" :value="item.id"
+                  >{{ item.label
+                  }}{{ switchesFamily(item.id) ? '（轉至 Checkpoint）' : '' }}</option
+                >
+              </select>
+              <button class="secondary" @click="selectCreationMode('simple')"
+                ><UiIcon name="layers" :size="16" />起始配方</button
+              >
+            </div>
+            <div v-else class="workflow-switch" role="group" aria-label="創作工作流程">
+              <button
+                v-for="item in purposes"
+                :key="item.id"
+                :aria-pressed="currentPurpose === item.id"
+                :title="switchesFamily(item.id) ? '此架構不支援，轉至 Checkpoint' : undefined"
+                @click="switchWorkflow(item.id)"
+              >
+                <UiIcon :name="item.icon" />{{ item.label }}
+              </button></div
             ><div
               v-if="studioMode === 'checkpoint' || studioMode === 'flux' || studioMode === 'krea2'"
               class="architecture-switch"
@@ -563,8 +633,8 @@ async function testConnection() {
               (page === '創作工作台' && studioMode === 'checkpoint') || page === '實驗比較'
             "
             :workspace="page === '實驗比較' ? 'experiments' : 'studio'"
-            :purpose-request="purposeRequest"
-            @purpose="imagePurpose = $event"
+            :purpose-request="purposeRequests.checkpoint"
+            @purpose="imagePurposes.checkpoint = $event"
             :asset-request="assetRequest?.purpose === 'unspecified' ? assetRequest : null"
             :model-request="modelRequest"
             :restore-request="restoreRequest"
@@ -578,7 +648,8 @@ async function testConnection() {
             :transfer-request="
               transferRequest?.family === 'flux' ? transferRequest.token : undefined
             "
-            :purpose-request="purposeRequest"
+            :purpose-request="purposeRequests.flux"
+            @purpose="imagePurposes.flux = $event"
             v-else-if="page === '創作工作台' && studioMode === 'flux'"
             :restore-request="fluxRestoreRequest"
             @models="navigate('模型庫')"

@@ -74,7 +74,11 @@ E05 的 `measurements.continuous_resources` 為選填的新任務觀察欄位。
 
 ### 介面風格、主題與創作方式
 
-頂欄主題按鈕旁與「設定 → 外觀與語言」共用[介面風格切換](../../frontend/src/UiStyleSwitch.vue)。根元素的 `data-ui` 反映簡潔（`essential`）或完整（`advanced`）模式，`data-theme` 反映深淺主題。切換風格不導覽、不重建工作區，也不改變創作方式。現階段風格差異涵蓋共用頁首、背景與裝置資訊排列，各工作區的功能配置見 [UX05–UX13](../planning/roadmap.md#ux05)。
+頂欄主題按鈕旁與「設定 → 外觀與語言」共用[介面風格切換](../../frontend/src/UiStyleSwitch.vue)。根元素的 `data-ui` 反映簡潔（`essential`）或完整（`advanced`）模式，`data-theme` 反映深淺主題。切換風格不導覽、不重建工作區，也不改變創作方式。進階工作台在簡潔模式使用流程選單，完整模式保留五個流程按鈕。選擇 FLUX 或 Krea 2 不支援的流程時，介面會說明原因並切換到對應的 Checkpoint 流程。
+
+[圖文選模](../../frontend/src/CheckpointPicker.vue)以目前引擎的清單為準，只有架構與 SHA256 均符合內建範例時才顯示對應縮圖。原選單只更換模型。文生圖另可先比對參數再選「套用模型與預設」，僅更新寬、高、步數、CFG、取樣器、排程器與 denoise。[取樣側欄](../../frontend/src/SamplingDrawer.vue)在套用前獨立保留變更，Seed 以十進位字串寫回原表單。
+
+工作台的 `Ctrl + Enter` 只會按下目前可見且可用的生成按鈕。按鍵重複、輸入法組字、開啟對話框或任務抽屜時不提交。恢復待確認請求必須明確按下恢復按鈕。
 
 [顯示偏好](../../frontend/src/studioPreferences.ts)沿用瀏覽器的 `atelier-display-preferences-v2`，新增 `uiStyle`。原有的 `advanced` 布林值只控制 Checkpoint 進階設定的展開狀態。讀取時優先沿用已選風格，沒有風格欄位的有效 v2、舊版 `atelier-studio-display-v1` 展開偏好，或只有有效創作方式的舊瀏覽器採完整模式。新使用者預設簡潔模式，首次記住創作方式時一併保存這個預設，避免下次誤判為升級。
 

@@ -86,6 +86,7 @@ test('image settings and utility entries preserve values while text mode clears 
 }) => {
   const state = await (await request.get('/qa/state')).json()
   await page.goto('/#/studio/checkpoint')
+  await page.getByRole('button', { name: '完整模式' }).click()
   await page.getByRole('button', { name: '圖片重繪', exact: true }).click()
   await page.locator('#image-asset').selectOption(state.asset_id)
   await page.locator('#draft-model').selectOption('demo.safetensors')

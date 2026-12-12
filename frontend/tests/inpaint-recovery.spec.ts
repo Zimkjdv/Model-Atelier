@@ -47,6 +47,7 @@ async function prepare(page: Page, request: APIRequestContext) {
   await page.locator('#inpaint-checkpoint').selectOption('demo.safetensors')
   await expect(page.locator('#inpaint-source')).toBeEnabled()
   await page.locator('#inpaint-source').selectOption(before.asset_id)
+  await page.locator('.studio-option > summary', { hasText: '負面提示詞' }).click()
   await page.locator('.studio-advanced > summary').click()
   await page.locator('#inpaint-mask').selectOption(before.mask_asset_id)
   await page.locator('.custom-size > summary').click()
