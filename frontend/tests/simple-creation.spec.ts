@@ -203,7 +203,7 @@ test('Krea 2 recipe checks prerequisites, recovers the original request and pres
 
     await page.getByRole('button', { name: '帶到進階工作台', exact: true }).click()
     await expect(page).toHaveURL(/#\/studio\/krea2$/)
-    await expect(page.getByLabel('提示詞')).toHaveValue(description)
+    await expect(page.getByRole('textbox', { name: '實際生成提示詞' })).toHaveValue(description)
     await expect(page.getByLabel('固定 seed')).toHaveValue('594361197674106')
     await expect(page.getByLabel('比例與尺寸')).toHaveValue('1024×1280')
     expect((await (await request.get('/qa/state')).json()).prompts).toBe(before + 1)

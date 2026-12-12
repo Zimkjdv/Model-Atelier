@@ -27,7 +27,7 @@ test('cached text studio keeps its full form when source handoff is cancelled', 
   page.once('dialog', (event) => event.accept())
   await card.getByRole('button', { name: '用於創作', exact: true }).click()
   await expect(page.locator('#checkpoint-workflow')).toHaveValue('image2image')
-  await expect(page.locator('#image-asset')).toHaveValue(source.id)
+  await expect(page.locator('#image-asset')).toHaveJSProperty('value', source.id)
   await expect(page.locator('#draft-prompt')).toHaveValue('keep my text creation settings')
   expect((await (await request.get('/qa/state')).json()).prompts).toBe(state.prompts)
 })
@@ -75,7 +75,7 @@ for (const style of ['簡潔模式', '完整模式'])
         }
         await dialog.getByRole('button', { name, exact: true }).click()
         await expect(page).toHaveURL(new RegExp('#/studio/' + route))
-        await expect(page.locator(field)).toHaveValue(id)
+        await expect(page.locator(field)).toHaveJSProperty('value', id)
         if (role)
           await expect(
             page.locator(route === 'flux' ? '#flux-extension-kind' : '#reference-mode'),

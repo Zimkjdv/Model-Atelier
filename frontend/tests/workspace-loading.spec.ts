@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { expect, test, type Page } from '@playwright/test'
 
 function scripts(page: Page) {
@@ -130,7 +131,7 @@ test('the task drawer locates its original job on the first studio load', async 
   const source = await page.context().newPage()
   await request.post('/qa/engine/uncertain')
   await source.goto('/#/studio/checkpoint')
-  await source.locator('#draft-model').selectOption('demo.safetensors')
+  await chooseCheckpoint(source, 'demo.safetensors')
   await source.locator('#draft-prompt').fill('Locate this task in a new tab')
   const submitted = source.waitForResponse(
     (response) =>

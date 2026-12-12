@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import StudioUtilityBar from './StudioUtilityBar.vue'
+import PromptConverter from './PromptConverter.vue'
+import StudioArchitecture from './StudioArchitecture.vue'
+import { useStudioPreferences } from './studioPreferences'
+const display = useStudioPreferences()
 import StudioPreview from './StudioPreview.vue'
 import RecentResults from './RecentResults.vue'
 import { provideResultStage } from './resultStage'
@@ -209,6 +214,17 @@ function applySimpleRequest() {
   notice.value = '簡易配方已帶入 Krea 2 工作台。'
 }
 
+function resetForm() {
+  restores.cancel()
+  restoredToken = props.restoreRequest?.token || 0
+  apply(newKrea2(engine.value), '', true)
+  randomSeed.value = true
+  error.value = ''
+  notice.value = '已還原 Krea 2 文字創作設定。'
+}
+function newDraft() {
+  if (confirmReplace()) resetForm()
+}
 function chooseDraft(event: Event) {
   const select = event.target as HTMLSelectElement
   const selected = drafts.value.find((item) => item.id === select.value)
@@ -405,16 +421,24 @@ onBeforeUnmount(() => {
         role="region"
         aria-label="Krea 2 設定"
       >
-        <h2>Krea 2 Turbo</h2>
-        <label class="krea-field">
-          提示詞
+        <h2 :class="{ 'sr-only': display.value.uiStyle === 'essential' }">Krea 2 Turbo</h2>
+        <StudioArchitecture model="Krea 2 Turbo" detail="Krea 2 · 僅文字創作 · 固定取樣" />
+        <PromptConverter
+          editor-id="krea-prompt"
+          :current-prompt="form.prompt"
+          :context-key="JSON.stringify([form.engine_url, form.workflow_id, draftId])"
+          :disabled="busy || !!pending"
+          @apply="form.prompt = $event"
+        >
           <textarea
+            id="krea-prompt"
+            aria-describedby="krea-prompt-hint"
             v-model="form.prompt"
             rows="7"
             maxlength="20000"
             placeholder="描述主體、構圖、光線或畫風"
           />
-        </label>
+        </PromptConverter>
         <div class="krea-row">
           <label class="krea-field">
             比例與尺寸
@@ -447,20 +471,34 @@ onBeforeUnmount(() => {
           />
           <span v-if="!seedValid" class="muted">請輸入 0 至 18446744073709551615。</span>
         </label>
-        <details v-if="workflow" class="krea-details">
+        <StudioUtilityBar
+          v-if="display.value.uiStyle === 'essential'"
+          draft-label="Krea 2 草稿"
+          scope="Krea 2 的提示詞、比例、尺寸、Seed 模式與數值、名稱及配方關聯"
+          :locked="busy || !!pending"
+          @reset="resetForm"
+        />
+        <details class="krea-details studio-validation">
           <summary>取樣與模型元件</summary>
-          <p>
-            {{ workflow.sampling.steps }} 步 · CFG {{ workflow.sampling.cfg }} ·
-            {{ workflow.sampling.sampler_name }}／{{ workflow.sampling.scheduler }}
-          </p>
-          <ul>
-            <li v-for="component in workflow.components" :key="component.name">
-              {{ component.name }}
-            </li>
-          </ul>
+          <p>僅支援文字創作，取樣與元件固定。實際可用性依目前引擎回報。</p>
+          <template v-if="workflow">
+            <p>
+              {{ workflow.sampling.steps }} 步 · CFG {{ workflow.sampling.cfg }} ·
+              {{ workflow.sampling.sampler_name }}／{{ workflow.sampling.scheduler }}
+            </p>
+            <ul>
+              <li v-for="component in workflow.components" :key="component.name">
+                {{ component.name }}
+              </li>
+            </ul> </template
+          ><p v-else>尚未取得 Krea 2 流程資料。</p>
         </details>
-        <details class="krea-details">
+        <details class="krea-details krea-drafts">
           <summary>草稿</summary>
+          <p>此流程可保存及載入本機草稿，尚不支援一般設定交換。</p>
+          <button type="button" class="secondary" :disabled="busy || !!pending" @click="newDraft"
+            >新建 Krea 2 草稿</button
+          >
           <label class="krea-field">草稿標題<input v-model="form.title" maxlength="100" /></label>
           <label v-if="drafts.length" class="krea-field">
             載入草稿

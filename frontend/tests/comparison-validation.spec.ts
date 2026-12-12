@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
 import type { CreationForm } from '../src/creationSettings'
-import { expandDetails, loadCheckpointDraft } from './checkpoint-studio'
+import { chooseCheckpoint, expandDetails, loadCheckpointDraft } from './checkpoint-studio'
 
 const planner = (page: Page) => page.locator('.experiment-planner')
 const stack = (page: Page) => page.getByRole('region', { name: '有序 LoRA 組合實測紀錄' })
@@ -63,7 +63,10 @@ async function checkForm(page: Page, settings: CreationForm) {
     scheduler: 'scheduler',
     denoise: 'denoise',
   }))
-    await expect(page.locator('#' + id)).toHaveValue(String(settings[key as keyof CreationForm]))
+    await expect(page.locator('#' + id)).toHaveJSProperty(
+      'value',
+      String(settings[key as keyof CreationForm]),
+    )
   const rows = page.locator('.lora-item')
   await expect(rows).toHaveCount(settings.loras.length)
   for (const [index, lora] of settings.loras.entries()) {
@@ -256,7 +259,7 @@ for (const width of [1440, 390]) {
       const receipts = []
       for (const model of data.models) {
         await page.goto('/#/studio/checkpoint')
-        await page.locator('#draft-model').selectOption(model)
+        await chooseCheckpoint(page, model)
         await page.goto('/#/experiments')
         const result = await preview(page)
         expect(result.status).toBe(200)

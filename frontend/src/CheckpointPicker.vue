@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onDeactivated, onUnmounted, ref, watch } from 'vue'
+import StudioArchitecture from './StudioArchitecture.vue'
+import { vFieldError } from './generationPreflight'
 import { api } from './apiClient'
 import { architectureLabel } from './modelMetadata'
 import {
@@ -17,6 +19,8 @@ import UiIcon from './UiIcon.vue'
 
 const props = defineProps<{
   inputId: string
+  fieldError?: string
+  requiredModel?: string
   engineUrl: string
   models: ListedModel[]
   current: string
@@ -38,8 +42,22 @@ const error = ref('')
 const onlyFavorites = ref(false)
 const identity = (model: ListedModel) => modelKey(props.engineUrl, 'checkpoint', model)
 const broken = ref(new Set<string>())
-const selected = computed(() => props.models.find((model) => model.name === props.current))
-const choice = computed(() => props.models.find((model) => model.name === candidate.value))
+const duplicateNames = computed(() => {
+  const names = new Set<string>()
+  const duplicates = new Set<string>()
+  for (const model of props.models) {
+    if (!model.listed) continue
+    if (names.has(model.name)) duplicates.add(model.name)
+    names.add(model.name)
+  }
+  return duplicates
+})
+const selected = computed(() =>
+  duplicateNames.value.has(props.current)
+    ? undefined
+    : props.models.find((model) => model.name === props.current && model.listed),
+)
+const choice = computed(() => props.models.find((model) => identity(model) === candidate.value))
 const matches = computed(() =>
   props.models.filter(
     (model) =>
@@ -57,6 +75,9 @@ function preview(model?: ListedModel) {
 }
 function reason(model: ListedModel) {
   if (!model.listed) return '已不在引擎清單'
+  if (duplicateNames.value.has(model.name)) return '同名模型無法辨識，請先確認引擎清單'
+  if (props.requiredModel && model.name !== props.requiredModel)
+    return '此流程限定 ' + props.requiredModel
   if (props.sdxlOnly && model.architecture !== 'sdxl') return '此流程需要 SDXL'
   if (props.requireRegistered && !['sd1', 'sdxl'].includes(model.architecture || ''))
     return '需要登記 SD 1.x 或 SDXL'
@@ -69,7 +90,7 @@ async function inspect(model?: ListedModel) {
   profile.value = null
   error.value = ''
   loading.value = false
-  candidate.value = model?.name ?? ''
+  candidate.value = model ? identity(model) : ''
   if (!model || reason(model) || !props.parameters) return
   loading.value = true
   try {
@@ -108,39 +129,61 @@ const canSelect = computed(
 )
 function confirm(withPreset: boolean) {
   if (!canSelect.value || (withPreset && !profile.value?.preset)) return
-  emit('select', candidate.value, withPreset ? profile.value?.preset?.settings : undefined)
+  emit('select', choice.value!.name, withPreset ? profile.value?.preset?.settings : undefined)
   close()
 }
-watch(() => [props.engineUrl, props.current, props.models], close)
+watch([() => props.engineUrl, () => props.current, () => props.models, compact], close)
 onDeactivated(close)
 onUnmounted(readProfile.dispose)
 </script>
 <template>
-  <div class="model-label">
-    <label :for="inputId" class="studio-field-label"
-      ><UiIcon name="models" :size="15" />模型{{ sdxlOnly ? ' · SDXL' : '' }}</label
-    >
-    <button v-if="compact" type="button" class="text-button" aria-haspopup="dialog" @click="open">{{
-      parameters ? '圖文選模與預設' : '圖文選模'
-    }}</button>
-  </div>
-  <div :class="{ 'model-choice': compact }">
+  <div v-if="compact" class="model-card-field">
     <button
-      v-if="compact"
+      v-field-error:checkpoint="fieldError"
+      :id="inputId"
       type="button"
-      class="model-thumb secondary"
+      class="secondary studio-model-card model-choice"
       aria-haspopup="dialog"
-      aria-label="瀏覽模型縮圖"
+      :value="current"
+      :title="current || '尚未選擇模型'"
       @click="open"
     >
-      <img
-        v-if="preview(selected)"
-        :src="preview(selected)"
-        alt=""
-        @error="broken.add(preview(selected)!)"
-      />
-      <UiIcon v-else name="models" :size="22" />
+      <span class="model-thumb">
+        <img
+          v-if="preview(selected)"
+          :src="preview(selected)"
+          alt=""
+          @error="broken.add(preview(selected)!)"
+        />
+        <UiIcon v-else name="models" :size="22" />
+      </span>
+      <span
+        >{{ current || '選擇模型' }}
+        <small
+          >Checkpoint ·
+          {{
+            selected
+              ? reason(selected) || architectureLabel(selected.architecture)
+              : current
+                ? duplicateNames.has(current)
+                  ? '同名模型，請核對來源'
+                  : '清單未確認'
+                : sdxlOnly
+                  ? '限定 SDXL'
+                  : 'SD 1.x／SDXL'
+          }}
+          · {{ parameters ? '圖文選模與預設' : '圖文選模' }}</small
+        >
+      </span>
+      <UiIcon name="arrow" :size="16" />
     </button>
+  </div>
+  <div v-else>
+    <div class="model-label">
+      <label :for="inputId" class="studio-field-label"
+        ><UiIcon name="models" :size="15" />模型{{ sdxlOnly ? ' · SDXL' : '' }}</label
+      >
+    </div>
     <slot />
   </div>
   <dialog
@@ -153,6 +196,16 @@ onUnmounted(readProfile.dispose)
     <header
       ><h2>選擇模型</h2><button type="button" class="secondary" @click="close">取消</button></header
     >
+    <StudioArchitecture embedded @leave="close" />
+    <p class="footnote"
+      >來源引擎 {{ engineUrl || '尚未連線' }} ·
+      {{
+        parameters
+          ? '預設只在確認後套用。'
+          : (sdxlOnly ? '限 SDXL' : '需登記 SD 1.x 或 SDXL') +
+            '，僅更換模型，保留尺寸、取樣與素材。'
+      }}</p
+    >
     <input
       v-model="query"
       aria-label="搜尋模型"
@@ -161,14 +214,17 @@ onUnmounted(readProfile.dispose)
       autofocus
       @keydown.enter.prevent
     />
-    <label><input type="checkbox" v-model="onlyFavorites" />只看常用模型</label>
+    <label class="favorites-only"
+      ><input type="checkbox" v-model="onlyFavorites" />只看常用模型</label
+    >
     <div class="picker-options">
       <button
-        v-for="model in matches"
-        :key="model.name"
+        v-for="(model, index) in matches"
+        :key="duplicateNames.has(model.name) ? identity(model) + index : identity(model)"
+        :value="model.name"
         type="button"
         class="secondary"
-        :aria-pressed="candidate === model.name"
+        :aria-pressed="candidate === identity(model)"
         :disabled="!!reason(model)"
         @click="inspect(model)"
       >
@@ -181,13 +237,17 @@ onUnmounted(readProfile.dispose)
         <UiIcon v-else name="models" :size="32" />
         <span
           >{{ mark(identity(model)).favorite ? '★ ' : '' }}{{ model.name
-          }}<small>{{ reason(model) || architectureLabel(model.architecture) }}</small></span
+          }}<small>{{ reason(model) || architectureLabel(model.architecture) }}</small>
+          <small v-if="model.sha256">SHA256 · {{ model.sha256.slice(0, 12) }}</small></span
         >
       </button>
       <p v-if="!matches.length">{{
         models.length ? '沒有相符的模型。' : '引擎清單沒有模型，請先在模型庫同步。'
       }}</p>
     </div>
+    <p v-if="current && !selected" class="notice warning"
+      >目前的模型「{{ current }}」無法在此引擎唯一確認，請重新選擇。</p
+    >
     <p v-if="loading" role="status">讀取模型預設…</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <template v-else-if="profile?.preset && canSelect">
@@ -232,20 +292,14 @@ footer {
   gap: 8px;
   align-items: center;
 }
-.model-choice {
+.model-thumb {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.model-choice :deep(.field-error) {
-  grid-column: 1/-1;
-}
-.model-thumb.secondary {
-  width: 42px;
-  height: 42px;
+  place-items: center;
+  background: var(--asoft);
+  color: var(--accent);
+  border-radius: 8px;
+  width: 44px;
+  height: 44px;
   overflow: hidden;
 }
 .model-thumb img {
@@ -258,15 +312,32 @@ footer {
   max-height: 90dvh;
   overflow: auto;
 }
+#app .atelier-shell .checkpoint-picker .favorites-only {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+#app .atelier-shell .favorites-only input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+#app .checkpoint-picker > header {
+  height: auto;
+  padding: 0 0 10px;
+}
 .checkpoint-picker[open] {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 }
 .picker-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 8px;
-  max-height: 32vh;
+  grid-auto-rows: max-content;
+  max-height: 28vh;
   overflow: auto;
   padding: 3px;
 }

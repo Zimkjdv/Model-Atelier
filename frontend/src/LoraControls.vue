@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import UiIcon from './UiIcon.vue'
 import { useStudioPreferences } from './studioPreferences'
-import { revealField } from './generationPreflight'
 import type { LoraSetting } from './creationSettings'
 import { architectureLabel } from './modelMetadata'
 
@@ -12,6 +11,30 @@ const props = defineProps<{ modelValue: LoraSetting[]; engineUrl: string; checkp
 const emit = defineEmits<{ 'update:modelValue': [value: LoraSetting[]]; blocked: [reason: string] }>()
 const display = useStudioPreferences()
 const selector = ref<HTMLSelectElement>()
+const details = ref<HTMLDetailsElement>()
+const panel = ref<HTMLElement>()
+const original = ref<LoraSetting[] | null>(null)
+let wasOpen = false
+async function edit(index?: number) {
+  if (!details.value) return
+  wasOpen = details.value.open
+  details.value.open = true
+  original.value = props.modelValue.map(item => ({ ...item }))
+  await nextTick()
+  if (!(panel.value instanceof HTMLDialogElement)) return
+  panel.value.showModal()
+  const target = index === undefined ? selector.value : panel.value.querySelector<HTMLElement>('#lora-model-strength-' + index)
+  target?.focus()
+}
+function close(cancel = false) {
+  if (!original.value) return
+  if (cancel) emit('update:modelValue', original.value)
+  if (panel.value instanceof HTMLDialogElement) panel.value.close()
+  original.value = null
+  newName.value = ''
+  if (details.value) details.value.open = wasOpen
+}
+onDeactivated(() => close(true))
 const catalog = ref<Catalog | null>(null), busy = ref(false), error = ref('')
 const newName = ref('')
 const active = computed(() => props.modelValue.filter(item => item.enabled))
@@ -86,12 +109,16 @@ onBeforeUnmount(cancelRequests)
 
 <template>
   <div class="lora-section">
-    <details class="advanced-controls studio-option">
+    <details ref="details" class="advanced-controls studio-option">
       <summary>
         <span><UiIcon name="layers" :size="16" />LoRA 與有序組合</span>
         <small>啟用 {{ active.length }} / {{ modelValue.length }}</small>
       </summary>
-      <section class="lora-controls" aria-labelledby="creation-lora-heading">
+      <component :is="original ? 'dialog' : 'section'" ref="panel" class="lora-controls studio-dialog" aria-labelledby="creation-lora-heading" @cancel.prevent="close(true)">
+        <div v-if="original" class="lora-actions">
+          <button type="button" class="secondary" @click="close(true)">取消</button>
+          <button type="button" class="primary" @click="close()">完成編輯</button>
+        </div>
         <div class="lora-heading"><h2 id="creation-lora-heading">LoRA 設定</h2><button type="button" class="secondary" :disabled="busy" @click="load">更新 LoRA 選項</button></div>
         <p id="creation-lora-help" class="footnote">最多四個不同 LoRA，由上至下串接 MODEL 與 CLIP；順序會影響結果。選擇不載入權重；生成前逐個檢查登記架構、即時名稱與強度。文生圖可查看有序雜湊的歷史實測条件，畫面效果仍需依目前順序與強度確認。</p>
         <p v-if="error" role="alert" class="notice warning">{{ error }}</p>
@@ -120,14 +147,29 @@ onBeforeUnmount(cancelRequests)
           <button type="button" class="secondary" :aria-label="`移除 LoRA ${index + 1}`" @click="remove(index)">移除此 LoRA</button>
         </article>
         <p id="lora-strength-help" class="footnote">強度範圍 −20 至 20，允許負值及 0；停用保留設定且不進入流程，移除只清除此草稿的項目。</p>
-      </section>
+      </component>
     </details>
     <button v-if="display.value.uiStyle === 'essential'" type="button" class="text-button add-lora"
-      :disabled="busy || modelValue.length >= 4" aria-label="新增 LoRA" @click="revealField(selector)">＋ 新增</button>
+      :disabled="busy || modelValue.length >= 4" aria-label="新增 LoRA" aria-haspopup="dialog" @click="edit()">＋ 新增</button>
+    <div v-if="display.value.uiStyle === 'essential' && modelValue.length" class="lora-summary">
+      <button v-for="(chosen, index) in modelValue" :key="chosen.name" type="button" class="secondary"
+        :aria-label="'編輯 LoRA ' + (index + 1) + ' ' + chosen.name" aria-haspopup="dialog" @click="edit(index)">
+        <span>{{ index+1 }}. {{ chosen.name }}</span>
+        <small>{{ chosen.enabled ? '模型 ' + chosen.strength_model + ' · CLIP ' + chosen.strength_clip : '停用' }}</small>
+        <UiIcon name="edit" :size="14"/>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
+#app .atelier-shell dialog.lora-controls {width:min(630px,94vw);max-height:88dvh;overflow:auto;padding:0 18px 18px;margin:auto}
+.lora-actions {display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;padding:12px 0;background:var(--panel);z-index:1}
+.lora-summary {display:grid;gap:4px;padding:4px 0}
+#app .lora-summary button {display:grid;grid-template-columns:minmax(0,1fr) auto auto;text-align:left;gap:8px;font-size:12px}
+.lora-summary span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lora-summary small {color:var(--ink2)}
+
 .lora-item{border:1px solid var(--border-control);border-radius:8px;padding:12px;margin:12px 0;min-width:0}.lora-item h3{font-size:12px;overflow-wrap:anywhere;margin:0}.lora-item button{margin:8px 8px 0 0;font-size:11px}
 .lora-controls{border-top:1px solid var(--border-control);margin-top:24px;padding-top:20px;min-width:0}.lora-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.lora-heading h2{margin:0;font-size:14px}.lora-heading button{font-size:11px;padding:8px 10px}.lora-controls label{display:block;font-size:12px;margin:16px 0 8px}.lora-controls select{width:100%;min-width:0;box-sizing:border-box;padding:12px}.lora-controls .lora-toggle{display:flex;gap:10px;align-items:center}.lora-toggle input{width:16px;flex-shrink:0}.lora-strengths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lora-strengths input{width:100%;min-width:0;box-sizing:border-box;padding:12px;margin-top:8px}.lora-controls p{overflow-wrap:anywhere}
 </style>

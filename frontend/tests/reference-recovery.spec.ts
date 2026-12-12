@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
@@ -30,7 +31,7 @@ async function prepare(page: Page, request: APIRequestContext) {
     await expect(page.locator('#reference-metadata-component')).toBeEnabled()
   }
   await page.locator('.studio-advanced > summary').click()
-  await page.locator('#reference-checkpoint').selectOption('demo.safetensors')
+  await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#reference-source')).toBeEnabled()
   await page.locator('#reference-source').selectOption(before.asset_id)
   await page.locator('#reference-ipadapter').selectOption('plus.safetensors')

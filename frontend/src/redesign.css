@@ -1527,9 +1527,73 @@ html {
 }
 #app .atelier-shell .workflow-menu {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  container-type: inline-size;
 }
+.workflow-choice {
+  position: relative;
+  min-width: 0;
+}
+.workflow-choice > svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  pointer-events: none;
+}
+#app .atelier-shell .workflow-menu .workflow-choice select {
+  width: 100%;
+  padding-left: 34px;
+  font-size: 13px;
+}
+#app .atelier-shell .workflow-menu .recipe-shortcut {
+  padding: 0 8px;
+  min-height: 36px;
+}
+@container (max-width: 357px) {
+  .recipe-shortcut span {
+    display: none;
+  }
+}
+#app .atelier-shell button.studio-model-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 12px 8px 8px;
+  margin: 0 0 12px;
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  background: var(--raised);
+}
+#app .atelier-shell .studio-model-card:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.studio-model-card > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.studio-model-card small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink2);
+  margin-top: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio-model-card > svg {
+  justify-self: center;
+  color: var(--accent);
+}
+
 #app .atelier-shell .workflow-menu select {
   color: var(--ink);
   background-color: var(--raised);
@@ -6449,7 +6513,7 @@ html {
   padding: 2px 6px;
   margin-left: 5px;
 }
-#app .atelier-shell :is(.checkpoint-picker, .sampling-drawer) {
+#app .atelier-shell :is(.checkpoint-picker, .sampling-drawer, dialog.studio-dialog) {
   color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line2);
@@ -6470,10 +6534,11 @@ html {
   border-color: var(--accent);
   background: var(--asoft);
 }
-#app .atelier-shell .checkpoint-picker {
+#app .atelier-shell :is(.checkpoint-picker, dialog.studio-dialog) {
+  padding: clamp(14px, 3vw, 22px);
   border-radius: 16px;
 }
-#app .atelier-shell :is(.checkpoint-picker, .sampling-drawer)::backdrop {
+#app .atelier-shell :is(.checkpoint-picker, .sampling-drawer, dialog.studio-dialog)::backdrop {
   background: #08091899;
 }
 #app .atelier-shell .studio-settings .model-label label {
@@ -6553,9 +6618,6 @@ html {
   padding: 2px;
   min-height: 26px;
 }
-:root[data-ui='essential'] #app .atelier-shell .studio-fields-scroll textarea[id$='-prompt'] {
-  min-height: 144px;
-}
 :root[data-ui='essential'] #app .atelier-shell .studio-settings .studio-option {
   margin-top: 4px;
 }
@@ -6573,17 +6635,17 @@ html {
 }
 @media (min-width: 1001px) {
   :root[data-ui='essential'] #app .atelier-shell .studio-content {
-    --studio-settings-top: 98px;
+    --studio-settings-top: 66px;
   }
   :root[data-ui='essential']
     #app
     .atelier-shell
     .studio-content:has(.flux-mode-switch)
     .studio-settings {
-    --studio-settings-top: 146px;
+    --studio-settings-top: 114px;
   }
   :root[data-ui='essential'] #app .atelier-shell .studio-content .flux-mode-switch {
-    top: calc(98px + var(--studio-image-hint-space));
+    top: calc(66px + var(--studio-image-hint-space));
   }
 }
 
@@ -7295,4 +7357,32 @@ html {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+:root[data-ui='essential'] #app .studio-fields-scroll:has(> .studio-tools[open]) {
+  display: flex;
+  flex-direction: column;
+}
+:root[data-ui='essential'] #app .studio-fields-scroll:has(> .studio-tools[open]) > * {
+  flex-shrink: 0;
+}
+:root[data-ui='essential'] #app .studio-fields-scroll > .studio-tools[open] {
+  order: -1;
+  margin: 0 0 12px;
+}
+:root[data-ui='essential'] #app .studio-fields-scroll > .notice {
+  order: -2;
+}
+#app .atelier-shell .draft-shortcuts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#app .atelier-shell .draft-shortcuts label {
+  width: 100%;
+  margin: 0;
+}
+#app .atelier-shell .draft-shortcuts select {
+  width: 100%;
 }

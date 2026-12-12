@@ -32,7 +32,16 @@ const props = defineProps<{
   apply: (value: SpecializedDocument, saved: boolean, experiment?: ExperimentLoad) => boolean
   saved: () => void
 }>()
-const emit = defineEmits<{ detach: []; gallery: [jobId: string] }>()
+const emit = defineEmits<{ create: []; detach: []; gallery: [jobId: string] }>()
+defineExpose({ busy: computed(() => busy.value), clearDraft })
+function clearDraft() {
+  currentDraft.value = null
+  loadedDocument.value = null
+  importPreview.value = null
+  draftId.value = ''
+  preview.value = null
+  status.value = error.value = ''
+}
 const uid = useId()
 const base = 'specialized/'
 const drafts = ref<SpecializedDraft[]>([])
@@ -390,6 +399,7 @@ function applyVariant(variant: ExperimentVariant) {
     <p class="footnote">目前流程 {{ workflowId }}</p>
     <fieldset :disabled="busy || disabled">
       <legend>專用草稿</legend>
+      <button type="button" @click="emit('create')">新建專用草稿</button>
       <label :for="uid + '-draft'">已保存草稿</label>
       <select :id="uid + '-draft'" v-model="draftId">
         <option value="">選擇草稿</option>

@@ -1,3 +1,4 @@
+import { chooseCheckpoint, switchArchitecture } from './checkpoint-studio'
 import { test, expect } from '@playwright/test'
 
 for (const [mode, label, input] of [
@@ -21,7 +22,7 @@ test('history retains forms, focuses content, rejects malformed URL and skip lin
   const before = (await (await request.get('/qa/state')).json()).prompts
   await page.goto('/#/studio/checkpoint')
   await page.locator('#draft-prompt').fill('history keeps this form')
-  await page.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true }).click()
+  await switchArchitecture(page, 'FLUX.1 [schnell]')
   await page.locator('#flux-prompt').fill('separate flux form')
   await page.getByRole('button', { name: '參考素材', exact: true }).click()
   await page.goBack()
@@ -81,13 +82,13 @@ for (const width of [1440, 1280]) test(`${width}px: first connection, model, exp
     await expect(page.getByRole('button', { name: '✓ 偏好模型', exact: true })).toBeDisabled()
     await page.getByRole('button', { name: '創作工作台', exact: true }).click()
     await page.getByRole('tab', { name: '進階工作台', exact: true }).click()
-    await page.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true }).click()
+    await switchArchitecture(page, 'FLUX.1 [schnell]')
     await expect(page.getByLabel('提交能力狀態')).toContainText('尚缺必要條件')
     await page.getByRole('button', { name: '相容性與實測', exact: true }).click()
     await expect(page.locator('.studio-validation')).toContainText('512×512／4 步')
-    await page.getByRole('button', { name: 'Checkpoint／SDXL', exact: true }).click()
+    await switchArchitecture(page, 'Checkpoint／SDXL')
     await page.locator('#draft-prompt').fill('explicit fixture generation ' + width)
-    await page.locator('#draft-model').selectOption('demo.safetensors')
+    await chooseCheckpoint(page, 'demo.safetensors')
     await expect(page.getByLabel('提交能力狀態')).toContainText('表單預檢可提交')
     const submitted = page.waitForResponse(response => response.url().endsWith('/api/generate') && response.request().method() === 'POST')
     await page.getByRole('button', { name: '生成圖片', exact: true }).click()

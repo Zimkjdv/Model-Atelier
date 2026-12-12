@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStudioPreferences } from './studioPreferences'
 import { computed } from 'vue'
 import { outputPresets } from './outputPresets'
 import { revealField } from './generationPreflight'
@@ -16,21 +17,15 @@ const sizes = computed(() => {
   return presets.length ? presets : outputPresets('sdxl')
 })
 const labels = ['1:1', '3:4', '4:3', '16:9']
-const nearest = computed(() => {
-  const ratio = props.width / props.height
-  return labels.reduce((best, label) => {
-    const number = (value: string) => {
-      const [w, h] = value.split(':').map(Number)
-      return w! / h!
-    }
-    return Math.abs(Math.log(ratio / number(label))) < Math.abs(Math.log(ratio / number(best)))
-      ? label
-      : best
-  })
-})
+const display = useStudioPreferences()
+const compact = computed(() => display.value.uiStyle === 'essential')
+const preset = computed(() =>
+  sizes.value.findIndex(([w, h]) => props.width === w && props.height === h),
+)
 </script>
 <template>
-  <p class="size-presets-label">輸出尺寸</p
+  <p class="size-presets-label"
+    >輸出尺寸<small v-if="compact">{{ width }} × {{ height }} 像素</small></p
   ><div class="size-presets" role="group" aria-label="輸出尺寸比例"
     ><button
       v-for="(size, i) in sizes"
@@ -45,10 +40,25 @@ const nearest = computed(() => {
     ></div
   ><p class="size-summary"
     ><span
-      >{{ width }} × {{ height }} 像素 · {{ ((width * height) / 1000000).toFixed(2) }} MP ·
-      {{ nearest }}</span
+      ><template v-if="!compact">{{ width }} × {{ height }} 像素 · </template>
+      {{ ((width * height) / 1000000).toFixed(2) }} MP ·
+      {{ preset === -1 ? '自訂' : labels[preset] }}</span
     ><button type="button" class="text-button" :disabled="disabled" @click="customize"
       >自訂尺寸</button
     ></p
   >
 </template>
+<style scoped>
+.size-presets-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.size-presets-label small {
+  font-size: 12px;
+  color: var(--ink2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+</style>

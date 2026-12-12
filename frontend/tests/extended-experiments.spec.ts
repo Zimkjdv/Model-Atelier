@@ -123,10 +123,16 @@ for (const width of [1440, 390]) {
         await expect(page).toHaveURL(/#\/studio\/checkpoint$/)
         const link = page.getByRole('region', { name: '目前比較組關聯' })
         await expect(link).toContainText('variant-2')
-        await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+        await expect(page.locator('#draft-model')).toHaveJSProperty(
+          'value',
+          'alternate.safetensors',
+        )
         await link.getByRole('button', { name: /解除比較關聯/ }).click()
         await expect(link).toHaveCount(0)
-        await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+        await expect(page.locator('#draft-model')).toHaveJSProperty(
+          'value',
+          'alternate.safetensors',
+        )
         await page.goto('/#/experiments')
         await load(1).click()
         await expect(page).toHaveURL(/#\/studio\/checkpoint$/)

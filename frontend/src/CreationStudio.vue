@@ -5,6 +5,7 @@ import CheckpointPicker from './CheckpointPicker.vue'
 import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import { presetEvidence } from './presetEvidence'
+import DraftShortcuts from './DraftShortcuts.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, randomSeedText, vFieldError } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
@@ -25,6 +26,7 @@ import {
   onMounted,
   reactive,
   ref,
+  shallowRef,
   watch,
 } from 'vue'
 import GenerationPanel from './GenerationPanel.vue'
@@ -36,6 +38,7 @@ import ModelValidation from './ModelValidation.vue'
 import LoraValidation from './LoraValidation.vue'
 import StackValidation from './StackValidation.vue'
 import GenerationAdvice from './GenerationAdvice.vue'
+import AssetPicker from './AssetPicker.vue'
 import ImageInput from './ImageInput.vue'
 import ReferenceSnapshot from './ReferenceSnapshot.vue'
 import RuntimeSnapshot from './RuntimeSnapshot.vue'
@@ -110,20 +113,6 @@ watch(
   () => form.workflow_mode,
   (value) => emit('purpose', value === 'image2image'),
 )
-onMounted(() => {
-  if (props.purposeRequest) {
-    form.workflow_mode = props.purposeRequest.image ? 'image2image' : 'text2image'
-    changeWorkflow()
-  }
-})
-watch(
-  () => props.purposeRequest,
-  (request) => {
-    if (!request) return
-    form.workflow_mode = request.image ? 'image2image' : 'text2image'
-    changeWorkflow()
-  },
-)
 const experimentLoad = ref<ExperimentLoad | null>(null),
   generationBusy = ref(false),
   generationPending = ref(false)
@@ -175,7 +164,30 @@ const dirty = computed(
     JSON.stringify(sourceTemplate.value) !== savedTemplate.value,
 )
 const savingDraft = ref(false)
-useUnsavedChanges(dirty, savingDraft)
+// The two Checkpoint editors share lists, history and submission recovery, not draft identity.
+function captureEditor() {
+  return {
+    form: {
+      ...form,
+      reference_ids: [...form.reference_ids],
+      loras: form.loras.map((item) => ({ ...item })),
+    },
+    id: id.value,
+    revision: revision.value,
+    version: draftVersion.value,
+    template: sourceTemplate.value,
+    savedTemplate: savedTemplate.value,
+    saved: saved.value,
+    origin: origin.value,
+    experiment: experimentLoad.value,
+    dirty: dirty.value,
+  }
+}
+const otherEditor = shallowRef<ReturnType<typeof captureEditor>>()
+useUnsavedChanges(
+  computed(() => dirty.value || !!otherEditor.value?.dirty),
+  savingDraft,
+)
 const selected = computed(() =>
   models.value?.engine_url === form.engine_url
     ? models.value.models.find((m) => m.name === form.checkpoint)
@@ -244,6 +256,8 @@ const fieldProblems = computed(() => {
   )
   if (isImage.value && (!selectedImage.value || selectedImage.value.archived))
     errors.image_asset_id = '請選擇一張未封存且存在的輸入素材。'
+  else if (isImage.value && selectedImage.value?.image_available === false)
+    errors.image_asset_id = '找不到素材原圖，請重新選擇輸入圖片。'
   if (isImage.value && Number(form.width) * Number(form.height) > 16_000_000)
     errors.width = '圖生圖輸出不可超過 1600 萬像素；請調整寬高。'
   return errors
@@ -254,6 +268,8 @@ const preflightBlockers = computed(() => {
     issues.push({ message: '比較方案已封存，請先還原並重新載入該組，或解除關聯再生成。' })
   if (experimentChanged.value)
     issues.push({ message: '設定已與原比較組不同；請重新載入原組或解除比較關聯再生成。' })
+  if (available.value.filter((item) => item.name === form.checkpoint).length > 1)
+    issues.push({ message: '同名模型無法辨識，請確認引擎來源。', action: 'models' })
   if (loraBlock.value) issues.push({ message: loraBlock.value, action: 'models' })
   if (models.value && models.value.engine_url !== form.engine_url)
     issues.push({ message: '此草稿引擎與目前設定不同，請連接原引擎。', action: 'settings' })
@@ -297,6 +313,12 @@ const aspect = computed(() =>
   Number(form.width) > 0 && Number(form.height) > 0 ? `${form.width} / ${form.height}` : '1 / 1',
 )
 function apply(record: Draft | 'new' | Restoration) {
+  if (record !== 'new')
+    switchEditor(
+      'kind' in record
+        ? record.value.settings.workflow_mode
+        : (record.workflow_mode ?? 'text2image'),
+    )
   editorCollapsed.value = false
   sourceTemplate.value =
     record === 'new'
@@ -332,6 +354,7 @@ function apply(record: Draft | 'new' | Restoration) {
   origin.value = null
   if (record === 'new') {
     Object.assign(form, newCreation(), {
+      workflow_mode: form.workflow_mode,
       engine_url: models.value?.engine_url ?? '',
       checkpoint:
         models.value?.models.find((m) => m.listed && m.name === models.value?.selected)?.name ?? '',
@@ -372,15 +395,68 @@ function apply(record: Draft | 'new' | Restoration) {
   error.value = ''
   message.value = ''
 }
+function wouldReplaceChanges(mode: CreationForm['workflow_mode'] = form.workflow_mode) {
+  return dirty.value || (mode !== form.workflow_mode && !!otherEditor.value?.dirty)
+}
 function choose(record: Draft | 'new') {
   restoration.cancel()
   restoring.value = false
-  if (dirty.value) pending.value = record
+  if (wouldReplaceChanges(record === 'new' ? form.workflow_mode : record.workflow_mode))
+    pending.value = record
   else apply(record)
 }
-function changeWorkflow() {
+function switchEditor(mode: CreationForm['workflow_mode']) {
+  if (form.workflow_mode === mode) return
+  if (!form.engine_url && !otherEditor.value && !dirty.value) {
+    form.workflow_mode = mode
+    saved.value = JSON.stringify(form)
+    return
+  }
+  const previous = otherEditor.value
+  otherEditor.value = captureEditor()
+  if (previous) {
+    Object.assign(form, previous.form)
+    id.value = previous.id
+    revision.value = previous.revision
+    draftVersion.value = previous.version
+    saved.value = previous.saved
+    sourceTemplate.value = previous.template
+    savedTemplate.value = previous.savedTemplate
+    origin.value = previous.origin
+    experimentLoad.value = previous.experiment
+  } else {
+    // Start with the current model and parameters, but never overwrite its saved draft.
+    form.workflow_mode = mode
+    form.image_asset_id = null
+    form.reference_ids = []
+    id.value = revision.value = null
+    origin.value = experimentLoad.value = sourceTemplate.value = null
+    savedTemplate.value = 'null'
+    saved.value = otherEditor.value.dirty ? '' : JSON.stringify(form)
+  }
+  error.value = message.value = ''
   presetChoice.value = null
-  if (!isImage.value) form.image_asset_id = null
+}
+function changeWorkflow(image: boolean) {
+  if (!savingDraft.value && !pending.value && !restoring.value) {
+    switchEditor(image ? 'image2image' : 'text2image')
+  }
+  emit('purpose', isImage.value)
+}
+watch(
+  () => props.purposeRequest,
+  (request) => {
+    if (request) changeWorkflow(request.image)
+  },
+  { immediate: true },
+)
+function resetForm() {
+  apply('new')
+  message.value = '已還原目前流程的設定。'
+}
+function pickImage(asset: ReferenceAsset | null) {
+  if (asset) references.value = [...references.value.filter((item) => item.id !== asset.id), asset]
+  chooseImage(asset?.id ?? null)
 }
 function chooseImage(value: string | null) {
   form.image_asset_id = value
@@ -420,6 +496,14 @@ function resetExperiment() {
 }
 function loadSettings(settings: CreationForm, experiment: ExperimentLoad | null) {
   restoration.cancel()
+  if (
+    experiment &&
+    !dirty.value &&
+    wouldReplaceChanges(settings.workflow_mode) &&
+    !window.confirm('載入會取代另一個流程的未保存設定，確定繼續？')
+  )
+    return
+  switchEditor(settings.workflow_mode)
   Object.assign(form, copySettings(settings))
   sourceTemplate.value = null
   experimentLoad.value = experiment ? JSON.parse(JSON.stringify(experiment)) : null
@@ -446,7 +530,7 @@ async function restoreArtwork(request: { artworkId: string; token: number }) {
     )
     if (!read.isCurrent() || props.restoreRequest?.token !== request.token) return
     const record: Restoration = { kind: 'artwork', value }
-    if (dirty.value) pending.value = record
+    if (wouldReplaceChanges(value.settings.workflow_mode)) pending.value = record
     else apply(record)
   } catch (e) {
     if (read.isCurrent() && props.restoreRequest?.token === request.token)
@@ -471,7 +555,7 @@ async function restoreJob(jobId: string, result = false) {
     if (!read.isCurrent()) return
     if (value.job_id !== jobId) throw new Error('讀取的設定與指定任務不同，已保留目前草稿。')
     const record: Restoration = { kind: 'job', value }
-    if (dirty.value) pending.value = record
+    if (wouldReplaceChanges(value.settings.workflow_mode)) pending.value = record
     else apply(record)
   } catch (e) {
     if (read.isCurrent()) error.value = e instanceof Error ? e.message : '無法載入任務設定'
@@ -686,10 +770,12 @@ watch(
     if (!('checkpoint' in request.settings)) return
     if (
       pending.value ||
-      (dirty.value && !window.confirm('帶入簡易配方會取代目前進階工作台的未保存設定，確定載入？'))
+      (wouldReplaceChanges(request.settings.workflow_mode) &&
+        !window.confirm('帶入簡易配方會取代目前進階工作台的未保存設定，確定載入？'))
     )
       return
     restoration.cancel()
+    switchEditor(request.settings.workflow_mode)
     Object.assign(form, copySettings(request.settings))
     sourceTemplate.value = request.templateSelection ? { ...request.templateSelection } : null
     id.value = null
@@ -770,9 +856,12 @@ watch(
     )
       return
     appliedAssetToken = request.token
-    if (dirty.value && !window.confirm('帶入素材會更換目前來源圖片，其他參數保留，確定套用？'))
+    if (
+      wouldReplaceChanges('image2image') &&
+      !window.confirm('帶入素材會更換重繪表單的來源圖片，其他參數保留，確定套用？')
+    )
       return
-    form.workflow_mode = 'image2image'
+    switchEditor('image2image')
     chooseImage(request.id)
   },
   { flush: 'post' },
@@ -885,7 +974,7 @@ onDeactivated(() => {
                 <ImageInput
                   part="source"
                   :errors="fieldProblems"
-                  v-if="isImage"
+                  v-if="isImage && display.value.uiStyle === 'advanced'"
                   :model-value="form.image_asset_id"
                   v-model:resize="form.reference_resize"
                   v-model:denoise="form.denoise"
@@ -895,10 +984,11 @@ onDeactivated(() => {
                   @update:model-value="chooseImage"
                 />
                 <CheckpointPicker
+                  :field-error="fieldProblems.checkpoint"
                   input-id="draft-model"
                   :current="form.checkpoint"
                   :engine-url="form.engine_url"
-                  :models="available"
+                  :models="models?.engine_url === form.engine_url ? models.models : []"
                   :parameters="isImage ? undefined : form"
                   :require-registered="isImage"
                   @select="
@@ -933,6 +1023,15 @@ onDeactivated(() => {
                   ></CheckpointPicker
                 >
 
+                <AssetPicker
+                  v-if="isImage && display.value.uiStyle === 'essential'"
+                  input-id="image-asset"
+                  :field-error="fieldProblems.image_asset_id"
+                  :current="form.image_asset_id"
+                  :selected="selectedImage"
+                  @select="pickImage"
+                  @manage="emit('assets')"
+                />
                 <template v-if="editableWorkflow">
                   <PromptConverter
                     editor-id="draft-prompt"
@@ -1036,8 +1135,11 @@ onDeactivated(() => {
                   ><select
                     v-field-error:workflow_mode="fieldProblems.workflow_mode"
                     id="checkpoint-workflow"
-                    v-model="form.workflow_mode"
-                    @change="changeWorkflow"
+                    :value="form.workflow_mode"
+                    :disabled="!!pending"
+                    @change="
+                      changeWorkflow(($event.target as HTMLSelectElement).value === 'image2image')
+                    "
                     ><option value="text2image">文生圖</option
                     ><option value="image2image">圖生圖 · 單張輸入</option></select
                   >
@@ -1459,7 +1561,14 @@ onDeactivated(() => {
               >{{ form.checkpoint || '尚未選擇模型' }} · {{ form.width }} × {{ form.height }} ·
               {{ form.steps }} steps · CFG {{ form.cfg }}。設定與未保存內容仍保留。</p
             ></div
-          ><StudioUtilityBar /><UnsavedChangesNotice
+          ><StudioUtilityBar
+            :inactive="workspace === 'experiments'"
+            :locked="busy || restoring || !!pending || generationBusy || generationPending"
+            :scope="
+              (isImage ? '圖片重繪的輸入圖、縮放、重繪強度、' : '文字創作的素材關聯、') +
+              '模型、正負提示詞、尺寸、LoRA、取樣、Seed、草稿名稱與來源關聯'
+            "
+            @reset="resetForm" /><UnsavedChangesNotice
             :dirty="dirty"
             :saving="savingDraft"
             :saved="!!id" /><section
@@ -1524,6 +1633,15 @@ onDeactivated(() => {
                 >重新整理清單</button
               ></div
             >
+            <DraftShortcuts
+              v-if="display.value.uiStyle === 'essential'"
+              :records="records"
+              :locked="busy || restoring || !!pending"
+              :can-save="!!form.engine_url"
+              :workflow="(row) => (row.workflow_mode === 'image2image' ? '重繪' : '文字')"
+              @save="save"
+              @load="choose"
+            />
             <div v-if="origin" class="notice" role="status"
               ><p
                 >{{
@@ -1553,6 +1671,7 @@ onDeactivated(() => {
               :settings="form"
               family="checkpoint"
               :dirty="dirty"
+              :other-dirty="otherEditor?.dirty"
               :disabled="busy || restoring || !!pending || generationBusy || generationPending"
               @apply="importSettings"
             /> </details></div

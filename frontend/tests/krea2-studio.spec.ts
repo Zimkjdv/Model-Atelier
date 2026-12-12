@@ -85,7 +85,7 @@ test('Krea 2 preserves completed-image settings during queue and failure', async
   await expect(image).toHaveCSS('object-fit', 'contain')
   await preview.getByRole('button', { name: '沿用這張的設定' }).click()
   await expect(studio.getByLabel('固定 seed')).toHaveValue(firstSettings.seed)
-  await studio.getByLabel('提示詞').fill('A blue teapot with warm sunlight.')
+  await studio.getByRole('textbox', {name:'實際生成提示詞'}).fill('A blue teapot with warm sunlight.')
   await studio.getByLabel('比例與尺寸').selectOption('1280×1024')
   await expect(preview.getByText('1024 × 1280')).toBeVisible()
   await expect(preview.getByText(firstSettings.seed)).toBeVisible()

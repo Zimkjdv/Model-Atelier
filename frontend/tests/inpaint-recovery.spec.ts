@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { createHash } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
@@ -44,7 +45,7 @@ function settings(source: string, mask: string) {
 async function prepare(page: Page, request: APIRequestContext) {
   const before = await state(request)
   await page.goto('/#/studio/inpaint')
-  await page.locator('#inpaint-checkpoint').selectOption('demo.safetensors')
+  await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#inpaint-source')).toBeEnabled()
   await page.locator('#inpaint-source').selectOption(before.asset_id)
   await page.locator('.studio-option > summary', { hasText: '負面提示詞' }).click()

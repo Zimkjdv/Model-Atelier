@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
@@ -167,7 +168,7 @@ for (const [name, architecture, sha256] of [
       }),
     )
     await page.goto('/#/studio/checkpoint')
-    await page.locator('#draft-model').selectOption('demo.safetensors')
+    await chooseCheckpoint(page, 'demo.safetensors')
     await page.locator('.studio-advanced > summary').click()
     await page.getByText('模型能力、預設與差異確認', { exact: true }).click()
     if (architecture === 'unknown') {

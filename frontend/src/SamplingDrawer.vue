@@ -9,7 +9,14 @@ import {
 import { useStudioPreferences } from './studioPreferences'
 import UiStyleSwitch from './UiStyleSwitch.vue'
 import UiIcon from './UiIcon.vue'
-type Sampling = { steps: number; cfg?: number; sampler_name?: string; scheduler?: string }
+type Sampling = {
+  width: number
+  height: number
+  steps: number
+  cfg?: number
+  sampler_name?: string
+  scheduler?: string
+}
 type Capabilities = {
   engine_url: string
   engine_matches: boolean
@@ -30,7 +37,7 @@ const emit = defineEmits<{ apply: [settings: Sampling]; refresh: [] }>()
 const display = useStudioPreferences()
 const drawer = ref<HTMLDialogElement>()
 const editing = ref(false)
-const draft = ref<Sampling>({ steps: 1 })
+const draft = ref<Sampling>({ steps: 1, width: 0, height: 0 })
 const options = computed(() =>
   props.capabilities?.engine_url === props.settings.engine_url ? props.capabilities : null,
 )
@@ -45,20 +52,32 @@ const errors = computed(() => {
       ? { bounds: c.bounds, samplers: c.sampler_names, schedulers: c.schedulers }
       : {},
   )
+  const limited =
+    ('workflow_mode' in props.settings && props.settings.workflow_mode === 'image2image') ||
+    'control_net_name' in props.settings ||
+    'ipadapter_name' in props.settings
+  if (limited && draft.value.width * draft.value.height > 16_000_000)
+    problems.width = '輸出不可超過 1600 萬像素。'
   return Object.keys(draft.value)
     .filter((key) => problems[key])
     .map((key) => problems[key])
 })
 const seedError = computed(() => seedProblem(seed.value))
 function open() {
-  const { steps, cfg, sampler_name, scheduler } = props.settings
-  draft.value = cfg === undefined ? { steps } : { steps, cfg, sampler_name, scheduler }
+  const { steps, cfg, sampler_name, scheduler, width, height } = props.settings
+  draft.value =
+    cfg === undefined
+      ? { steps, width, height }
+      : { steps, cfg, sampler_name, scheduler, width, height }
   editing.value = true
   void nextTick(() => drawer.value?.showModal())
 }
 function close() {
   drawer.value?.close()
   editing.value = false
+}
+function preventSubmit(event: KeyboardEvent) {
+  if (event.target instanceof HTMLInputElement) event.preventDefault()
 }
 function apply() {
   if (errors.value.length || props.fixed || props.refreshing) return
@@ -110,6 +129,7 @@ onDeactivated(close)
     @cancel.prevent="close"
     ref="drawer"
     class="sampling-drawer"
+    @keydown.enter="preventSubmit"
     aria-label="取樣設定"
   >
     <header>
@@ -169,6 +189,25 @@ onDeactivated(close)
       }}</button>
     </template>
     <p v-else class="footnote">Schnell 可使用 1–4 步，其他取樣參數固定。</p>
+    <fieldset class="sampling-size">
+      <legend>自訂尺寸</legend>
+      <label
+        >寬度<input
+          v-model.number="draft.width"
+          type="number"
+          min="64"
+          max="8192"
+          :step="draft.cfg === undefined ? 16 : 8"
+      /></label>
+      <label
+        >高度<input
+          v-model.number="draft.height"
+          type="number"
+          min="64"
+          max="8192"
+          :step="draft.cfg === undefined ? 16 : 8"
+      /></label>
+    </fieldset>
     <p v-if="errors.length" role="alert">{{ errors.join(' ') }}</p>
     <button type="button" class="primary" :disabled="!!errors.length || refreshing" @click="apply"
       >套用取樣設定</button
@@ -233,6 +272,23 @@ onDeactivated(close)
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+.sampling-size {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+}
+.sampling-size input {
+  width: 100%;
+  min-width: 0;
+}
+.sampling-drawer header {
+  padding: 0;
+  height: auto;
+  min-height: 42px;
+  justify-content: space-between;
+  color: var(--ink);
 }
 .sampling-drawer h2 {
   margin: 0;

@@ -1,3 +1,4 @@
+import { chooseCheckpoint, switchArchitecture } from './checkpoint-studio'
 import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
@@ -47,8 +48,13 @@ test('the workflow menu keeps independent image workflows and explains architect
     '風格參考',
   ])
   await select.selectOption('image')
-  await page.locator('#image-asset').selectOption(state.asset_id)
-  await page.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true }).click()
+  const asset = await (await request.get('/api/assets/' + state.asset_id)).json()
+  await page.locator('#image-asset').click()
+  const picker = page.getByRole('dialog', { name: '選擇參考圖片' })
+  await picker.getByLabel('搜尋素材').fill(asset.title)
+  await picker.locator('.asset-options button').filter({ hasText: asset.title }).first().click()
+  await picker.getByRole('button', { name: '確認選取' }).click()
+  await switchArchitecture(page, 'FLUX.1 [schnell]')
   await expect(select).toHaveValue('text')
   await expect(page.locator('.workflow-hint')).toContainText('FLUX 僅支援')
   await expect(select.locator('option', { hasText: '轉至 Checkpoint' })).toHaveCount(3)
@@ -64,13 +70,18 @@ test('the workflow menu keeps independent image workflows and explains architect
   await expect(page.locator('.fixed-output-size:visible')).toContainText('512 × 512')
   await page.locator('#flux-extension-kind').selectOption('lora')
   await expect(select).toHaveValue('text')
-  await page.getByRole('button', { name: 'Checkpoint／SDXL' }).click()
+  await switchArchitecture(page, 'Checkpoint／SDXL')
   await expect(select).toHaveValue('image')
-  await expect(page.locator('#image-asset')).toHaveValue(state.asset_id)
-  await page.getByRole('button', { name: 'Krea 2 Turbo', exact: true }).click()
+  await expect(page.locator('#image-asset')).toHaveJSProperty('value', state.asset_id)
+  await switchArchitecture(page, 'Krea 2 Turbo')
   await expect(page.locator('.workflow-hint')).toContainText('Krea 2 僅支援文字')
   await expect(select.locator('option', { hasText: '轉至 Checkpoint' })).toHaveCount(4)
   await expect(page.locator('.krea-submit kbd')).toBeVisible()
+  page.once('dialog', (d) => d.dismiss())
+  await select.selectOption('image')
+  await expect(select).toHaveValue('text')
+  await expect(page).toHaveURL(/studio\/krea2$/)
+  page.once('dialog', (d) => d.accept())
   await select.selectOption('image')
   await expect(page.locator('#image-asset')).toBeVisible()
   for (const mode of ['inpaint', 'control', 'reference']) {
@@ -91,7 +102,7 @@ test('graphic model selection stages only preset fields and keeps size and promp
   page,
 }, info) => {
   await page.goto('/#/studio/checkpoint')
-  await page.locator('#draft-model').selectOption('alternate.safetensors')
+  await chooseCheckpoint(page, 'alternate.safetensors')
   await expect(page.locator('.model-thumb svg')).toBeVisible()
   await page.locator('#draft-prompt').fill('morning garden')
   await quickSeed(page).fill(maxSeed)
@@ -106,11 +117,11 @@ test('graphic model selection stages only preset fields and keeps size and promp
   await expect(picker.getByRole('row', { name: /Steps/ })).toContainText('28')
   await picker.screenshot({ path: info.outputPath('model.png') })
   await picker.getByRole('button', { name: '取消' }).click()
-  await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+  await expect(page.locator('#draft-model')).toHaveJSProperty('value', 'alternate.safetensors')
   await open.click()
   await picker.getByRole('button', { name: /demo.safetensors/ }).click()
   await picker.getByRole('button', { name: '套用模型與預設' }).click()
-  await expect(page.locator('#draft-model')).toHaveValue(demo)
+  await expect(page.locator('#draft-model')).toHaveJSProperty('value', demo)
   await expect(page.locator('.model-thumb img')).toBeVisible()
   await expect(page.locator('#steps')).toHaveValue('28')
   await expect(page.locator('#draft-prompt')).toHaveValue('morning garden')
@@ -164,7 +175,7 @@ test('LoRA summary follows ordering, separate strengths, activation and removal'
         engine_url,
         synced_at: '2026-12-12T00:00:00Z',
         sync_error: null,
-        loras: ['one', 'two'].map((name) => ({
+        loras: ['one', 'two', 'three', 'four', 'five'].map((name) => ({
           name,
           architecture: 'sdxl',
           version: 'test',
@@ -174,9 +185,10 @@ test('LoRA summary follows ordering, separate strengths, activation and removal'
     }),
   )
   await page.goto('/#/studio/checkpoint')
-  await page.locator('#draft-model').selectOption(demo)
+  await chooseCheckpoint(page, demo)
   await page.getByRole('button', { name: '新增 LoRA', exact: true }).click()
   const summary = page.locator('details.advanced-controls > summary')
+  await expect(page.getByRole('dialog', { name: 'LoRA 設定' })).toBeVisible()
   for (const name of ['one', 'two']) {
     await page.locator('#creation-lora').selectOption(name)
     await page.getByRole('button', { name: '加入 LoRA' }).click()
@@ -199,6 +211,22 @@ test('LoRA summary follows ordering, separate strengths, activation and removal'
   await expect(summary).toContainText('啟用 1 / 2')
   await page.getByRole('button', { name: '移除 LoRA 1' }).click()
   await expect(summary).toContainText('啟用 1 / 1')
+  for (const name of ['two', 'three', 'four']) {
+    await page.locator('#creation-lora').selectOption(name)
+    await page.getByRole('button', { name: '加入 LoRA' }).click()
+  }
+  await expect(page.locator('#creation-lora')).toBeDisabled()
+  await page.getByLabel('LoRA 3 CLIP 強度').fill('-0.6')
+  await page.getByRole('button', { name: '完成編輯' }).click()
+  await expect(page.getByRole('button', { name: '新增 LoRA' })).toBeDisabled()
+  const third = page.getByRole('button', { name: '編輯 LoRA 3 three' })
+  await expect(third).toContainText('CLIP -0.6')
+  await third.press('Enter')
+  await expect(page.getByLabel('LoRA 3 模型強度')).toBeFocused()
+  await page.getByLabel('LoRA 3 CLIP 強度').fill('0')
+  await page.keyboard.press('Escape')
+  await expect(third).toContainText('CLIP -0.6')
+  await expect(third).toBeFocused()
 })
 
 test('sampling is cancellable across styles and Ctrl+Enter submits one exact request', async ({
@@ -215,7 +243,7 @@ test('sampling is cancellable across styles and Ctrl+Enter submits one exact req
     await route.continue()
   })
   await page.goto('/#/studio/checkpoint')
-  await page.locator('#draft-model').selectOption(demo)
+  await chooseCheckpoint(page, demo)
   const prompt = page.locator('#draft-prompt')
   await prompt.fill('still life')
   await page.getByRole('button', { name: '隨機產生 Seed' }).click()
@@ -322,7 +350,7 @@ test('a shortcut cannot retry an unconfirmed submission or activate the hidden e
   page,
 }) => {
   await page.goto('/#/studio/checkpoint')
-  await page.locator('#draft-model').selectOption(demo)
+  await chooseCheckpoint(page, demo)
   await page.locator('#draft-prompt').fill('pending request')
   const requests: string[] = []
   await page.route(/\/api\/.*generate$/, async (route) => {
@@ -334,11 +362,11 @@ test('a shortcut cannot retry an unconfirmed submission or activate the hidden e
   await expect(recovery).toBeEnabled()
   await recovery.press('Control+Enter')
   await expect(recovery).toBeEnabled()
-  await page.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true }).click()
+  await switchArchitecture(page, 'FLUX.1 [schnell]')
   await menu(page).selectOption('image')
   await expect(page.locator('#flux-extension-kind')).toBeVisible()
   await page.keyboard.press('Control+Enter')
-  await page.getByRole('button', { name: 'Checkpoint／SDXL' }).click()
+  await switchArchitecture(page, 'Checkpoint／SDXL')
   await expect(recovery).toBeEnabled()
   expect(requests).toHaveLength(1)
 })
@@ -351,7 +379,7 @@ test('the Krea 2 form uses the exact fixed seed and ignores Ctrl+Enter in the ta
   try {
     await page.goto('/#/studio/krea2')
     const studio = page.getByRole('region', { name: 'Krea 2 創作工作台' })
-    await studio.getByLabel('提示詞').fill('Blue ceramic teapot')
+    await studio.getByRole('textbox', { name: '實際生成提示詞' }).fill('Blue ceramic teapot')
     await studio.getByLabel('Seed 模式').selectOption({ label: '固定' })
     const seed = studio.getByLabel('固定 seed')
     await seed.fill(maxSeed)
@@ -519,5 +547,223 @@ test('library components apply to their own workflow without generating', async 
     expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
   } finally {
     await request.post('/qa/simple-style?enabled=false')
+  }
+})
+
+test('UX16 draft shortcuts and reset isolate the current workflow and keep saved drafts and results', async ({
+  page,
+  request,
+}, info) => {
+  const initial = await (await request.get('/qa/state')).json()
+  await request.post('/qa/studio-results?registered=true')
+  try {
+    await page.goto('/#/studio/checkpoint')
+    const prompt = page.locator('#draft-prompt')
+    await chooseCheckpoint(page, demo)
+    await prompt.fill('stored text')
+    const tools = page.locator('#workflow-tools')
+    await expect(tools.getByRole('button')).toHaveCount(3)
+    await tools.getByRole('button', { name: '草稿與設定交換' }).click()
+    const drafts = page.locator('.draft-shortcuts')
+    const save = async (name: string) => {
+      const response = page.waitForResponse(
+        (r) => r.url().endsWith('/api/drafts') && r.request().method() === 'POST',
+      )
+      await drafts.getByRole('button', { name }).click()
+      const result = await response
+      expect(result.ok()).toBeTruthy()
+      return result.json()
+    }
+    const record = await save('保存目前草稿')
+    await prompt.fill('stored copy')
+    const copy = await save('另存副本')
+    expect(copy.id).not.toBe(record.id)
+    await drafts.getByLabel('載入草稿').selectOption(record.id)
+    await expect(prompt).toHaveValue('stored text')
+    await page.locator('.studio-tools > summary').click()
+    await prompt.fill('keep this text')
+    await menu(page).selectOption('image')
+    await prompt.fill('only redraw')
+    await quickSeed(page).fill(maxSeed)
+    await page.locator('#image-asset').click()
+    const assets = page.locator('.asset-picker')
+    await assets.locator('.asset-options button').first().click()
+    await assets.getByRole('button', { name: '確認選取' }).click()
+    await expect(assets).toBeHidden()
+    await expect(page.locator('#image-asset')).not.toHaveJSProperty('value', '')
+    const image = await page.locator('#image-asset').getAttribute('value')
+    await menu(page).selectOption('text')
+    await expect(prompt).toHaveValue('keep this text')
+    await menu(page).selectOption('image')
+    await expect(page.locator('#image-asset')).toHaveJSProperty('value', image)
+    const reset = tools.getByRole('button', { name: '還原設定' })
+    await reset.click()
+    const dialog = page.getByRole('dialog', { name: '還原目前流程設定' })
+    await expect(dialog).toContainText('輸入圖')
+    await dialog.getByRole('button', { name: '取消' }).click()
+    await expect(prompt).toHaveValue('only redraw')
+    await expect(quickSeed(page)).toHaveValue(maxSeed)
+    const result = page.locator('.recent-results img').first()
+    await expect(result).toBeVisible()
+    const src = await result.getAttribute('src')
+    await reset.click()
+    await page.screenshot({ path: info.outputPath('reset.png') })
+    await dialog.getByRole('button', { name: '確認還原' }).click()
+    await expect(menu(page)).toHaveValue('image')
+    await expect(prompt).toHaveValue('')
+    await expect(quickSeed(page)).toHaveValue('0')
+    await expect(page.locator('#image-asset')).toHaveJSProperty('value', '')
+    await expect(result).toHaveAttribute('src', src!)
+    await menu(page).selectOption('text')
+    await expect(prompt).toHaveValue('keep this text')
+    expect(await (await request.get('/api/drafts')).json()).toEqual(
+      expect.arrayContaining([record, copy]),
+    )
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(initial.prompts)
+  } finally {
+    await request.post('/qa/studio-results/reset')
+  }
+})
+
+test('UX16 model card preserves redraw settings and rejects unavailable, ambiguous and unregistered choices', async ({
+  page,
+}) => {
+  await page.route('**/api/models', async (route) => {
+    const r = await route.fetch()
+    const data = await r.json()
+    data.models.push(
+      ...[
+        { name: 'missing', listed: false, architecture: 'sdxl' },
+        { name: 'unknown', listed: true, architecture: 'unknown' },
+        ...['a', 'b'].map((ch) => ({
+          name: 'duplicate',
+          listed: true,
+          architecture: 'sdxl',
+          sha256: ch.repeat(64),
+        })),
+      ],
+    )
+    await route.fulfill({ json: data })
+  })
+  await page.goto('/#/studio/checkpoint')
+  await menu(page).selectOption('image')
+  const card = page.locator('#draft-model')
+  await page.getByRole('button', { name: '4:3', exact: true }).click()
+  await page.locator('.sampling-trigger').click()
+  const sampling = page.locator('.sampling-drawer')
+  await sampling.getByLabel('寬度').fill('999')
+  await expect(sampling.getByRole('button', { name: '套用取樣設定' })).toBeDisabled()
+  await sampling.getByLabel('寬度').fill('896')
+  await sampling.getByRole('button', { name: '取消' }).click()
+  await expect(page.locator('#width')).toHaveValue('1152')
+  await page.locator('.sampling-trigger').click()
+  await sampling.getByLabel('寬度').fill('896')
+  await sampling.getByLabel('步數').fill('25')
+  await sampling.getByRole('button', { name: '套用取樣設定' }).click()
+  await expect(page.locator('.size-presets button[aria-pressed=true]')).toHaveCount(0)
+  await expect(page.locator('.size-summary')).toContainText('0.77 MP · 自訂')
+  await expect(page.locator('.size-presets-label').first()).toContainText('896 × 864')
+  await expect(card).toBeEnabled()
+  await card.press('Space')
+  const picker = page.locator('.checkpoint-picker')
+  await expect(picker.locator('.picker-options button[value=duplicate]:disabled')).toHaveCount(2)
+  await expect(picker.locator('button[value=missing]')).toBeDisabled()
+  await expect(picker.locator('button[value=unknown]')).toBeDisabled()
+  await picker.locator('button[value="demo.safetensors"]').click()
+  await expect(picker.getByRole('button', { name: '套用模型與預設' })).toHaveCount(0)
+  await picker.getByRole('button', { name: '只換模型' }).click()
+  await expect(card).toBeFocused()
+  await expect(page.locator('#width')).toHaveValue('896')
+  await expect(page.locator('#steps')).toHaveValue('25')
+})
+
+test('UX16 shortcuts return after switching style with field errors and resetting each specialized editor', async ({
+  page,
+  request,
+}) => {
+  const before = await (await request.get('/qa/state')).json()
+  const errors: string[] = []
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && /NotFoundError|TypeError/.test(msg.text()))
+      errors.push(msg.text())
+  })
+  await page.goto('/#/studio/checkpoint')
+  for (const mode of ['text', 'image', 'control', 'inpaint', 'reference']) {
+    if (mode !== 'text') await menu(page).selectOption(mode)
+    const field = page.locator(
+      '#' + (['text', 'image'].includes(mode) ? 'draft' : mode) + '-prompt',
+    )
+    await field.fill('unsaved ' + mode)
+    await topbar(page).getByRole('button', { name: '完整模式' }).click()
+    await expect(page.locator('select[data-preflight-field=checkpoint]')).toBeVisible()
+    await topbar(page).getByRole('button', { name: '簡潔模式' }).click()
+    await expect(field).toHaveValue('unsaved ' + mode)
+    await page.locator('#workflow-tools').getByRole('button', { name: '還原設定' }).click()
+    await page.getByRole('button', { name: '確認還原' }).click()
+    await expect(field).toHaveValue('')
+    await expect(menu(page)).toHaveValue(mode)
+  }
+  expect(errors).toEqual([])
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
+})
+
+test('UX16 reset targets only the active FLUX editor or Krea 2 and leaves fixed settings locked', async ({
+  page,
+  request,
+}) => {
+  const before = await (await request.get('/qa/state')).json()
+  await request.post('/qa/flux-extensions')
+  await request.post('/qa/krea2')
+  const tools = page.locator('#workflow-tools')
+  const reset = async () => {
+    await tools.getByRole('button', { name: '還原設定' }).click()
+    await page.getByRole('button', { name: '確認還原' }).click()
+  }
+  try {
+    await page.goto('/#/studio/flux')
+    const text = page.locator('#flux-prompt')
+    await text.fill('base text')
+    await page.getByRole('button', { name: 'FLUX LoRA／圖生圖', exact: true }).click()
+    const prompt = page.locator('#flux-extension-prompt')
+    const kind = page.locator('#flux-extension-kind')
+    await prompt.fill('style')
+    await kind.selectOption('image')
+    await prompt.fill('source')
+    await expect(page.locator('.sampling-trigger:visible')).toHaveCount(0)
+    await expect(tools.getByRole('button')).toHaveCount(3)
+    await kind.selectOption('lora')
+    await expect(prompt).toHaveValue('style')
+    await reset()
+    await expect(prompt).toHaveValue('')
+    await kind.selectOption('image')
+    await expect(prompt).toHaveValue('source')
+    await expect(page.locator('.fixed-output-size:visible')).toContainText('512 × 512')
+    await menu(page).selectOption('text')
+    await expect(text).toHaveValue('base text')
+    await reset()
+    await expect(text).toHaveValue('')
+    await menu(page).selectOption('image')
+    await expect(prompt).toHaveValue('source')
+    await switchArchitecture(page, 'Krea 2 Turbo')
+    await page.locator('#krea-prompt').fill('mountain')
+    await page.getByLabel('Seed 模式').selectOption({ label: '固定' })
+    await page.getByLabel('固定 seed').fill(maxSeed)
+    await tools.getByRole('button', { name: 'Krea 2 草稿' }).click()
+    await expect(page.locator('.krea-drafts')).toContainText('尚不支援一般設定交換')
+    await tools.getByRole('button', { name: '相容性與實測' }).click()
+    await expect(page.locator('.studio-validation summary:visible')).toBeFocused()
+    await expect(page.locator('.sampling-trigger:visible')).toHaveCount(0)
+    await reset()
+    await expect(page.locator('#krea-prompt')).toHaveValue('')
+    await expect(page.getByLabel('Seed 模式')).toHaveValue('true')
+    await switchArchitecture(page, 'FLUX.1 [schnell]')
+    await expect(prompt).toHaveValue('source')
+    await reset()
+    await expect(prompt).toHaveValue('')
+    await expect(menu(page)).toHaveValue('image')
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
+  } finally {
+    await request.post('/qa/krea2?enabled=false')
+    await request.post('/qa/flux-extensions?enabled=false')
   }
 })

@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { test, expect, type Page, type Locator } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { cardGeometry, referencePage } from './atelier-reference'
@@ -488,7 +489,7 @@ test('comparison creation, save and reload preserve the original v1 document byt
 }) => {
   await page.goto('/#/studio/checkpoint')
   await page.locator('#draft-prompt').fill('real browser comparison')
-  await page.locator('#draft-model').selectOption('demo.safetensors')
+  await chooseCheckpoint(page, 'demo.safetensors')
   await page.locator('.studio-advanced > summary').click()
   await page.locator('#seed').evaluate((e) => {
     for (let p = e.parentElement; p; p = p.parentElement)

@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { expect, test } from '@playwright/test'
 for (const width of [1440, 390])
   test(`${width}px Fooocus: model, preview, frozen recovery and restoration`, async ({
@@ -10,7 +11,7 @@ for (const width of [1440, 390])
     try {
       const before = await (await request.get('/qa/state')).json()
       await page.goto('/#/studio/inpaint')
-      await page.locator('#inpaint-checkpoint').selectOption('animagine-xl-4.0-opt.safetensors')
+      await chooseCheckpoint(page, 'animagine-xl-4.0-opt.safetensors')
       await expect(page.locator('#inpaint-source')).toBeEnabled()
       await page.locator('#inpaint-source').selectOption(before.asset_id)
       await page.locator('.studio-advanced > summary').click()

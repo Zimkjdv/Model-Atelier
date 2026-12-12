@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -343,7 +344,7 @@ test('model and asset handoff preserve live settings and never submit implicitly
       .filter({ has: page.getByRole('heading', { name: 'alternate.safetensors', exact: true }) })
       .getByRole('button', { name: '套用到創作', exact: true })
       .click()
-    await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+    await expect(page.locator('#draft-model')).toHaveJSProperty('value', 'alternate.safetensors')
     await expect(page.locator('#draft-prompt')).toHaveValue('keep this when choosing a model')
     expect((await (await request.get('/api/models')).json()).selected).toBe(beforeCatalog.selected)
     const source = (await (await request.get('/api/assets')).json()).find((a: any) => !a.archived)
@@ -375,7 +376,7 @@ test('model and asset handoff preserve live settings and never submit implicitly
     await page.getByRole('button', { name: '完整模式' }).click()
     await page.getByRole('button', { name: '文字創作', exact: true }).click()
     await expect(page.locator('#draft-prompt')).toHaveValue('keep this when choosing a model')
-    await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+    await expect(page.locator('#draft-model')).toHaveJSProperty('value', 'alternate.safetensors')
     const currentSource = await (await request.get('/api/assets/' + source.id)).json()
     expect(
       (
@@ -525,7 +526,7 @@ for (const width of [1440, 390]) {
     const before = (await (await request.get('/qa/state')).json()).prompts
     await request.post('/qa/engine/uncertain')
     await page.goto('/#/studio/checkpoint')
-    await page.locator('#draft-model').selectOption('demo.safetensors')
+    await chooseCheckpoint(page, 'demo.safetensors')
     await page.locator('#draft-prompt').fill('A test landscape')
     const response = page.waitForResponse(
       (value) => value.url().endsWith('/api/generate') && value.request().method() === 'POST',

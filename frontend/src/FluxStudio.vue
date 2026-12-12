@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import StudioArchitecture from './StudioArchitecture.vue'
+import { useStudioPreferences } from './studioPreferences'
+const display = useStudioPreferences()
 import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
+import DraftShortcuts from './DraftShortcuts.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
 import SizePresets from './SizePresets.vue'
@@ -412,6 +416,15 @@ const preflightBlockers = computed(() => {
   if (problem.value) issues.push({ message: problem.value })
   return issues
 })
+function openComponents(event: MouseEvent) {
+  const button = event.currentTarget as HTMLElement
+  button.closest('dialog')?.close()
+  const details = button.closest('form')?.querySelector<HTMLDetailsElement>('.studio-advanced')
+  if (details) {
+    details.open = true
+    details.querySelector<HTMLElement>('#flux-diffusion_model')?.focus()
+  }
+}
 </script>
 
 <template>
@@ -447,6 +460,12 @@ const preflightBlockers = computed(() => {
               <button class="secondary" @click="apply(pending)">捨棄變更並載入 FLUX</button></div
             ><form class="panel flux-editor" aria-label="FLUX 創作設定" @submit.prevent="save()"
               ><fieldset :disabled="busy">
+                <StudioArchitecture
+                  :model="form.diffusion_model || 'FLUX.1 [schnell]'"
+                  detail="FLUX · 純文生圖 · 四元件"
+                >
+                  <button type="button" class="secondary" @click="openComponents">元件設定</button>
+                </StudioArchitecture>
                 <PromptConverter
                   editor-id="flux-prompt"
                   :current-prompt="form.prompt"
@@ -473,22 +492,15 @@ const preflightBlockers = computed(() => {
                     placeholder="例如：A peaceful mountain lake, soft morning light"
                   />
                 </PromptConverter>
-                <p class="size-presets-label">模型</p>
-                <div class="studio-model-summary"
-                  ><span>FLUX.1 [schnell] · 四元件</span
-                  ><button
-                    type="button"
-                    class="text-button"
-                    @click="
-                      ($event.currentTarget as HTMLElement)
-                        .closest('form')
-                        ?.querySelector('.studio-advanced')
-                        ?.setAttribute('open', '')
-                    "
-                    >元件設定</button
-                  ></div
-                >
-                <SizePresets
+                <template v-if="display.value.uiStyle === 'advanced'"
+                  ><p class="size-presets-label">模型</p>
+                  <div class="studio-model-summary"
+                    ><span>FLUX.1 [schnell] · 四元件</span
+                    ><button type="button" class="text-button" @click="openComponents"
+                      >元件設定</button
+                    ></div
+                  > </template
+                ><SizePresets
                   family="flux"
                   :width="form.width"
                   :height="form.height"
@@ -629,7 +641,11 @@ const preflightBlockers = computed(() => {
                   </details></details
                 >
               </fieldset></form
-            ><StudioUtilityBar /><UnsavedChangesNotice
+            ><StudioUtilityBar
+              :inactive="showExtensions"
+              scope="FLUX 文字創作的模型元件、精度、編碼器、提示詞、尺寸、步數、Seed、名稱與來源關聯"
+              :locked="busy || loading || !!pending || generationBusy || generationPending"
+              @reset="apply('new')" /><UnsavedChangesNotice
               :dirty="dirty"
               :saving="savingDraft"
               :saved="!!id" /><details class="studio-tools"
@@ -642,6 +658,13 @@ const preflightBlockers = computed(() => {
                   圖生圖請使用上方獨立流程；其他配置及目前引擎未自動驗證，負面提示詞保持停用。</p
                 ></details
               >
+              <DraftShortcuts
+                v-if="display.value.uiStyle === 'essential'"
+                :records="records"
+                :locked="busy || loading || !!pending"
+                :can-save="!problem"
+                @save="save"
+                @load="choose" />
               <div class="flux-toolbar"
                 ><strong>FLUX.1 [schnell]</strong
                 ><span class="muted">{{

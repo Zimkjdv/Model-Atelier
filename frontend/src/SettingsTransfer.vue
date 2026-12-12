@@ -17,6 +17,7 @@ const props = defineProps<{
   settings: CreationForm | FluxForm
   family: 'checkpoint' | 'flux'
   dirty: boolean
+  otherDirty?: boolean
   openRequest?: number
   disabled?: boolean
 }>()
@@ -261,7 +262,20 @@ function apply() {
         >流程 {{ preview.bundle.workflow_id }} ·
         {{ rows.filter((row) => row.changed).length }} 個欄位不同</p
       >
-      <p v-if="dirty" class="notice warning"
+      <p
+        v-if="
+          'workflow_mode' in settings &&
+          'workflow_mode' in preview.bundle.settings &&
+          settings.workflow_mode !== preview.bundle.settings.workflow_mode
+        "
+        class="notice warning"
+        >{{
+          otherDirty
+            ? '套用會取代目標流程未保存的設定，目前流程的內容會保留。'
+            : '套用後會切換至文件指定的流程，目前流程的內容會保留。'
+        }}</p
+      >
+      <p v-else-if="dirty" class="notice warning"
         >目前有未保存變更。套用會取代這些欄位，舊的已保存草稿仍保留。</p
       >
       <ul

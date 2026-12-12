@@ -36,6 +36,8 @@ import {
   type SimpleForm,
 } from './simpleRecipeFamilies'
 import type { ReferenceAsset } from './referenceSettings'
+import AssetPicker from './AssetPicker.vue'
+import { useStudioPreferences } from './studioPreferences'
 import AssetChoices from './AssetChoices.vue'
 import SimpleStyleExample from './SimpleStyleExample.vue'
 import referenceDemoImage from '../../docs/guide/images/examples/reference-source.png?url'
@@ -46,7 +48,9 @@ import { simpleExampleFor, simpleExamplePreviews } from './simpleExamples'
 import { presetEvidence } from './presetEvidence'
 import { templateSelection, type TemplateSelection, type TemplateContext } from './templateContext'
 
+const display = useStudioPreferences()
 const emit = defineEmits<{
+  assets: []
   advanced: [settings: SimpleForm, selection?: TemplateSelection | null]
   models: [category?: 'checkpoint' | 'flux' | 'lora' | 'reference']
   settings: []
@@ -320,10 +324,11 @@ const blockers = computed<PreflightBlocker[]>(() => {
   )
     issues.push({ message: '配方元件登記已變更，請核對後重新載入。', action: 'models' })
   if (loadedId.value && selected.value.family === 'reference') {
-    const problem = referenceProblem(
-      reference,
-      assets.value.find((item) => item.id === reference.image_asset_id),
-    )
+    const source = assets.value.find((item) => item.id === reference.image_asset_id)
+    const problem =
+      source?.image_available === false
+        ? '找不到素材原圖，請重新選擇參考圖片。'
+        : referenceProblem(reference, source)
     if (problem) issues.push({ message: problem })
     if (
       referenceMatches.value.some(
@@ -403,6 +408,10 @@ function transfer() {
   if (!loadedId.value || locked.value || loading.value) return
   emit('advanced', advancedForm(), selection.value)
 }
+function pickReference(asset: ReferenceAsset | null) {
+  if (asset) assets.value = [...assets.value.filter((item) => item.id !== asset.id), asset]
+  chooseReference(asset?.id ?? null)
+}
 function chooseReference(id: string | null) {
   reference.image_asset_id = id
   reference.reference_ids = id ? [id] : []
@@ -413,6 +422,7 @@ async function uploadReference(file: File | Blob, name: string) {
     error.value = '圖片不可超過 20 MiB。'
     return
   }
+  const epoch = templateEpoch
   uploadBusy.value = true
   error.value = ''
   try {
@@ -421,8 +431,8 @@ async function uploadReference(file: File | Blob, name: string) {
       headers: { 'Content-Type': 'application/octet-stream' },
       body: file,
     })
-    assets.value = [...assets.value.filter((item) => item.id !== asset.id), asset]
-    chooseReference(asset.id)
+    if (!active || templateEpoch !== epoch) return
+    pickReference(asset)
     message.value = '參考圖片已上傳並選取；按生成才會建立任務。'
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '參考圖片上傳失敗。'
@@ -643,7 +653,16 @@ onBeforeUnmount(() => {
           <fieldset :disabled="!loadedId || loading || locked">
             <template v-if="selected.family === 'reference'">
               <label for="simple-reference">參考圖片</label>
+              <AssetPicker
+                v-if="display.value.uiStyle === 'essential'"
+                input-id="simple-reference"
+                :current="reference.image_asset_id"
+                :selected="assets.find((item) => item.id === reference.image_asset_id)"
+                @select="pickReference"
+                @manage="emit('assets')"
+              />
               <select
+                v-else
                 id="simple-reference"
                 :value="reference.image_asset_id || ''"
                 @change="chooseReference(($event.target as HTMLSelectElement).value || null)"
@@ -783,7 +802,10 @@ onBeforeUnmount(() => {
             :key="selected.task"
             :task="selected.task"
           />
-          <details v-if="selected.family === 'reference'" class="simple-recipe"
+          <details
+            v-if="selected.family === 'reference'"
+            v-show="display.value.uiStyle === 'advanced'"
+            class="simple-recipe"
             ><summary>選擇其他已上傳素材</summary
             ><AssetChoices
               :selected-ids="reference.image_asset_id ? [reference.image_asset_id] : []"

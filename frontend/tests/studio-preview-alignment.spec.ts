@@ -14,20 +14,26 @@ test('model switching stays aligned across studios and above the editors', async
     const prompt = page.locator('#draft-prompt')
     await expect(prompt).toBeVisible()
     await expect(page.getByText('從一句描述開始。', { exact: true })).toHaveCount(0)
+    await page.locator('.app-topbar').getByRole('button', { name: '完整模式' }).click()
     const architecture = page.getByRole('group', { name: '模型執行架構' })
     const checkpoint = architecture.getByRole('button', { name: 'Checkpoint／SDXL', exact: true })
     const flux = architecture.getByRole('button', { name: 'FLUX.1 [schnell]', exact: true })
     const krea = architecture.getByRole('button', { name: 'Krea 2 Turbo', exact: true })
     await expect(checkpoint).toHaveAttribute('aria-pressed', 'true')
     await expect(krea).toBeVisible()
-    const chooser = await architecture.boundingBox()
+    // Route focus can scroll the mobile viewport. Compare all layouts at the same scroll position.
+    const chooserBox = async () => {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      return architecture.boundingBox()
+    }
+    const chooser = await chooserBox()
     const editor = await page.locator('.studio-fields-scroll:visible').boundingBox()
     expect(chooser!.y + chooser!.height).toBeLessThanOrEqual(editor!.y)
     await krea.press('Enter')
     await expect(page).toHaveURL(/#\/studio\/krea2$/)
     await expect(krea).toHaveAttribute('aria-pressed', 'true')
     await expect(checkpoint).toHaveAttribute('aria-pressed', 'false')
-    expect(await architecture.boundingBox()).toEqual(chooser)
+    expect(await chooserBox()).toEqual(chooser)
     const workspace = page.getByRole('region', { name: 'Krea 2 創作工作台' })
     const kreaEditor = await workspace.boundingBox()
     expect(chooser!.y + chooser!.height).toBeLessThanOrEqual(kreaEditor!.y)
@@ -36,7 +42,7 @@ test('model switching stays aligned across studios and above the editors', async
     await flux.press('Enter')
     await expect(page.locator('#flux-prompt')).toBeVisible()
     await expect(flux).toHaveAttribute('aria-pressed', 'true')
-    expect(await architecture.boundingBox()).toEqual(chooser)
+    expect(await chooserBox()).toEqual(chooser)
     const fluxModes = page.getByRole('group', { name: 'FLUX 工作流程' })
     const pureText = fluxModes.getByRole('button', { name: 'FLUX 純文生圖', exact: true })
     const extensions = fluxModes.getByRole('button', { name: 'FLUX LoRA／圖生圖', exact: true })
@@ -80,7 +86,7 @@ test('compatibility entries reveal the actual limits and focus their summary in 
   expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
 })
 
-test('image settings and utility entries preserve values while text mode clears the active image source', async ({
+test('image settings and utility entries preserve values and restore the selected source after returning from text mode', async ({
   page,
   request,
 }) => {
@@ -101,7 +107,7 @@ test('image settings and utility entries preserve values while text mode clears 
   await page.locator('#image-resize').selectOption('stretch')
   await page.getByRole('button', { name: '文字創作', exact: true }).click()
   await page.getByRole('button', { name: '圖片重繪', exact: true }).click()
-  await expect(page.locator('#image-asset')).toHaveValue('')
+  await expect(page.locator('#image-asset')).toHaveJSProperty('value', state.asset_id)
   await expect(page.locator('#image-denoise')).toHaveValue('0.42')
   await expect(page.locator('#image-resize')).toHaveValue('stretch')
   await page.locator('#image-asset').selectOption(state.asset_id)

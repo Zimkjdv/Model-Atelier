@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 
 const canvasLabel = '在原圖上繪製白色編輯範圍'
@@ -41,7 +42,7 @@ async function openEditor(page: Page, request: APIRequestContext) {
   const source = await asset(request, await png(page), 'v01-source.png')
   await page.goto('/#/studio/inpaint')
   await page.locator('#inpaint-source').selectOption(source.id)
-  await page.locator('#inpaint-checkpoint').selectOption('demo.safetensors')
+  await chooseCheckpoint(page, 'demo.safetensors')
   await expect(editor(page).getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
   await expect(canvas(page)).toHaveJSProperty('width', 800)
   await page.locator('.studio-advanced > summary').click()

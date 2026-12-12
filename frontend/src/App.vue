@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { applyComponent, type ComponentChoice } from './modelMarks'
+import { studioNavigation, type Architecture } from './studioNavigation'
 import { openResultArtwork } from './resultStage'
 import { useStudioPreferences } from './studioPreferences'
 import { apiJson as api } from './apiClient'
@@ -139,8 +140,6 @@ function transferSimple(
           : 'checkpoint'
   if (!navigate('創作工作台', family)) return
   if (family === 'krea2') krea2RestoreRequest.value = null
-  const image = 'checkpoint' in settings && settings.workflow_mode === 'image2image'
-  if (family === 'flux' || family === 'checkpoint') requestPurpose(family, image)
   simpleTransfer.value = { settings, templateSelection, token: ++simpleTransferToken }
 }
 let restoreToken = 0
@@ -411,6 +410,33 @@ function switchesFamily(id: Purpose) {
     (studioMode.value === 'krea2' || (studioMode.value === 'flux' && id !== 'image'))
   )
 }
+const activePurpose = computed(() => purposes.find((item) => item.id === currentPurpose.value)!)
+const activeArchitecture = computed<Architecture>(() =>
+  studioMode.value === 'flux' || studioMode.value === 'krea2' ? studioMode.value : 'checkpoint',
+)
+provide(studioNavigation, {
+  architecture: activeArchitecture,
+  destination: (family) => {
+    if (family === 'krea2') return '文字創作'
+    return imagePurposes[family] ? '圖片重繪' : '文字創作'
+  },
+  switchTo: (family) => navigate('創作工作台', family),
+})
+function chooseWorkflow(select: HTMLSelectElement) {
+  const id = select.value as Purpose
+  select.value = currentPurpose.value
+  if (
+    switchesFamily(id) &&
+    !window.confirm(
+      workflowHint.value +
+        ' 要切換至 Checkpoint 的「' +
+        purposes.find((p) => p.id === id)?.label +
+        '」嗎？目前輸入會保留。',
+    )
+  )
+    return
+  switchWorkflow(id)
+}
 function switchWorkflow(id: Purpose) {
   if (id === 'text' || id === 'image') selectPurpose(id === 'image')
   else navigate('創作工作台', id)
@@ -573,7 +599,8 @@ async function testConnection() {
         :class="{
           'studio-content': page === '創作工作台',
           'studio-image-purpose':
-            page === '創作工作台' && (hasImagePurpose || studioMode === 'flux'),
+            page === '創作工作台' &&
+            (hasImagePurpose || !['simple', 'checkpoint', 'krea2'].includes(studioMode)),
           'krea-content': page === '創作工作台' && studioMode === 'krea2',
           'simple-content': page === '創作工作台' && studioMode === 'simple',
           'system-content': page === '系統資訊',
@@ -594,19 +621,26 @@ async function testConnection() {
         <template v-if="page === '創作工作台' && studioMode !== 'simple'"
           ><div class="studio-navigation"
             ><div v-if="display.value.uiStyle === 'essential'" class="workflow-menu">
-              <select
-                aria-label="創作工作流程"
-                :value="currentPurpose"
-                @change="switchWorkflow(($event.target as HTMLSelectElement).value as Purpose)"
-              >
-                <option v-for="item in purposes" :key="item.id" :value="item.id"
-                  >{{ item.label
-                  }}{{ switchesFamily(item.id) ? '（轉至 Checkpoint）' : '' }}</option
+              <div class="workflow-choice">
+                <UiIcon :name="activePurpose.icon" :size="17" />
+                <select
+                  aria-label="創作工作流程"
+                  :value="currentPurpose"
+                  @change="chooseWorkflow($event.target as HTMLSelectElement)"
                 >
-              </select>
-              <button class="secondary" @click="selectCreationMode('simple')"
-                ><UiIcon name="layers" :size="16" />起始配方</button
-              >
+                  <option v-for="item in purposes" :key="item.id" :value="item.id"
+                    >{{ item.label
+                    }}{{ switchesFamily(item.id) ? '（轉至 Checkpoint）' : '' }}</option
+                  >
+                </select>
+              </div>
+              <button
+                class="secondary recipe-shortcut"
+                aria-label="起始配方"
+                title="起始配方"
+                @click="selectCreationMode('simple')"
+                ><UiIcon name="layers" :size="16" /><span>起始配方</span></button
+              ><div id="workflow-tools"></div>
             </div>
             <div v-else class="workflow-switch" role="group" aria-label="創作工作流程">
               <button
@@ -619,7 +653,10 @@ async function testConnection() {
                 <UiIcon :name="item.icon" />{{ item.label }}
               </button></div
             ><div
-              v-if="studioMode === 'checkpoint' || studioMode === 'flux' || studioMode === 'krea2'"
+              v-if="
+                display.value.uiStyle === 'advanced' &&
+                (studioMode === 'checkpoint' || studioMode === 'flux' || studioMode === 'krea2')
+              "
               class="architecture-switch"
               role="group"
               aria-label="模型執行架構"
@@ -646,6 +683,7 @@ async function testConnection() {
           include="SimpleCreation,CreationStudio,FluxStudio,Krea2Studio,InpaintStudio,ControlStudio,ReferenceStudio"
           ><SimpleCreation
             v-if="page === '創作工作台' && studioMode === 'simple'"
+            @assets="navigate('參考素材')"
             @advanced="transferSimple"
             @models="openSimpleModels"
             @settings="openConnection"

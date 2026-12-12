@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -196,7 +197,7 @@ test('UX14 desktop matrix across eight workspaces with the same fixture', async 
       await top(page).getByRole('button', { name: styles[0] }).click()
       if (path === 'models') await page.getByRole('button', { name: '卡片', exact: true }).click()
       if (path === 'studio/checkpoint') {
-        await page.locator('#draft-model').selectOption('Animagine XL 4.0 Opt')
+        await chooseCheckpoint(page, 'Animagine XL 4.0 Opt')
         await page
           .locator('#draft-prompt')
           .fill(
@@ -314,6 +315,7 @@ async function snapshot(page: Page) {
       if (!(
         el instanceof HTMLInputElement ||
         el instanceof HTMLSelectElement ||
+        el instanceof HTMLButtonElement ||
         el instanceof HTMLTextAreaElement
       ))
         throw new Error('Missing form field')
@@ -396,7 +398,7 @@ test('UX14 two explicit image submissions keep the same draft through import, co
     await card.getByRole('button', { name: '取消', exact: true }).click()
     await card.getByRole('button', { name: '套用到創作' }).click()
     await roundTrip(page, async () => {
-      await expect(page.locator('#draft-model')).toHaveValue(model)
+      await expect(page.locator('#draft-model')).toHaveJSProperty('value', model)
       await expect(page.locator('.model-profile')).toContainText('SDXL')
     })
     await nav('參考素材')
@@ -414,9 +416,9 @@ test('UX14 two explicit image submissions keep the same draft through import, co
       .locator('.asset-shortcuts')
       .getByRole('button', { name: '圖片重繪', exact: true })
       .click()
-    await expect(page.locator('#image-asset')).toHaveValue(initial.asset_id)
+    await expect(page.locator('#image-asset')).toHaveJSProperty('value', initial.asset_id)
     await roundTrip(page, async () => {
-      await expect(page.locator('#image-asset')).toHaveValue(initial.asset_id)
+      await expect(page.locator('#image-asset')).toHaveJSProperty('value', initial.asset_id)
       await expect(page.locator('#checkpoint-workflow')).toHaveValue('image2image')
     })
     const prompt = 'UX14 coastal hills at sunset'
@@ -446,6 +448,7 @@ test('UX14 two explicit image submissions keep the same draft through import, co
     await page.getByLabel('LoRA 2 模型強度').fill('0.45')
     await page.getByLabel('LoRA 2 CLIP 強度').fill('0.65')
     await page.getByRole('button', { name: '上移 LoRA 2' }).click()
+    await page.getByRole('button', { name: '完成編輯' }).click()
     const saved = page.waitForResponse(
       (r) => r.url().endsWith('/api/drafts') && r.request().method() === 'POST',
     )
@@ -602,7 +605,7 @@ test('UX14 collapsed editors expose field errors and pending requests in both st
   page,
 }, info) => {
   await page.goto('/#/studio/checkpoint')
-  await page.locator('#draft-model').selectOption('demo.safetensors')
+  await chooseCheckpoint(page, 'demo.safetensors')
   await page.locator('#draft-prompt').fill('Check the same request')
   await page.locator('.quick-seed:visible input').fill('18446744073709551616')
   for (const style of styles) {

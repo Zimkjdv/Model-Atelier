@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import PromptConverter from './PromptConverter.vue'
+import StudioArchitecture from './StudioArchitecture.vue'
+
 import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
+import DraftShortcuts from './DraftShortcuts.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
 import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
 import StudioPreview from './StudioPreview.vue'
@@ -56,7 +60,7 @@ const emit = defineEmits<{
   assets: []
   purpose: [image: boolean]
 }>()
-const base = reactive({
+const defaultBase = () => ({
   ...newFlux(),
   title: 'FLUX 附加流程',
   width: 512,
@@ -65,6 +69,7 @@ const base = reactive({
   weight_dtype: 'fp8_e4m3fn' as const,
   encoder_device: 'cpu' as const,
 })
+const base = reactive(defaultBase())
 const kind = ref<'lora' | 'image'>('lora'),
   strength = ref(0.7),
   loraName = ref('flux-schnell-pvc-style.safetensors')
@@ -101,7 +106,61 @@ const error = ref(''),
 const locked = computed(
   () => busy.value || loading.value || generationBusy.value || generationPending.value,
 )
-useUnsavedChanges(dirty, busy)
+function captureEditor() {
+  return {
+    base: { ...base },
+    draftId: draftId.value,
+    revision: revision.value,
+    saved: saved.value,
+    dirty: dirty.value,
+    origin: origin.value,
+  }
+}
+const other = ref<ReturnType<typeof captureEditor>>()
+useUnsavedChanges(
+  computed(() => dirty.value || !!other.value?.dirty),
+  busy,
+)
+function switchKind(next: 'lora' | 'image') {
+  if (kind.value === next) return
+  if (!base.engine_url && !other.value && !dirty.value) {
+    kind.value = next
+    saved.value = JSON.stringify(form.value)
+    return
+  }
+  const previous = other.value
+  other.value = captureEditor()
+  if (previous) Object.assign(base, previous.base)
+  kind.value = next
+  draftId.value = previous?.draftId ?? null
+  revision.value = previous?.revision ?? null
+  saved.value = previous?.saved ?? (other.value.dirty ? '' : JSON.stringify(form.value))
+  origin.value = previous?.origin ?? null
+  message.value = error.value = ''
+}
+function resetForm() {
+  if (locked.value || candidate.value) return
+  restores.cancel()
+  Object.assign(base, defaultBase(), { engine_url: engine.value })
+  for (const role of fluxRoles) base[role.key] = profile.value?.components[role.key] || ''
+  if (kind.value === 'image') {
+    imageId.value = ''
+    denoise.value = 0.6
+    resize.value = 'fit'
+  } else {
+    strength.value = 0.7
+    loraName.value = profile.value?.lora.filename || 'flux-schnell-pvc-style.safetensors'
+  }
+  draftId.value = null
+  revision.value = null
+  origin.value = null
+  saved.value = JSON.stringify(form.value)
+  error.value = ''
+  message.value = '已還原目前附加流程的設定。'
+}
+function newDraft() {
+  if (!dirty.value || window.confirm('新建草稿會取代目前未保存的設定，確定繼續？')) resetForm()
+}
 const inventory = ref<FluxCatalog>()
 const problem = computed(() => {
   const general = fluxProblem(base)
@@ -193,10 +252,10 @@ async function load(sync = false) {
 }
 function apply(value: Draft | Restoration) {
   const settings = 'settings' in value ? value.settings : value
+  switchKind(settings.workflow_id === fluxLoraId ? 'lora' : 'image')
   for (const key of Object.keys(newFlux()) as (keyof typeof base)[]) {
     if (key !== 'workflow_id') Object.assign(base, { [key]: settings[key] })
   }
-  kind.value = settings.workflow_id === fluxLoraId ? 'lora' : 'image'
   if ('lora_name' in settings) {
     loraName.value = settings.lora_name
     strength.value = settings.lora_strength
@@ -213,7 +272,9 @@ function apply(value: Draft | Restoration) {
   message.value = '完整附加設定已載入；尚未提交生成。'
 }
 function choose(value: Draft | Restoration) {
-  if (dirty.value) candidate.value = value
+  const target = 'settings' in value ? value.settings : value
+  if (dirty.value || (target.workflow_id !== form.value.workflow_id && other.value?.dirty))
+    candidate.value = value
   else apply(value)
 }
 async function restoreJob(id: string) {
@@ -285,14 +346,6 @@ watch(
   { immediate: true },
 )
 watch(kind, (value) => emit('purpose', value === 'image'), { immediate: true })
-watch(
-  kind,
-  () => {
-    draftId.value = null
-    revision.value = null
-  },
-  { flush: 'sync' },
-)
 onMounted(async () => {
   await load()
   mounted = true
@@ -312,7 +365,7 @@ onBeforeUnmount(() => {
 watch(
   () => props.imageRequest,
   (value) => {
-    if (value !== undefined) kind.value = 'image'
+    if (value !== undefined) switchKind('image')
   },
   { immediate: true },
 )
@@ -323,11 +376,11 @@ watch(
     if (!request || !current || blocked || appliedAssetToken === request.token) return
     appliedAssetToken = request.token
     if (
-      dirty.value &&
+      (dirty.value || (kind.value !== 'image' && other.value?.dirty)) &&
       !window.confirm('帶入素材會切換到 FLUX VAE 圖生圖並更換原圖，其他參數保留，確定套用？')
     )
       return
-    kind.value = 'image'
+    switchKind('image')
     imageId.value = request.id
     origin.value = null
   },
@@ -351,6 +404,13 @@ const preflightBlockers = computed(() => {
     <div class="studio-workbench"
       ><div class="studio-settings"
         ><div class="studio-fields-scroll">
+          <div v-if="candidate" class="notice warning" role="alert"
+            ><p>載入會取代未保存的附加流程設定。</p
+            ><button class="secondary" @click="candidate = null">繼續編輯附加流程</button
+            ><button class="secondary" @click="apply(candidate)"
+              >捨棄變更並載入附加流程</button
+            ></div
+          >
           <p v-if="error" class="notice warning" role="alert">{{ error }}</p>
           <p v-if="message" class="notice" role="status">{{ message }}</p
           ><form
@@ -358,8 +418,20 @@ const preflightBlockers = computed(() => {
             aria-label="FLUX 附加流程設定"
             @submit.prevent="save()"
             ><fieldset :disabled="locked"
-              ><label for="flux-extension-kind">附加流程</label>
-              <select id="flux-extension-kind" v-model="kind"
+              ><StudioArchitecture
+                :model="base.diffusion_model || 'FLUX.1 [schnell]'"
+                :detail="
+                  kind === 'image' ? 'FLUX · VAE 重繪 · 固定配置' : 'FLUX · PVC LoRA · 固定配置'
+                "
+              /><label for="flux-extension-kind">附加流程</label>
+              <select
+                id="flux-extension-kind"
+                :value="kind"
+                @change="
+                  switchKind(
+                    ($event.target as HTMLSelectElement).value === 'image' ? 'image' : 'lora',
+                  )
+                "
                 ><option value="lora">Schnell PVC LoRA</option
                 ><option value="image">VAE 圖生圖（構圖重繪）</option></select
               >
@@ -379,19 +451,33 @@ const preflightBlockers = computed(() => {
                   ></select
                 ></template
               >
-              <label for="flux-extension-prompt" class="studio-field-label"
-                ><UiIcon name="text" :size="15" />描述你想創作的畫面
-                <small>{{ base.prompt.length.toLocaleString() }} / 20,000</small></label
+              <PromptConverter
+                editor-id="flux-extension-prompt"
+                profile="flux"
+                :current-prompt="base.prompt"
+                :context-key="
+                  JSON.stringify([
+                    kind,
+                    base.engine_url,
+                    base.diffusion_model,
+                    base.clip_l,
+                    base.t5xxl,
+                    base.vae,
+                    kind === 'image' ? imageId : loraName,
+                  ])
+                "
+                :disabled="locked || !!candidate"
+                @apply="base.prompt = $event"
               >
-              <textarea
-                v-field-error:prompt="fieldProblems.prompt"
-                id="flux-extension-prompt"
-                v-model="base.prompt"
-                rows="5"
-                maxlength="20000"
-              />
-
-              <p class="size-presets-label">輸出尺寸</p
+                <textarea
+                  v-field-error:prompt="fieldProblems.prompt"
+                  id="flux-extension-prompt"
+                  aria-describedby="flux-extension-prompt-hint"
+                  v-model="base.prompt"
+                  rows="5"
+                  maxlength="20000"
+                /></PromptConverter
+              ><p class="size-presets-label">輸出尺寸</p
               ><p class="fixed-output-size">512 × 512 <small>固定實測配置</small></p
               ><SamplingDrawer
                 :settings="base"
@@ -496,22 +582,46 @@ const preflightBlockers = computed(() => {
                 ></details
               >
             </fieldset></form
-          ><StudioUtilityBar /><UnsavedChangesNotice
+          ><StudioUtilityBar
+            :inactive="trackTasks === false"
+            draft-label="附加流程草稿與匯出"
+            :scope="
+              (kind === 'image' ? 'VAE 重繪的來源圖、強度、縮放' : 'PVC LoRA 的模型與強度') +
+              '、元件、提示詞、Seed、名稱與來源關聯'
+            "
+            :locked="locked || !!candidate"
+            @reset="resetForm" /><UnsavedChangesNotice
             :dirty="dirty"
             :saving="busy"
             :saved="!!draftId" /><details class="studio-tools"
-            ><summary>草稿、來源與設定交換</summary
+            ><summary>草稿、來源與設定交換</summary>
+            <DraftShortcuts
+              :records="drafts"
+              :locked="locked || !!candidate"
+              :can-save="!problem"
+              :workflow="(row) => (row.workflow_id === fluxLoraId ? 'PVC LoRA' : 'VAE')"
+              @save="save"
+              @load="choose"
+            >
+              <p class="footnote">附加流程支援完整草稿和原始 JSON 匯出，無法匯入一般設定。</p>
+              <button
+                type="button"
+                class="secondary"
+                :disabled="locked || !!candidate"
+                @click="newDraft"
+                >新建附加流程草稿</button
+              >
+              <button
+                type="button"
+                class="secondary"
+                :disabled="locked || !!problem"
+                @click="download"
+                >匯出原始 JSON</button
+              > </DraftShortcuts
             ><div class="extension-actions"
               ><button class="secondary" :disabled="locked" @click="load(true)">同步附加元件</button
               ><button class="secondary" @click="emit('models')">登記版本與 SHA256</button
               ><button class="secondary" @click="emit('assets')">匯入參考素材</button></div
-            >
-            <div v-if="candidate" class="notice warning" role="alert"
-              ><p>載入會取代未保存的附加流程設定。</p
-              ><button class="secondary" @click="candidate = null">繼續編輯附加流程</button
-              ><button class="secondary" @click="apply(candidate)"
-                >捨棄變更並載入附加流程</button
-              ></div
             >
             <AssetChoices
               v-if="kind === 'image'"

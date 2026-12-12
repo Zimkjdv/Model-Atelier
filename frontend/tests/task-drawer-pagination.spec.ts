@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -359,7 +360,7 @@ test('failed task details survive style changes and restore settings without res
   try {
     const source = await page.context().newPage()
     await source.goto('/#/studio/checkpoint')
-    await source.locator('#draft-model').selectOption('demo.safetensors')
+    await chooseCheckpoint(source, 'demo.safetensors')
     await source.locator('#draft-prompt').fill('A mountain at dusk')
     const submitted = source.waitForResponse('**/api/generate')
     await source.getByRole('button', { name: '生成圖片', exact: true }).click()

@@ -8,8 +8,9 @@ const converted = {
   base_url: 'http://127.0.0.1:11434',
   elapsed_ms: 1234,
 }
-async function open(page: Page, prompt?: string) {
+async function open(page: Page, prompt?: string, full = false) {
   await page.goto('/#/studio/checkpoint')
+  if (full) await page.getByRole('button', { name: '完整模式' }).click()
   if (prompt !== undefined) await page.locator('#draft-prompt').fill(prompt)
   await page.getByRole('button', { name: '中文轉英文', exact: true }).click()
   const widget = page.getByRole('dialog', { name: '提示詞助手', exact: true })
@@ -92,7 +93,7 @@ for (const change of ['source', 'prompt', 'model', 'navigation', 'close']) {
       await gate
       await route.fulfill({ json: converted }).catch(() => {})
     })
-    const widget = await open(page)
+    const widget = await open(page, undefined, change === 'model')
     await widget.getByLabel('中文畫面描述').fill('黑貓')
     const received = page.waitForRequest('**/api/prompt-converter/convert')
     await widget.getByRole('button', { name: '轉成英文提示詞', exact: true }).click()
@@ -219,6 +220,7 @@ test('simple recipe requires editing, apply marks it modified; FLUX components s
     await expect(page.getByText('已修改配方，不沿用原配置的驗收結論。')).toBeVisible()
     await page.goto('/#/studio/flux')
     await expect(page.locator('.prompt-converter:visible')).toHaveCount(1)
+    await page.locator('.studio-model-card:visible').click()
     await page.getByRole('button', { name: '元件設定', exact: true }).click()
     await expect(page.locator('.flux-editor > fieldset > .studio-advanced')).toHaveAttribute(
       'open',

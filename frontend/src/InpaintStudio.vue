@@ -144,6 +144,27 @@ function applySpecialized(value: SpecializedDocument, saved: boolean, selected?:
   void load()
   return true
 }
+const specialized = ref<InstanceType<typeof SpecializedSettings>>()
+function resetForm() {
+  if (locked.value || specialized.value?.busy) return
+  restores.cancel()
+  delete form.inpaint_model
+  maskDirty.value = false
+  ++maskEditorRevision.value
+  Object.assign(form, newFeatherInpaint(), {
+    engine_url: catalog.value?.engine_url || form.engine_url,
+  })
+  originalVersion.value = undefined
+  experiment.value = null
+  origin.value = null
+  specialized.value?.clearDraft()
+  baseline.value = JSON.stringify(form)
+  error.value = ''
+  message.value = '已還原目前流程的設定。'
+}
+function createDraft() {
+  if (!dirty.value || window.confirm('新建專用草稿會取代目前未保存的設定，確定繼續？')) resetForm()
+}
 function markSpecializedSaved() {
   baseline.value = JSON.stringify(form)
 }
@@ -447,11 +468,15 @@ const preflightBlockers = computed(() => {
                 />
               </PromptConverter>
               <CheckpointPicker
+                :field-error="fieldProblems.checkpoint"
                 input-id="inpaint-checkpoint"
                 :current="form.checkpoint"
                 :engine-url="form.engine_url"
                 :models="catalog?.engine_url === form.engine_url ? catalog.models : []"
                 require-registered
+                :required-model="
+                  form.inpaint_model ? 'animagine-xl-4.0-opt.safetensors' : undefined
+                "
                 @select="form.checkpoint = $event"
                 ><select
                   v-field-error:checkpoint="fieldProblems.checkpoint"
@@ -664,12 +689,17 @@ const preflightBlockers = computed(() => {
                 >
               </details>
             </fieldset></form
-          ><StudioUtilityBar /><UnsavedChangesNotice
+          ><StudioUtilityBar
+            scope="局部修補的原圖、遮罩選取與未存筆畫、修補模式、外擴、羽化、強度、縮放、LoRA、模型、正負提示詞、尺寸、取樣、Seed、名稱與來源關聯"
+            :locked="locked || !!specialized?.busy"
+            @reset="resetForm" /><UnsavedChangesNotice
             :dirty="dirty"
             :saving="maskBusy"
             page-only /><details class="studio-tools"
             ><summary>草稿、來源與設定交換</summary>
             <SpecializedSettings
+              ref="specialized"
+              @create="createDraft"
               family="inpaint"
               :workflow-id="specializedId"
               :form="form"

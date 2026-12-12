@@ -2,6 +2,16 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="ux16"></a>
+
+## 2026-12-13 · UX16 工作台共用操作
+
+簡潔模式把流程、起始配方、草稿、相容性與還原放在同一列。點模型卡可切換架構。Checkpoint 文字與重繪各自保留輸入，FLUX 的 PVC LoRA 與 VAE 重繪也能來回切換。還原前會列出影響範圍，確認後僅重設目前表單。
+
+提示詞編輯區整合轉換與字數，LoRA 摘要提供新增與編輯，取樣側欄可調整自訂尺寸。簡易創作的單圖參考與 Checkpoint 重繪共用圖文選圖，確認前重新核對素材。完整模式保留原有入口。
+
+[六項驗收與操作畫面](../validation/ux16/acceptance-20261213.md) · [設定交換與草稿](../features/creation-settings-transfer.md) · [提示詞助手](../features/prompt-converter.md)
+
 <a id="ux14"></a>
 
 ## 2026-12-12 · UX14 八頁功能保留、視覺與操作回歸

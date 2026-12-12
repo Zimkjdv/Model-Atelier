@@ -134,6 +134,23 @@ function applySpecialized(value: SpecializedDocument, saved: boolean, selected?:
   void load()
   return true
 }
+const specialized = ref<InstanceType<typeof SpecializedSettings>>()
+function resetForm() {
+  if (locked.value || specialized.value?.busy) return
+  restores.cancel()
+  sourceTemplate.value = null
+  Object.assign(form, newReference(), { engine_url: catalog.value?.engine_url || form.engine_url })
+  originalVersion.value = undefined
+  experiment.value = null
+  origin.value = null
+  specialized.value?.clearDraft()
+  baseline.value = JSON.stringify(form)
+  error.value = ''
+  message.value = '已還原目前流程的設定。'
+}
+function createDraft() {
+  if (!dirty.value || window.confirm('新建專用草稿會取代目前未保存的設定，確定繼續？')) resetForm()
+}
 function markSpecializedSaved() {
   baseline.value = JSON.stringify(form)
 }
@@ -461,6 +478,7 @@ watch(
                 />
               </PromptConverter>
               <CheckpointPicker
+                :field-error="fieldProblems.checkpoint"
                 input-id="reference-checkpoint"
                 :current="form.checkpoint"
                 :engine-url="form.engine_url"
@@ -685,10 +703,15 @@ watch(
                 ></details
               >
             </fieldset></form
-          ><StudioUtilityBar /><UnsavedChangesNotice :dirty="dirty" page-only /><details
+          ><StudioUtilityBar
+            scope="風格參考的圖片、參考模式、元件、權重與起訖、模型、正負提示詞、尺寸、取樣、Seed、名稱與來源關聯"
+            :locked="locked || !!specialized?.busy"
+            @reset="resetForm" /><UnsavedChangesNotice :dirty="dirty" page-only /><details
             class="studio-tools"
             ><summary>草稿、來源與設定交換</summary>
             <SpecializedSettings
+              ref="specialized"
+              @create="createDraft"
               family="reference"
               :workflow-id="specializedId"
               :form="form"

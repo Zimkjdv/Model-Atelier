@@ -131,7 +131,7 @@ for (const width of [1440, 390])
       if (task === 'reference') {
         await expect(page.getByRole('button', { name: '生成圖片', exact: true })).toBeDisabled()
         await page.getByRole('button', { name: '使用自產示範參考圖', exact: true }).click()
-        await expect(page.locator('#simple-reference')).not.toHaveValue('')
+        await expect(page.locator('#simple-reference')).not.toHaveJSProperty('value', '')
         await expect(page.locator('.simple-reference-preview')).toBeVisible()
         await page.locator('#simple-reference-weight').fill('0.4')
         await expect(page.getByRole('status').filter({ hasText: '已修改配方' })).toBeVisible()
@@ -254,7 +254,9 @@ test('reference upload, uncertain response and advanced recovery retain the orig
     .locator('#simple-reference-upload')
     .setInputFiles('../docs/guide/images/examples/reference-source.png')
   await expect(page.getByRole('button', { name: '生成圖片', exact: true })).toBeEnabled()
-  const asset = await page.locator('#simple-reference').inputValue()
+  const asset = await page
+    .locator('#simple-reference')
+    .evaluate((el) => (el as HTMLButtonElement).value)
   await page.route('**/api/reference/generate', async (route) => {
     await route.fetch()
     await route.abort('failed')
@@ -294,8 +296,10 @@ test('reference transfer cancellation preserves both forms and source image', as
     .click()
   await page.getByRole('button', { name: '套用後修改', exact: true }).click()
   await page.getByRole('button', { name: '使用自產示範參考圖', exact: true }).click()
-  await expect(page.locator('#simple-reference')).not.toHaveValue('')
-  const asset = await page.locator('#simple-reference').inputValue()
+  await expect(page.locator('#simple-reference')).not.toHaveJSProperty('value', '')
+  const asset = await page
+    .locator('#simple-reference')
+    .evaluate((el) => (el as HTMLButtonElement).value)
   await page.locator('#simple-prompt').fill('keep simple reference description')
   page.once('dialog', (dialog) => dialog.dismiss())
   await page.getByRole('button', { name: '帶到進階工作台', exact: true }).click()
@@ -304,9 +308,133 @@ test('reference transfer cancellation preserves both forms and source image', as
   )
   await page.getByRole('tab', { name: '簡易創作', exact: true }).click()
   await expect(page.locator('#simple-prompt')).toHaveValue('keep simple reference description')
-  await expect(page.locator('#simple-reference')).toHaveValue(asset)
+  await expect(page.locator('#simple-reference')).toHaveJSProperty('value', asset)
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: '帶到進階工作台', exact: true }).click()
   await expect(page.locator('#reference-prompt')).toHaveValue('keep simple reference description')
   await expect(page.locator('#reference-source')).toHaveValue(asset)
+})
+
+test('UX16 reference picker keeps the original across pages, cancellation, stale searches and invalid revisions', async ({
+  page,
+  request,
+}, info) => {
+  const before = await (await request.get('/qa/state')).json()
+  const data = await (await request.get('/api/assets/' + before.asset_id + '/image')).body()
+  const records: { id: string; title: string; revision: number; purpose: string }[] = []
+  try {
+    for (let i = 0; i < 41; i++) {
+      const response = await request.post('/api/assets?filename=UX16-' + i + '.png', {
+        data,
+        headers: { 'Content-Type': 'image/png' },
+      })
+      expect(response.ok()).toBeTruthy()
+      records.push(await response.json())
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#/studio/simple')
+    await page
+      .getByRole('group', { name: '畫風控制任務' })
+      .getByRole('button')
+      .filter({ hasText: '參考一張圖片的畫風' })
+      .click()
+    await page.getByRole('button', { name: '套用後修改', exact: true }).click()
+    await page.getByRole('button', { name: '使用自產示範參考圖' }).click()
+    const input = page.locator('#simple-reference')
+    await expect(input).not.toHaveJSProperty('value', '')
+    const original = await input.getAttribute('value')
+    const dialog = page.getByRole('dialog', { name: '選擇參考圖片' })
+    const search = dialog.getByLabel('搜尋素材')
+    const items = dialog.locator('.asset-options button')
+    await input.press('Enter')
+    await expect(search).toBeFocused()
+    await search.fill('UX16-')
+    await expect(dialog.getByRole('status')).toHaveText('共 41 張')
+    await expect(items).toHaveCount(40)
+    await dialog.getByRole('button', { name: '下一頁' }).click()
+    await expect(items).toHaveCount(1)
+    await items.first().click()
+    await dialog.getByRole('button', { name: '上一頁' }).click()
+    await expect(items).toHaveCount(40)
+    await expect(input).toHaveJSProperty('value', original)
+    const thumbnail = await items.first().locator('img').boundingBox()
+    const title = await items.first().locator('span').boundingBox()
+    const next = await items.nth(2).boundingBox()
+    expect(thumbnail!.y + thumbnail!.height).toBeLessThanOrEqual(title!.y)
+    expect(title!.y + title!.height).toBeLessThanOrEqual(next!.y)
+    await page.screenshot({ path: info.outputPath('asset-picker.png') })
+    await dialog.getByRole('button', { name: '清除選取' }).click()
+    await expect(dialog.getByRole('button', { name: '確認清除' })).toBeVisible()
+    await expect(input).toHaveJSProperty('value', original)
+    await page.keyboard.press('Escape')
+    await expect(input).toBeFocused()
+    await expect(input).toHaveJSProperty('value', original)
+    await input.click()
+    let release = () => {}
+    const paused = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/api/library/assets?*', async (route) => {
+      if (new URL(route.request().url()).searchParams.get('q') === 'obsolete') await paused
+      await route.continue()
+    })
+    const delayed = page.waitForRequest((r) => r.url().includes('q=obsolete'))
+    await search.fill('obsolete')
+    await delayed
+    const target = records[10]
+    await search.fill(target.title)
+    await dialog.getByLabel('素材用途').selectOption(target.purpose)
+    await expect(items).toHaveCount(1)
+    release()
+    await expect(items.first()).toContainText(target.title)
+    const confirm = dialog.getByRole('button', { name: '確認選取' })
+    const real = await (await request.get('/api/assets/' + target.id)).json()
+    for (const [change, message] of [
+      [{ revision: real.revision + 1 }, '已變更'],
+      [{ archived: true }, '已封存'],
+      [{ image_available: false }, '圖片無法讀取'],
+    ] as const) {
+      await items.first().click()
+      await page.route(
+        '**/api/assets/' + target.id,
+        (r) => r.fulfill({ json: { ...real, ...change } }),
+        { times: 1 },
+      )
+      await confirm.click()
+      await expect(dialog.getByRole('alert')).toContainText(message)
+      await expect(input).toHaveJSProperty('value', original)
+    }
+    await items.first().click()
+    await confirm.click()
+    await expect(input).toBeFocused()
+    await expect(input).toHaveJSProperty('value', target.id)
+    await expect(input).toContainText(target.title)
+    await expect(input.locator('img')).toBeVisible()
+    await input.click()
+    await dialog.getByRole('button', { name: '管理／上傳素材' }).click()
+    await expect(page).toHaveURL(/#\/assets$/)
+    expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
+  } finally {
+    for (const { id, title, revision, purpose } of records)
+      await request.put('/api/assets/' + id, { data: { title, revision, purpose, archived: true } })
+  }
+})
+
+test('UX16 cancelling a recipe transfer keeps the active redraw workflow and both prompts', async ({
+  page,
+  request,
+}) => {
+  const before = await (await request.get('/qa/state')).json()
+  await page.goto('/#/studio/checkpoint')
+  const menu = page.getByRole('combobox', { name: '創作工作流程' })
+  await menu.selectOption('image')
+  await page.locator('#draft-prompt').fill('my redraw')
+  await page.getByRole('tab', { name: '簡易創作', exact: true }).click()
+  await page.getByRole('button', { name: '套用後修改', exact: true }).click()
+  await page.locator('#simple-prompt').fill('new recipe')
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await page.getByRole('button', { name: '帶到進階工作台', exact: true }).click()
+  await expect(menu).toHaveValue('image')
+  await expect(page.locator('#draft-prompt')).toHaveValue('my redraw')
+  await page.getByRole('tab', { name: '簡易創作', exact: true }).click()
+  await expect(page.locator('#simple-prompt')).toHaveValue('new recipe')
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
 })

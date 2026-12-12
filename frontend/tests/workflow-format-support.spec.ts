@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -151,7 +152,7 @@ test('inpaint draft, exchange and manual comparison preserve the mask, seed and 
 }) => {
   const before = await (await request.get('/qa/state')).json()
   await page.goto('/#/studio/inpaint')
-  await page.locator('#inpaint-checkpoint').selectOption('demo.safetensors')
+  await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#inpaint-source')).toBeEnabled()
   await page.locator('#inpaint-source').selectOption(before.asset_id)
   await page.locator('.studio-advanced > summary').click()

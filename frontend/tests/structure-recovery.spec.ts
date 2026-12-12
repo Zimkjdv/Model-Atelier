@@ -1,3 +1,4 @@
+import { chooseCheckpoint } from './checkpoint-studio'
 import { expect, test } from '@playwright/test'
 
 for (const width of [1440, 390])
@@ -21,7 +22,7 @@ for (const width of [1440, 390])
       await page.goto('/#/studio/control')
       await expect(page.locator('#control-kind')).toBeEnabled()
       await page.locator('#control-kind').selectOption(kind)
-      await page.locator('#control-checkpoint').selectOption('demo.safetensors')
+      await chooseCheckpoint(page, 'demo.safetensors')
       await expect(page.locator('#control-source')).toBeEnabled()
       await page.locator('#control-source').selectOption(before.asset_id)
       await page.locator('.studio-advanced > summary').click()

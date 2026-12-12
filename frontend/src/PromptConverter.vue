@@ -12,6 +12,7 @@ import {
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
+import { useStudioPreferences } from './studioPreferences'
 import UiIcon from './UiIcon.vue'
 
 type Settings = { base_url: string; model: string }
@@ -256,6 +257,8 @@ onBeforeUnmount(() => {
   conversions.dispose()
 })
 const expanded = ref(false)
+const display = useStudioPreferences()
+const compact = computed(() => display.value.uiStyle === 'essential')
 </script>
 
 <template>
@@ -273,7 +276,7 @@ const expanded = ref(false)
         @click="expanded = !expanded"
         ><UiIcon :name="expanded ? 'exit' : 'expand'" :size="16" /></button
       ><button
-        v-if="!readOnly"
+        v-if="!readOnly && !compact"
         type="button"
         class="secondary prompt-editor-assist"
         :disabled="disabled"
@@ -284,10 +287,19 @@ const expanded = ref(false)
     </div>
     <slot />
     <div :id="editorId + '-hint'" class="prompt-editor-caption">
+      <button
+        v-if="!readOnly && compact"
+        type="button"
+        class="secondary prompt-editor-assist"
+        :disabled="disabled"
+        @click="openDialog"
+      >
+        <UiIcon name="studio" :size="14" />中文轉英文
+      </button>
       <span v-if="message" class="prompt-editor-applied" role="status"
         ><UiIcon name="check" :size="13" />{{ message }}</span
       >
-      <span v-else>生成時使用這段英文。</span>
+      <span v-else :class="{ 'sr-only': compact && !readOnly }">生成時使用這段英文。</span>
       <span class="prompt-editor-count">{{ currentPrompt.length.toLocaleString() }} / 20,000</span>
     </div>
     <dialog
@@ -549,6 +561,23 @@ const expanded = ref(false)
   color: var(--ink3);
   font-size: 11px;
   line-height: 1.6;
+}
+:root[data-ui='essential'] #app .atelier-shell .prompt-editor :slotted(textarea) {
+  border-radius: 12px 12px 0 0;
+  border-bottom: 0;
+}
+:root[data-ui='essential'] #app .atelier-shell .prompt-editor-caption {
+  align-items: center;
+  background: var(--stage);
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  margin-top: 0;
+}
+:root[data-ui='essential'] #app .atelier-shell .prompt-editor-caption .prompt-editor-assist {
+  min-height: 28px;
+  padding: 3px 7px;
 }
 .prompt-editor-count {
   margin-left: auto;
