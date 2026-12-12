@@ -1,0 +1,470 @@
+[
+  {
+    "file": "fooocus-recovery.spec.ts",
+    "test": "1440px Fooocus: model, preview, frozen recovery and restoration"
+  },
+  {
+    "file": "fooocus-recovery.spec.ts",
+    "test": "390px Fooocus: model, preview, frozen recovery and restoration"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "1440px v1 invalid-json: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "1440px v1 upstream-unknown: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "1440px v2 invalid-json: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "1440px v2 upstream-unknown: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "390px v1 invalid-json: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "390px v1 upstream-unknown: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "390px v2 invalid-json: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "390px v2 upstream-unknown: reload and recover only the frozen request"
+  },
+  {
+    "file": "inpaint-recovery.spec.ts",
+    "test": "unknown inpaint version stays pending across reload and never dispatches"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "1280px: first connection, model, explicit generation, import, offline reading"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "1440px: first connection, model, explicit generation, import, offline reading"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "back cancellation keeps unsaved artwork notes and matching URL; accepted back and forward work"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "direct workflow URL and refresh: checkpoint"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "direct workflow URL and refresh: control"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "direct workflow URL and refresh: flux"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "direct workflow URL and refresh: inpaint"
+  },
+  {
+    "file": "navigation.spec.ts",
+    "test": "history retains forms, focuses content, rejects malformed URL and skip link preserves route"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "all model categories share layout and sync follows the selected category"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "asset detail fits desktop viewports and preserves square, portrait and landscape images"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "asset detail keeps edits on cancelled close, saves, archives and restores focus"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "asset names keep card rows aligned and action icons visually centered"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "asset revision conflict retains dialog edits and prevents silent replacement"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "completed stage shows original dimensions, handles offline and does not import"
+  },
+  {
+    "file": "primary-gaps.spec.ts",
+    "test": "stage exposes unavailable output and recovers with retry"
+  },
+  {
+    "file": "reference-recovery.spec.ts",
+    "test": "1440px reference › component registration, frozen lost response, reload, original UUID recovery and full restoration"
+  },
+  {
+    "file": "reference-recovery.spec.ts",
+    "test": "390px reference › component registration, frozen lost response, reload, original UUID recovery and full restoration"
+  },
+  {
+    "file": "reference-recovery.spec.ts",
+    "test": "unknown reference pending version survives recovery and refresh without dispatch"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "UX18 confirming a second output imports once and retries only the failed favorite"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "UX18 decoded pixels, fit, pan and keyboard navigation stay with the focused canvas"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "UX18 empty canvas routes to real recipes and assets without creating a job"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "UX18 missing saved originals show recovery advice without stale actions"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "UX18 viewing an older result shows the current status and opens its own history row"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "UX23 redraw opens the complete job separately from saving one image"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "a single result has no adjacent image"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "nine jobs keep their order, selection, draft and history without speculative imports or original reads"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "only the chosen output is imported and its favorite synchronizes with the exact library artwork"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "rapid switches, errors and fullscreen retain only the selected output and its original bytes"
+  },
+  {
+    "file": "result-stage.spec.ts",
+    "test": "saved thumbnails reopen offline, including a missing thumbnail fallback"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "1440px: real examples, exact recipe download and tutorial screenshots"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "390px: real examples, exact recipe download and tutorial screenshots"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "Animagine: summary and details share evidence, edits and LoRA keep its scope"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "Pony: summary and details share evidence, edits and LoRA keep its scope"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "generic SDXL: summary and details share evidence, edits and LoRA keep its scope"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "simple preview contains offline error above save controls and task history"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "simple preview contains saved image above save controls and task history"
+  },
+  {
+    "file": "simple-content.spec.ts",
+    "test": "unknown: summary and details share evidence, edits and LoRA keep its scope"
+  },
+  {
+    "file": "simple-creation-acceptance.spec.ts",
+    "test": "1440px: original, edit, restore, generate, save and modify again without technical settings"
+  },
+  {
+    "file": "simple-creation-acceptance.spec.ts",
+    "test": "390px: original, edit, restore, generate, save and modify again without technical settings"
+  },
+  {
+    "file": "simple-creation-acceptance.spec.ts",
+    "test": "advanced draft, restored draft, offline artwork and artwork restoration retain template origin"
+  },
+  {
+    "file": "simple-creation-acceptance.spec.ts",
+    "test": "missing Schnell components are individually named and repair opens FLUX components"
+  },
+  {
+    "file": "simple-creation-acceptance.spec.ts",
+    "test": "model repair opens the right classification and keeps selected recipe and unsaved input on return"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "1440px: full preset, explicit generation and direct artwork save"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "1440px: prefilled recipes, one-click completion, ratio submission and completed steps"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "390px: full preset, explicit generation and direct artwork save"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "390px: prefilled recipes, one-click completion, ratio submission and completed steps"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "Krea 2 recipe checks prerequisites, recovers the original request and preserves settings"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "Pony transfers exact settings, preserves simple edits and protects an existing advanced form"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "Schnell resolves four registered components, never auto submits and transfers FP8/CPU settings"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "a text recipe opens a new advanced studio without inheriting a previous redraw purpose"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "blank description blocks submission and the Pony square keeps its original dimensions"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "cached advanced panel recovers the original uncertain simple request without another submission"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "first creation opens simple mode, remembers selection and keeps explicit advanced URLs"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "selected family is ready without unrelated catalogs and a slow earlier selection"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "template cancellation retains edits; changing seed does not generate; engine change preserves the old source"
+  },
+  {
+    "file": "simple-creation.spec.ts",
+    "test": "unknown model, unavailable engine and incomplete FLUX never silently load a substitute"
+  },
+  {
+    "file": "simple-example-loading.spec.ts",
+    "test": "an example image reserves space and keeps its original link when loading fails"
+  },
+  {
+    "file": "simple-example-loading.spec.ts",
+    "test": "simple creation loads card previews, then only the opened example and its original evidence"
+  },
+  {
+    "file": "simple-guide.spec.ts",
+    "test": "1280px: offline guide, genuine examples, comparisons, zoom and print"
+  },
+  {
+    "file": "simple-guide.spec.ts",
+    "test": "1440px: offline guide, genuine examples, comparisons, zoom and print"
+  },
+  {
+    "file": "simple-guide.spec.ts",
+    "test": "1920px: offline guide, genuine examples, comparisons, zoom and print"
+  },
+  {
+    "file": "simple-guide.spec.ts",
+    "test": "390px: offline guide, genuine examples, comparisons, zoom and print"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "1440px lora: simple task, source, save, edit and advanced transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "1440px reference: simple task, source, save, edit and advanced transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "390px lora: simple task, source, save, edit and advanced transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "390px reference: simple task, source, save, edit and advanced transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "UX16 cancelling a recipe transfer keeps the active redraw workflow and both prompts"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "UX16 reference picker keeps the original across pages, cancellation, stale searches and invalid revisions"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "animagine: five recipes, exact extra prompts/seeds, explicit generation and source transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "flux: five recipes, exact extra prompts/seeds, explicit generation and source transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "missing style dependencies are explicit and repair opens their model category"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "pony: five recipes, exact extra prompts/seeds, explicit generation and source transfer"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "reference transfer cancellation preserves both forms and source image"
+  },
+  {
+    "file": "simple-recipes.spec.ts",
+    "test": "reference upload, uncertain response and advanced recovery retain the original UUID and template"
+  },
+  {
+    "file": "structure-recovery.spec.ts",
+    "test": "1440px depth: frozen recovery and exact seed"
+  },
+  {
+    "file": "structure-recovery.spec.ts",
+    "test": "1440px pose: frozen recovery and exact seed"
+  },
+  {
+    "file": "structure-recovery.spec.ts",
+    "test": "390px depth: frozen recovery and exact seed"
+  },
+  {
+    "file": "structure-recovery.spec.ts",
+    "test": "390px pose: frozen recovery and exact seed"
+  },
+  {
+    "file": "training-review-navigation.spec.ts",
+    "test": "saved review issues navigate past 200 without altering annotations at 1280px"
+  },
+  {
+    "file": "training-review-navigation.spec.ts",
+    "test": "saved review issues navigate past 200 without altering annotations at 1440px"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 FLUX VAE source, denoise and resize retain the fixed composition"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 FLUX text generation keeps the Schnell step limits"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 Krea workflow sizes, component gate, draft and random seed stay separate from FLUX"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 engine boundaries apply without clamping existing denoise"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 mask editor, saved selection and blend controls preserve independent pixel limits"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 repaint has transactional sizing and submits exact strength after changing styles and results"
+  },
+  {
+    "file": "ux17.spec.ts",
+    "test": "UX17 structure and reference preserve native units and guard thresholds"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "UX23 keyboard shortcuts for asset editing and other architectures do not dispatch jobs"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "a partially saved job opens the requested output even from the gallery"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "a three-way comparison highlights known differences only on the relevant images"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "asset layout persists separately and switching appearance preserves unsaved metadata"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "each gallery layout supports keyboard restore with confirmation and no dispatch"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "model picker retains a query across style switches and closes on the equivalent control"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "only complete reports allow a healthy verdict and partial category readings keep their last reliable value"
+  },
+  {
+    "file": "ux19.spec.ts",
+    "test": "system summary links move focus to three different sections"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop character"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop control"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop inpaint"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop pixel"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop recipe"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop repaint"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop single"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 desktop style"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 garden to sunset through two submissions, comparison and restore"
+  },
+  {
+    "file": "ux20.spec.ts",
+    "test": "UX20 inpaint keeps source and mask in both explicit submissions"
+  },
+  {
+    "file": "workspace-ux14.spec.ts",
+    "test": "UX14 desktop matrix across eight workspaces with the same fixture"
+  }
+]

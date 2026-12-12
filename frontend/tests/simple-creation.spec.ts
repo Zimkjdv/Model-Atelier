@@ -415,6 +415,7 @@ test('template cancellation retains edits; changing seed does not generate; engi
   await page.goto('/#/studio/simple')
   await page.getByRole('button', { name: '套用後修改', exact: true }).click()
   await page.locator('#simple-prompt').fill('keep this English prompt')
+  await page.getByRole('button', { name: '切換配方' }).click()
   page.once('dialog', (dialog) => dialog.dismiss())
   await page
     .getByRole('group', { name: '起始配方' })

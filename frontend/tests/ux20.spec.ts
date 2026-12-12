@@ -199,12 +199,29 @@ for (const scene of scenes)
             await page.setViewportSize({ width, height })
             await page.evaluate(() => {
               for (const el of document.querySelectorAll(
-                '.studio-fields-scroll,.simple-editor,.krea-settings,.studio-settings',
+                '.studio-fields-scroll,.recipe-fields,.simple-editor,.krea-settings,.studio-settings',
               ))
                 el.scrollTop = 0
             })
             const name = [scene, width, index ? 'advanced' : 'essential', theme].join('-')
             const row = await capture(page, info, name, '.result-viewport img:visible')
+            if (!index && simple) {
+              // UX24: measure the actual image and controls, including scroll clipping.
+              expect.soft(row.width, name).toBeGreaterThanOrEqual(width * 0.55)
+              const inputs =
+                scene === 'single'
+                  ? ['simple-reference', 'simple-reference-weight', 'simple-prompt']
+                  : ['simple-prompt']
+              for (const id of inputs) {
+                const exposed = await page.locator('#' + id).evaluate((el) => {
+                  const box = el.getBoundingClientRect()
+                  return [box.top + 3, box.bottom - 3].every((y) =>
+                    el.contains(document.elementFromPoint(box.x + box.width / 2, y)),
+                  )
+                })
+                expect.soft(exposed, name + ' ' + id).toBe(true)
+              }
+            }
             const field = sourceFields[scene]
             if (field)
               expect
@@ -216,6 +233,19 @@ for (const scene of scenes)
             rows.push(row)
           }
         }
+      }
+      if (simple) {
+        await top(page).getByRole('button', { name: styles[0] }).click()
+        const current = await page.locator('#simple-prompt').inputValue()
+        await expect(button(page, '下一張')).toBeEnabled()
+        await button(page, '切換配方').click()
+        await expect(page.locator('.simple-cards')).toBeVisible()
+        await button(page, '收合配方').click()
+        await button(page, '展開近期生成').click()
+        await expect(page.locator('.recent-results button')).toHaveCount(9)
+        await button(page, '收合近期生成').click()
+        await expect(page.locator('.recent-results')).toBeHidden()
+        await expect(page.locator('#simple-prompt')).toHaveValue(current)
       }
       expect(rows).toHaveLength(12)
       expect(writes).toEqual([])

@@ -252,3 +252,47 @@ test('a three-way comparison highlights known differences only on the relevant i
   await expect(comparison.getByRole('row', { name: /CFG/ })).toContainText('未知／未設定')
   await page.screenshot({ path: info.outputPath('comparison.png') })
 })
+
+test('UX23 keyboard shortcuts for asset editing and other architectures do not dispatch jobs', async ({
+  page,
+  request,
+}) => {
+  const { prompts, asset_id } = await (await request.get('/qa/state')).json()
+  await page.goto('/#/assets')
+  const card = page
+    .locator('.asset-card')
+    .filter({ has: page.locator('[data-asset-cover="' + asset_id + '"]') })
+  const edit = card.getByRole('button', { name: /^編輯素材 / })
+  await expect(edit).toBeEnabled()
+  await edit.press('Enter')
+  await expect(card.getByLabel('素材名稱')).toBeFocused()
+  await card.getByLabel('素材名稱').fill('取消這次修改')
+  await card.getByRole('button', { name: '取消' }).click()
+  await expect(edit).toBeFocused()
+  await expect(card.locator('h2')).not.toHaveText('取消這次修改')
+  await edit.press('Enter')
+  const original = await card.getByLabel('素材名稱').inputValue()
+  await card.getByLabel('素材名稱').fill('儲存測試名稱')
+  await card.getByRole('button', { name: '保存素材資料' }).click()
+  await expect(edit).toBeFocused()
+  await expect(card.locator('h2')).toHaveText('儲存測試名稱')
+  await edit.click()
+  await card.getByLabel('素材名稱').fill(original)
+  await card.getByRole('button', { name: '保存素材資料' }).click()
+  await expect(edit).toBeFocused()
+  await expect(card.locator('h2')).toHaveText(original)
+  for (const [name, route] of [
+    ['FLUX', 'flux'],
+    ['Krea 2', 'krea2'],
+  ]) {
+    await page.goto('/#/models')
+    const shortcut = page
+      .getByRole('region', { name: '其他生成架構' })
+      .getByRole('button', { name: '前往 ' + name + ' 創作' })
+    await expect(shortcut).toBeEnabled()
+    await shortcut.press('Enter')
+    await expect(page).toHaveURL(new RegExp('#/studio/' + route + '$'))
+    await expect(page.locator('#' + (route === 'flux' ? 'flux' : 'krea') + '-prompt')).toBeVisible()
+  }
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(prompts)
+})

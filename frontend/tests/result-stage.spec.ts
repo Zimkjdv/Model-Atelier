@@ -238,7 +238,7 @@ test('only the chosen output is imported and its favorite synchronizes with the 
   page.on('request', (r) => {
     if (r.url().includes(base + '/artworks')) posts.push(r.url())
   })
-  await button(page, '匯入作品庫').evaluate((el: HTMLButtonElement) => {
+  await button(page, '保存這張').evaluate((el: HTMLButtonElement) => {
     el.click()
     el.click()
   })
@@ -546,4 +546,18 @@ test('UX18 missing saved originals show recovery advice without stale actions', 
   await canvas(page).locator('.result-canvas').press('ArrowRight')
   await expect(picture(page)).toHaveJSProperty('naturalWidth', 696)
   await expect(canvas(page).getByRole('alert')).toHaveCount(0)
+})
+
+test('UX23 redraw opens the complete job separately from saving one image', async ({
+  page,
+  request,
+}) => {
+  const [job] = await createJobs(request, true)
+  await page.goto(studio)
+  await page.getByRole('combobox', { name: '創作工作流程' }).selectOption('image')
+  await expect(button(page, '保存這張')).toBeVisible()
+  await button(page, '管理整批').click()
+  await expect(page.locator('#artwork-job')).toHaveValue(job!.id)
+  const { items } = await (await request.get('/api/jobs/' + job!.id + '/results')).json()
+  expect(items.map((item: { saved: boolean }) => item.saved)).toEqual([false, false])
 })

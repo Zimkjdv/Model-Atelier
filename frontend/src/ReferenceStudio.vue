@@ -14,6 +14,7 @@ provideResultStage()
 const display = useStudioPreferences()
 const compact = computed(() => display.value.uiStyle === 'essential')
 const quickFields = ref<HTMLElement>()
+const sourceSettings = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 import {
   computed,
@@ -470,6 +471,17 @@ function pickSource(asset: ReferenceAsset | null) {
                 ></div
               >
               <div ref="quickFields" v-show="compact" class="source-fields reference-fields"></div>
+              <input
+                v-if="compact"
+                class="source-slider"
+                type="range"
+                aria-label="參考權重滑桿"
+                min="0"
+                max="2"
+                step="0.01"
+                v-model.number="form.reference_weight"
+              />
+
               <p v-if="compact" class="footnote"
                 >{{
                   form.reference_mode === 'character'
@@ -477,6 +489,20 @@ function pickSource(asset: ReferenceAsset | null) {
                     : '畫風參考可能帶入原圖的構圖與姿勢。'
                 }}權重 0–2。</p
               >
+              <details v-show="compact" class="source-settings">
+                <summary
+                  ><UiIcon name="sliders" :size="16" />風格參考設定<small>{{
+                    !form.ipadapter_name && !form.clip_vision_name
+                      ? '選擇兩項元件'
+                      : !form.ipadapter_name
+                        ? '選擇 IP-Adapter'
+                        : !form.clip_vision_name
+                          ? '選擇影像編碼器'
+                          : form.ipadapter_name + ' · ' + form.clip_vision_name
+                  }}</small></summary
+                >
+                <div ref="sourceSettings"></div>
+              </details>
               <PromptConverter
                 editor-id="reference-prompt"
                 :current-prompt="form.prompt"
@@ -593,32 +619,6 @@ function pickSource(asset: ReferenceAsset | null) {
                     方圖。素材用途標籤不會切換模式。</figcaption
                   ></figure
                 >
-                <template v-for="spec in referenceRoles" :key="spec.role"
-                  ><label :for="'reference-' + spec.role">{{ spec.label }}</label
-                  ><select
-                    v-field-error:[spec.key]="fieldProblems[spec.key]"
-                    :id="'reference-' + spec.role"
-                    v-model="form[spec.key]"
-                    ><option value="">選擇元件</option
-                    ><option
-                      v-if="
-                        form[spec.key] &&
-                        !components?.components.some(
-                          (r) => r.role === spec.role && r.name === form[spec.key],
-                        )
-                      "
-                      :value="form[spec.key]"
-                      >{{ form[spec.key] }}（清單未確認）</option
-                    ><option
-                      v-for="r in components?.components.filter((r) => r.role === spec.role)"
-                      :key="r.name"
-                      :value="r.name"
-                      :disabled="!r.listed"
-                      >{{ r.name }} · {{ r.version || '未知版本' }} · {{ r.family
-                      }}{{ r.listed ? '' : '（已不在清單）' }}</option
-                    ></select
-                  ></template
-                >
                 <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
                   ><div class="source-field"
                     ><label for="reference-weight">參考權重</label
@@ -631,31 +631,59 @@ function pickSource(asset: ReferenceAsset | null) {
                       max="2"
                       step="any" /></div
                 ></Teleport>
-                <p class="footnote"
-                  >0
-                  為同流程無參考對照；權重增加可能帶入姿勢、服裝並降低提示詞遵循，沒有通用品質預設。</p
-                >
-                <div class="fields"
-                  ><label for="reference-start"
-                    >作用起始<input
-                      v-field-error:reference_start="fieldProblems.reference_start"
-                      id="reference-start"
-                      v-model.number="form.reference_start"
-                      type="number"
-                      min="0"
-                      max="1"
-                      step="any" /></label
-                  ><label for="reference-end"
-                    >作用結束<input
-                      v-field-error:reference_end="fieldProblems.reference_end"
-                      id="reference-end"
-                      v-model.number="form.reference_end"
-                      type="number"
-                      min="0"
-                      max="1"
-                      step="any" /></label
-                ></div>
+                <Teleport v-if="sourceSettings" :to="sourceSettings" :disabled="!compact">
+                  <template v-for="spec in referenceRoles" :key="spec.role"
+                    ><label :for="'reference-' + spec.role">{{ spec.label }}</label
+                    ><select
+                      v-field-error:[spec.key]="fieldProblems[spec.key]"
+                      :id="'reference-' + spec.role"
+                      v-model="form[spec.key]"
+                      ><option value="">選擇元件</option
+                      ><option
+                        v-if="
+                          form[spec.key] &&
+                          !components?.components.some(
+                            (r) => r.role === spec.role && r.name === form[spec.key],
+                          )
+                        "
+                        :value="form[spec.key]"
+                        >{{ form[spec.key] }}（清單未確認）</option
+                      ><option
+                        v-for="r in components?.components.filter((r) => r.role === spec.role)"
+                        :key="r.name"
+                        :value="r.name"
+                        :disabled="!r.listed"
+                        >{{ r.name }} · {{ r.version || '未知版本' }} · {{ r.family
+                        }}{{ r.listed ? '' : '（已不在清單）' }}</option
+                      ></select
+                    ></template
+                  >
 
+                  <p class="footnote"
+                    >0
+                    為同流程無參考對照；權重增加可能帶入姿勢、服裝並降低提示詞遵循，沒有通用品質預設。</p
+                  >
+                  <div class="fields"
+                    ><label for="reference-start"
+                      >作用起始<input
+                        v-field-error:reference_start="fieldProblems.reference_start"
+                        id="reference-start"
+                        v-model.number="form.reference_start"
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="any" /></label
+                    ><label for="reference-end"
+                      >作用結束<input
+                        v-field-error:reference_end="fieldProblems.reference_end"
+                        id="reference-end"
+                        v-model.number="form.reference_end"
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="any" /></label
+                  ></div>
+                </Teleport>
                 <details class="custom-size"
                   ><summary>自訂像素尺寸</summary
                   ><div class="fields"

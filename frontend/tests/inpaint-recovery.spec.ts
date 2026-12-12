@@ -50,6 +50,7 @@ async function prepare(page: Page, request: APIRequestContext) {
   await chooseSourceImage(page, '#inpaint-source', before.asset_id)
   await page.locator('.studio-option > summary', { hasText: '負面提示詞' }).click()
   await page.locator('.studio-advanced > summary').click()
+  await page.locator('.source-settings > summary').click()
   await page.locator('#inpaint-mask').selectOption(before.mask_asset_id)
   await page.locator('.custom-size > summary').click()
   for (const [id, value] of Object.entries({

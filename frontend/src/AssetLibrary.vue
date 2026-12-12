@@ -159,6 +159,18 @@ function editAsset(item: Asset) {
   editing.value = item.id
   title.value = item.title
   purpose.value = item.purpose
+  if (!selected.value)
+    void nextTick(() =>
+      document.querySelector<HTMLInputElement>('.asset-card .asset-title-input')?.focus(),
+    )
+}
+function finishCardEdit(id: string) {
+  editing.value = null
+  void nextTick(() => {
+    const cover = document.querySelector<HTMLButtonElement>('[data-asset-cover="' + id + '"]')
+    const edit = cover?.closest('.asset-card')?.querySelector<HTMLButtonElement>('.asset-edit')
+    ;(edit || cover)?.focus()
+  })
 }
 async function openAsset(item: Asset, event: Event) {
   if (checking.value) return
@@ -321,6 +333,7 @@ async function update(item: Asset, archive = item.archived) {
     if (selected.value?.id === result.id) selected.value = result
     editing.value = null
     await load()
+    if (!selected.value && archive === item.archived) finishCardEdit(item.id)
     message.value = '素材資料已更新。'
   } catch (e) {
     error.value = e instanceof Error ? e.message : '更新失敗'
@@ -448,7 +461,12 @@ onMounted(() => {
           @error="failedThumbnails.add(item.id)"
         /><span v-else class="asset-cover-placeholder">縮圖無法顯示</span></button
       ><template v-if="editing === item.id"
-        ><label>素材名稱<input v-model="title" maxlength="100" :disabled="busy" /></label
+        ><label
+          >素材名稱<input
+            class="asset-title-input"
+            v-model="title"
+            maxlength="100"
+            :disabled="busy" /></label
         ><label
           >素材用途<select v-model="purpose" :disabled="busy"
             ><option v-for="(label, value) in purposes" :key="value" :value="value">{{
@@ -458,7 +476,9 @@ onMounted(() => {
         ><div class="asset-actions"
           ><button class="primary" :disabled="busy || !title.trim()" @click="update(item)"
             >保存素材資料</button
-          ><button class="secondary" :disabled="busy" @click="editing = null">取消</button></div
+          ><button class="secondary" :disabled="busy" @click="finishCardEdit(item.id)"
+            >取消</button
+          ></div
         ></template
       ><template v-else
         ><div class="asset-card-heading"
@@ -471,8 +491,27 @@ onMounted(() => {
             @blur="leaveAssetName"
             >{{ item.title }}</h2
           >
-          <span class="asset-purpose" :class="item.purpose">{{ purposes[item.purpose] }}</span></div
-        ><p>
+          <button
+            v-if="display.value.uiStyle === 'essential'"
+            class="icon-action asset-edit"
+            type="button"
+            title="編輯資料"
+            :disabled="busy || editing !== null"
+            :aria-label="'編輯素材 ' + item.title"
+            @click="editAsset(item)"
+          >
+            <UiIcon name="edit" :size="16" />
+          </button>
+          <span v-else class="asset-purpose" :class="item.purpose">{{
+            purposes[item.purpose]
+          }}</span></div
+        ><p :class="{ 'asset-metadata': display.value.uiStyle === 'essential' }">
+          <span
+            v-if="display.value.uiStyle === 'essential'"
+            class="asset-purpose"
+            :class="item.purpose"
+            >{{ purposes[item.purpose] }}</span
+          >
           {{ item.width }} × {{ item.height }} · {{ (item.size / 1024 / 1024).toFixed(2) }} MiB</p
         ><div class="asset-actions"
           ><button
@@ -493,16 +532,11 @@ onMounted(() => {
           }}</p>
           <div class="asset-actions"
             ><button
+              v-if="display.value.uiStyle !== 'essential'"
               class="secondary"
               :disabled="busy || editing !== null"
               :aria-label="'編輯素材 ' + item.title"
-              @click="
-                () => {
-                  editing = item.id
-                  title = item.title
-                  purpose = item.purpose
-                }
-              "
+              @click="editAsset(item)"
               >編輯資料</button
             ><button
               class="secondary"

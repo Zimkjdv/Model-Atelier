@@ -405,7 +405,7 @@ function gallery() {
           @click="output.saved ? gallery() : importImage()"
         >
           <UiIcon :name="output.saved ? 'gallery' : 'import'" :size="16" />{{
-            output.saved ? '開啟作品庫' : '匯入作品庫'
+            output.saved ? '開啟作品庫' : essential ? '保存這張' : '匯入作品庫'
           }}
         </button>
       </div>
@@ -634,7 +634,14 @@ function gallery() {
             : '僅預覽原引擎結果，尚未保存到作品庫。'
       }}
       <button
-        v-if="!compact && (!image || !output?.saved)"
+        v-if="essential && !compact && outputs.length > 1"
+        type="button"
+        class="secondary"
+        @click="emit('gallery', job.id)"
+        >管理整批</button
+      >
+      <button
+        v-else-if="!compact && (!image || error || (!essential && !output?.saved))"
         type="button"
         class="secondary"
         @click="gallery"

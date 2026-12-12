@@ -18,6 +18,7 @@ import type { Job as PreviewJob } from './jobEvents'
 const display = useStudioPreferences()
 const compact = computed(() => display.value.uiStyle === 'essential')
 const quickFields = ref<HTMLElement>()
+const sourceSettings = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 const stageView = ref('source')
 provideResultStage(() => {
@@ -467,6 +468,17 @@ function pickSource(asset: ReferenceAsset | null) {
                 ></div
               >
               <div ref="quickFields" v-show="compact" class="source-fields control-fields"></div>
+              <input
+                v-if="compact"
+                class="source-slider"
+                type="range"
+                aria-label="控制強度滑桿"
+                min="0.01"
+                max="10"
+                step="0.01"
+                v-model.number="form.control_strength"
+              />
+
               <div class="source-actions" v-if="compact"
                 ><button type="button" class="secondary" @click="openPreview">{{
                   form.control_kind ? '查看來源圖' : '查看 Canny 預覽'
@@ -475,6 +487,14 @@ function pickSource(asset: ReferenceAsset | null) {
                   form.control_kind ? '條件圖由引擎生成' : '本機 CPU · 手動計算'
                 }}</span></div
               >
+              <details v-show="compact" class="source-settings">
+                <summary
+                  ><UiIcon name="sliders" :size="16" />結構引導設定<small>{{
+                    form.control_net_name || '選擇 ControlNet'
+                  }}</small></summary
+                >
+                <div ref="sourceSettings"></div>
+              </details>
               <PromptConverter
                 editor-id="control-prompt"
                 :current-prompt="form.prompt"
@@ -607,33 +627,6 @@ function pickSource(asset: ReferenceAsset | null) {
                     >原素材預覽；生成時先縮放／補白，再由原引擎計算所選條件。此處是原圖。</figcaption
                   ></figure
                 >
-                <p class="footnote"
-                  >Pose／Depth
-                  需額外前處理節點與匹配控制權重；同次實際條件圖在任務完成後保存。動漫偵測可能遺漏手部或臉部。</p
-                ><label for="control-model">ControlNet</label
-                ><select
-                  v-field-error:control_net_name="fieldProblems.control_net_name"
-                  id="control-model"
-                  v-model="form.control_net_name"
-                  ><option value="">選擇控制模型</option
-                  ><option
-                    v-if="form.control_net_name && !controlModel"
-                    :value="form.control_net_name"
-                    >{{ form.control_net_name }}（清單未確認）</option
-                  ><option
-                    v-for="model in controls?.controlnets"
-                    :key="model.name"
-                    :value="model.name"
-                    :disabled="!model.listed"
-                    >{{ model.name }} · {{ model.version || '未知' }} · {{ model.kind
-                    }}{{ !model.listed ? '（已不在清單）' : '' }}</option
-                  ></select
-                >
-                <p class="footnote"
-                  >控制模型版本 {{ controlModel?.version || '未知' }} · 架構
-                  {{ controlModel?.architecture || '未知' }} · 類型
-                  {{ controlModel?.kind || '未知' }}。登記資料不是驗檔證明。</p
-                >
                 <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
                   ><div class="source-field"
                     ><label for="control-strength"
@@ -646,51 +639,80 @@ function pickSource(asset: ReferenceAsset | null) {
                         max="10"
                         step="any" /></label></div
                 ></Teleport>
-                <div class="fields"
-                  ><label for="control-start"
-                    >作用起始<input
-                      v-field-error:control_start="fieldProblems.control_start"
-                      id="control-start"
-                      v-model.number="form.control_start"
-                      type="number"
-                      min="0"
-                      max="1"
-                      step="any" /></label
-                  ><label for="control-end"
-                    >作用結束<input
-                      v-field-error:control_end="fieldProblems.control_end"
-                      id="control-end"
-                      v-model.number="form.control_end"
-                      type="number"
-                      min="0"
-                      max="1"
-                      step="any" /></label
-                ></div>
-                <div v-if="!form.control_kind" class="fields"
-                  ><label for="control-low"
-                    >Canny 低閾值<input
-                      v-field-error:canny_low="fieldProblems.canny_low"
-                      id="control-low"
-                      v-model.number="form.canny_low"
-                      type="number"
-                      min="0.01"
-                      max="0.99"
-                      step="any" /></label
-                  ><label for="control-high"
-                    >Canny 高閾值<input
-                      v-field-error:canny_high="fieldProblems.canny_high"
-                      id="control-high"
-                      v-model.number="form.canny_high"
-                      type="number"
-                      min="0.01"
-                      max="0.99"
-                      step="any" /></label
-                ></div>
-                <p class="footnote"
-                  >作用起始小於結束；低閾值小於高閾值。這是原生 Canny 浮點閾值，不是 OpenCV 的
-                  0–255。控制強度沒有通用品質預設。</p
-                >
+                <Teleport v-if="sourceSettings" :to="sourceSettings" :disabled="!compact">
+                  <p class="footnote"
+                    >Pose／Depth
+                    需額外前處理節點與匹配控制權重；同次實際條件圖在任務完成後保存。動漫偵測可能遺漏手部或臉部。</p
+                  ><label for="control-model">ControlNet</label
+                  ><select
+                    v-field-error:control_net_name="fieldProblems.control_net_name"
+                    id="control-model"
+                    v-model="form.control_net_name"
+                    ><option value="">選擇控制模型</option
+                    ><option
+                      v-if="form.control_net_name && !controlModel"
+                      :value="form.control_net_name"
+                      >{{ form.control_net_name }}（清單未確認）</option
+                    ><option
+                      v-for="model in controls?.controlnets"
+                      :key="model.name"
+                      :value="model.name"
+                      :disabled="!model.listed"
+                      >{{ model.name }} · {{ model.version || '未知' }} · {{ model.kind
+                      }}{{ !model.listed ? '（已不在清單）' : '' }}</option
+                    ></select
+                  >
+                  <p class="footnote"
+                    >控制模型版本 {{ controlModel?.version || '未知' }} · 架構
+                    {{ controlModel?.architecture || '未知' }} · 類型
+                    {{ controlModel?.kind || '未知' }}。登記資料不是驗檔證明。</p
+                  >
 
+                  <div class="fields"
+                    ><label for="control-start"
+                      >作用起始<input
+                        v-field-error:control_start="fieldProblems.control_start"
+                        id="control-start"
+                        v-model.number="form.control_start"
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="any" /></label
+                    ><label for="control-end"
+                      >作用結束<input
+                        v-field-error:control_end="fieldProblems.control_end"
+                        id="control-end"
+                        v-model.number="form.control_end"
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="any" /></label
+                  ></div>
+                  <div v-if="!form.control_kind" class="fields"
+                    ><label for="control-low"
+                      >Canny 低閾值<input
+                        v-field-error:canny_low="fieldProblems.canny_low"
+                        id="control-low"
+                        v-model.number="form.canny_low"
+                        type="number"
+                        min="0.01"
+                        max="0.99"
+                        step="any" /></label
+                    ><label for="control-high"
+                      >Canny 高閾值<input
+                        v-field-error:canny_high="fieldProblems.canny_high"
+                        id="control-high"
+                        v-model.number="form.canny_high"
+                        type="number"
+                        min="0.01"
+                        max="0.99"
+                        step="any" /></label
+                  ></div>
+                  <p class="footnote"
+                    >作用起始小於結束；低閾值小於高閾值。這是原生 Canny 浮點閾值，不是 OpenCV 的
+                    0–255。控制強度沒有通用品質預設。</p
+                  >
+                </Teleport>
                 <details class="custom-size"
                   ><summary>自訂像素尺寸</summary
                   ><div class="fields"
@@ -713,15 +735,16 @@ function pickSource(asset: ReferenceAsset | null) {
                         max="8192"
                         step="8" /></label></div
                 ></details>
-                <label for="control-resize">結構素材縮放</label
-                ><select
-                  v-field-error:reference_resize="fieldProblems.reference_resize"
-                  id="control-resize"
-                  v-model="form.reference_resize"
-                  ><option value="fit">等比縮放並補白</option
-                  ><option value="stretch">拉伸至輸出尺寸</option></select
-                >
-
+                <Teleport v-if="sourceSettings" :to="sourceSettings" :disabled="!compact">
+                  <label for="control-resize">結構素材縮放</label
+                  ><select
+                    v-field-error:reference_resize="fieldProblems.reference_resize"
+                    id="control-resize"
+                    v-model="form.reference_resize"
+                    ><option value="fit">等比縮放並補白</option
+                    ><option value="stretch">拉伸至輸出尺寸</option></select
+                  >
+                </Teleport>
                 <label for="control-seed">Seed（精確整數）</label
                 ><input
                   v-field-error:seed="fieldProblems.seed"

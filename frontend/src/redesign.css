@@ -2926,6 +2926,27 @@ html {
   gap: 10px;
   margin: 14px 14px 2px;
 }
+#app .atelier-shell .asset-card-heading:has(.asset-edit) {
+  align-items: center;
+  gap: 6px;
+}
+#app .atelier-shell .asset-card .asset-metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#app .atelier-shell .architecture-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+}
+#app .atelier-shell .architecture-links h3 {
+  margin: 0 8px 0 0;
+  font-size: 15px;
+}
 #app .atelier-shell .asset-card-heading > h2 {
   min-width: 0;
   margin: 0;
@@ -4725,6 +4746,43 @@ html {
 }
 #app .atelier-shell .app-topbar > .page-tabs button {
   padding-inline: 16px;
+}
+@media (min-width: 1001px) {
+  #app
+    .atelier-shell
+    .simple-content
+    .simple-stage.recipe-loaded
+    .studio-preview:has(.result-canvas) {
+    flex: 1 0 340px;
+  }
+  #app
+    .atelier-shell
+    .simple-content
+    .simple-stage.recipe-loaded
+    .studio-preview
+    .result-canvas:not(:fullscreen) {
+    flex: 1;
+    height: auto;
+  }
+}
+#app .atelier-shell .recent-title .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:root[data-ui='essential'] #app .atelier-shell .simple-content .reference-actions button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+:root[data-ui='essential'] #app .atelier-shell .simple-content #simple-reference-weight {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+  padding: 0;
+}
+:root[data-ui='essential'] #app .atelier-shell .simple-content .reference-note {
+  margin: 4px 0 10px;
+  line-height: 1.5;
 }
 #app .atelier-shell .simple-content .simple-intro .secondary {
   min-height: 28px;
@@ -7489,8 +7547,94 @@ html {
   flex: 1;
   padding: 6px;
 }
-.mask-status {
-  overflow-wrap: anywhere;
+#app .atelier-shell .mask-actions img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+}
+#app .atelier-shell .mask-actions button {
+  flex: 1 0 auto;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .studio-settings:has(.source-settings)
+  .preflight-feedback
+  > :is(.preflight-blockers, .preflight-fields) {
+  padding: 5px 10px;
+  margin-bottom: 4px;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .studio-settings:has(.source-settings)
+  .preflight-blockers {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .studio-settings:has(.source-settings)
+  .preflight-blockers
+  strong {
+  flex: none;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .studio-settings:has(.source-settings)
+  .preflight-blockers
+  ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+#app .atelier-shell .source-settings {
+  padding: 0 12px;
+  margin: 0 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line2);
+  background: var(--raised);
+}
+#app .atelier-shell .source-settings > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.source-settings > summary small {
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--ink2);
+  text-align: right;
+}
+.source-settings > summary::after {
+  content: '＋';
+  color: var(--accent);
+}
+.source-settings[open] > summary::after {
+  content: '−';
+}
+#app .atelier-shell .source-settings > div {
+  padding-block: 8px;
+}
+#app .atelier-shell .studio-settings input.source-slider {
+  width: 100%;
+  min-height: 26px;
+  height: 26px;
+  margin: 0 0 8px;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
 #app .atelier-shell .gallery-overlay > span {

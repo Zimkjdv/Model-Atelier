@@ -1,0 +1,2282 @@
+[
+  {
+    "name": "single-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 237,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 220,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 565,
+    "top": 202,
+    "width": 1288,
+    "height": 725,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 237,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 220,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 565,
+    "top": 202,
+    "width": 1288,
+    "height": 725,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "single-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 237,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 220,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 565,
+    "top": 202,
+    "width": 1288,
+    "height": 725,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 237,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 220,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 565,
+    "top": 202,
+    "width": 1288,
+    "height": 725,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "pixel-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 237,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 220,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 565,
+    "top": 202,
+    "width": 1288,
+    "height": 725,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 237,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 220,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 565,
+    "top": 202,
+    "width": 1288,
+    "height": 725,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "recipe-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 178,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 512,
+    "top": 172,
+    "width": 686,
+    "height": 386,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 640,
+    "top": 178,
+    "width": 1139,
+    "height": 641,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 178,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 512,
+    "top": 172,
+    "width": 686,
+    "height": 386,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 640,
+    "top": 178,
+    "width": 1139,
+    "height": 641,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "control-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 137,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 123,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 619,
+    "top": 126,
+    "width": 1180,
+    "height": 664,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 137,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 123,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 619,
+    "top": 126,
+    "width": 1180,
+    "height": 664,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "style-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 137,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 123,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 619,
+    "top": 126,
+    "width": 1180,
+    "height": 664,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 137,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 123,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 619,
+    "top": 126,
+    "width": 1180,
+    "height": 664,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "character-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 178,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 512,
+    "top": 172,
+    "width": 686,
+    "height": 386,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 640,
+    "top": 178,
+    "width": 1139,
+    "height": 641,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 178,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 512,
+    "top": 172,
+    "width": 686,
+    "height": 386,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 640,
+    "top": 178,
+    "width": 1139,
+    "height": 641,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "inpaint-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": []
+  },
+  {
+    "name": "repaint-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 137,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 123,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 619,
+    "top": 126,
+    "width": 1180,
+    "height": 664,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 137,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 123,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 619,
+    "top": 126,
+    "width": 1180,
+    "height": 664,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "repaint-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ]
+  },
+  {
+    "name": "assets-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": []
+  },
+  {
+    "name": "assets-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": []
+  },
+  {
+    "name": "assets-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": []
+  },
+  {
+    "name": "assets-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": []
+  },
+  {
+    "name": "assets-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": []
+  },
+  {
+    "name": "assets-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": []
+  },
+  {
+    "name": "assets-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": []
+  },
+  {
+    "name": "assets-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": []
+  },
+  {
+    "name": "assets-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": []
+  },
+  {
+    "name": "assets-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": []
+  },
+  {
+    "name": "assets-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": []
+  },
+  {
+    "name": "assets-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": []
+  },
+  {
+    "name": "models-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 587,
+    "height": 215,
+    "issues": []
+  },
+  {
+    "name": "models-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 512,
+    "height": 192,
+    "issues": []
+  },
+  {
+    "name": "models-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 649,
+    "height": 215,
+    "issues": []
+  },
+  {
+    "name": "models-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 587,
+    "height": 215,
+    "issues": []
+  },
+  {
+    "name": "models-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 512,
+    "height": 192,
+    "issues": []
+  },
+  {
+    "name": "models-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 649,
+    "height": 215,
+    "issues": []
+  },
+  {
+    "name": "models-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": []
+  },
+  {
+    "name": "models-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 56,
+    "height": 56,
+    "issues": []
+  },
+  {
+    "name": "models-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": []
+  },
+  {
+    "name": "models-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": []
+  },
+  {
+    "name": "models-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 56,
+    "height": 56,
+    "issues": []
+  },
+  {
+    "name": "models-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": []
+  }
+]

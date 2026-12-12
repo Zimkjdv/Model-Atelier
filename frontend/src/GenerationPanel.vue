@@ -90,6 +90,7 @@ const props = withDefaults(
     blockedReason?: string
     previewStage?: boolean
     textWorkbench?: boolean
+    foldRecent?: boolean
     trackTasks?: boolean
     submitTarget?: string
     disabled?: boolean
@@ -144,6 +145,7 @@ const previewJob = computed(
     jobs.value[0] ||
     null,
 )
+const recentExpanded = ref(false)
 const historyOpen = ref(false)
 const jobs = ref<Job[]>([]),
   busy = ref(false),
@@ -206,7 +208,9 @@ const submissionAvailability = computed(() => {
   if (pending.value) return '原提交待確認：恢復會沿用原 UUID 與參數。'
   if (busy.value || props.disabled) return '暫不可提交：正在載入、保存或處理中。'
   if (missingModel.value || props.blockedReason || hasFieldProblems.value)
-    return '尚缺必要條件：請依下方提示補齊模型、素材或元件。'
+    return display.value.uiStyle === 'essential' && hasFieldProblems.value
+      ? '尚缺必要條件，點選欄位即可修正。'
+      : '尚缺必要條件：請依下方提示補齊模型、素材或元件。'
   return '表單預檢可提交：按下生成後仍會檢查引擎與元件。'
 })
 const nextCursor = ref<string | null>(null),
@@ -533,7 +537,17 @@ onBeforeUnmount(() => window.clearInterval(timer))
     >
     <div class="generation-statusbar"
       ><strong v-if="showRecent" class="recent-title"
-        ><UiIcon name="history" :size="16" />近期生成
+        ><button
+          v-if="foldRecent"
+          class="text-button"
+          type="button"
+          :aria-expanded="recentExpanded"
+          @click="recentExpanded = !recentExpanded"
+          ><UiIcon name="history" :size="16" />{{
+            recentExpanded ? '收合近期生成' : '展開近期生成'
+          }}</button
+        >
+        <template v-else><UiIcon name="history" :size="16" />近期生成</template>
         <ResultStatus :latest="jobs[0]" :shown="previewJob" :pending="!!pending" /> </strong
       ><slot name="actions" /><div v-if="!$slots.actions && !textWorkbench && !showRecent"
         ><strong>{{ jobs[0] ? labels[jobs[0].status] || jobs[0].status : '尚未開始' }}</strong
@@ -581,7 +595,12 @@ onBeforeUnmount(() => window.clearInterval(timer))
         @click="showHistory"
         >{{ historyOpen ? '收合歷史' : '查看全部' }} <UiIcon name="arrow" :size="14"
       /></button>
-      <RecentResults v-if="showRecent" :jobs="recent" :active-id="previewJob?.id" />
+      <RecentResults
+        v-if="showRecent"
+        :collapsed="foldRecent && !recentExpanded"
+        :jobs="recent"
+        :active-id="previewJob?.id"
+      />
     </div>
     <details
       class="generation-records"

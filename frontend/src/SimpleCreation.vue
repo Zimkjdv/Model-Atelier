@@ -100,6 +100,10 @@ const selection = computed<TemplateSelection | null>(() =>
 )
 const baseline = ref('')
 const error = ref('')
+const recipeExpanded = ref(false)
+const compact = computed(() => display.value.uiStyle === 'essential')
+const folded = computed(() => compact.value && !!loadedId.value && !recipeExpanded.value)
+const referencePreview = ref<HTMLDialogElement>()
 const message = ref('')
 const loading = ref(false)
 const checking = ref(false)
@@ -271,6 +275,7 @@ async function loadTemplate(edit = false) {
     if (!active || epoch !== templateEpoch) return
     applyRecipe(template, preset)
     loadedId.value = template.id
+    recipeExpanded.value = false
     editing.value = edit
     baseline.value = JSON.stringify(form.value)
     message.value = edit
@@ -518,8 +523,20 @@ onBeforeUnmount(() => {
 <template>
   <div class="simple-creation">
     <h2 class="sr-only">起始配方與創作設定</h2>
-    <div class="simple-intro">
-      <ol class="simple-steps" aria-label="創作進度">
+    <div class="simple-intro" :class="{ folded }">
+      <button
+        v-if="compact && loadedId"
+        type="button"
+        class="secondary recipe-toggle"
+        :aria-expanded="!folded"
+        aria-controls="recipe-models recipe-options"
+        @click="recipeExpanded = !recipeExpanded"
+      >
+        <UiIcon name="layers" :size="16" />{{ folded ? '切換配方' : '收合配方' }}
+      </button>
+      <strong v-if="folded">{{ selected.title }}</strong>
+      <span v-if="folded" role="status">{{ message }}</span>
+      <ol v-show="!folded" class="simple-steps" aria-label="創作進度">
         <li
           v-for="(label, index) in ['選擇配方', '確認或修改描述', '生成圖片', '保存成果']"
           :key="label"
@@ -541,7 +558,13 @@ onBeforeUnmount(() => {
         >重新檢查</button
       >
     </div>
-    <div class="simple-cards" role="group" aria-label="起始配方">
+    <div
+      v-show="!folded"
+      id="recipe-models"
+      class="simple-cards"
+      role="group"
+      aria-label="起始配方"
+    >
       <button
         v-for="item in simpleModelTemplates"
         :key="item.id"
@@ -576,7 +599,7 @@ onBeforeUnmount(() => {
         >
       </button>
     </div>
-    <div class="simple-recipe-options">
+    <div v-show="!folded" id="recipe-options" class="simple-recipe-options">
       <div class="simple-style-cards" role="group" aria-label="畫風控制任務">
         <button
           v-for="item in simpleStyleTemplates"
@@ -617,7 +640,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
     <p v-if="error" class="notice warning" role="alert">{{ error }}</p>
-    <p v-if="message" class="notice recipe-feedback" role="status"
+    <p v-if="message && !folded" class="notice recipe-feedback" role="status"
       ><UiIcon name="info" :size="16" />{{ message }}</p
     >
     <div class="simple-workbench">
@@ -654,7 +677,7 @@ onBeforeUnmount(() => {
             <template v-if="selected.family === 'reference'">
               <label for="simple-reference">參考圖片</label>
               <AssetPicker
-                v-if="display.value.uiStyle === 'essential'"
+                v-if="compact"
                 input-id="simple-reference"
                 :current="reference.image_asset_id"
                 :selected="assets.find((item) => item.id === reference.image_asset_id)"
@@ -681,14 +704,46 @@ onBeforeUnmount(() => {
               <input
                 ref="uploadInput"
                 id="simple-reference-upload"
+                :hidden="compact"
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 @change="uploadChosen"
               />
-              <label for="simple-reference-upload">上傳自己的參考圖片</label>
-              <button class="secondary" @click="useDemoReference">使用自產示範參考圖</button>
+              <label v-if="!compact" for="simple-reference-upload">上傳自己的參考圖片</label>
+              <div :class="{ 'reference-actions': compact }">
+                <button v-if="compact" type="button" class="secondary" @click="uploadInput?.click()"
+                  >上傳圖片</button
+                >
+                <button class="secondary" @click="useDemoReference">使用自產示範參考圖</button>
+                <button
+                  v-if="compact && reference.image_asset_id"
+                  type="button"
+                  class="icon-action"
+                  aria-label="放大參考圖片"
+                  title="放大參考圖片"
+                  aria-haspopup="dialog"
+                  @click="referencePreview?.showModal()"
+                >
+                  <UiIcon name="full" :size="16" />
+                </button>
+              </div>
+              <dialog
+                v-if="compact && reference.image_asset_id"
+                ref="referencePreview"
+                class="reference-preview"
+                aria-label="參考圖片原圖"
+              >
+                <img
+                  loading="lazy"
+                  :src="'/api/assets/' + reference.image_asset_id + '/image'"
+                  alt="目前選取的參考圖片"
+                />
+                <button type="button" autofocus class="secondary" @click="referencePreview?.close()"
+                  >關閉</button
+                >
+              </dialog>
               <img
-                v-if="reference.image_asset_id"
+                v-if="!compact && reference.image_asset_id"
                 class="simple-reference-preview"
                 :src="'/api/assets/' + reference.image_asset_id + '/image'"
                 alt="目前選取的參考圖片"
@@ -702,7 +757,7 @@ onBeforeUnmount(() => {
                 max="1"
                 step="0.1"
               />
-              <p class="footnote"
+              <p class="footnote reference-note"
                 >0 與 0.6
                 有固定對照；其他程度屬修改設定，未逐值驗證畫質。參考可能同時帶入髮色、服裝及背景。
                 參考圖由你選擇，屬任務輸入；換圖後不能視為示範原圖的重現。</p
@@ -818,7 +873,7 @@ onBeforeUnmount(() => {
           }}</p> </div
         ><div id="simple-submit" class="simple-submit"></div
       ></section>
-      <div class="simple-stage">
+      <div class="simple-stage" :class="{ 'recipe-loaded': compact && loadedId }">
         <p v-if="previewJob && loadedId && !resultMatchesForm" class="notice" role="status"
           >右側仍為既有任務結果，不代表目前表單的成果；修改描述不會更新舊圖。</p
         >
@@ -838,6 +893,7 @@ onBeforeUnmount(() => {
           :key="selected.family"
           preview-stage
           submit-target="#simple-submit"
+          :fold-recent="compact && !!loadedId"
           :form="form"
           :template-selection="selection"
           :workflow="generationWorkflow"
@@ -982,6 +1038,34 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 16px;
   padding: 6px 24px;
+}
+.simple-intro.folded {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  gap: 6px 14px;
+}
+.simple-intro.folded span {
+  color: var(--ink2);
+  flex: 1 1 220px;
+}
+.reference-actions {
+  margin: 6px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.reference-preview {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--rail);
+}
+.reference-preview img {
+  display: block;
+  max-width: 80vw;
+  max-height: 75dvh;
+  margin-bottom: 12px;
 }
 .simple-intro h2 {
   margin: 0 0 6px;

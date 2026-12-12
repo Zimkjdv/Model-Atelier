@@ -16,6 +16,7 @@ import type { Job as PreviewJob } from './jobEvents'
 const display = useStudioPreferences()
 const compact = computed(() => display.value.uiStyle === 'essential')
 const quickFields = ref<HTMLElement>()
+const sourceSettings = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 const stageView = ref('source')
 provideResultStage(() => {
@@ -480,16 +481,35 @@ function pickSource(asset: ReferenceAsset | null) {
                   ></select
                 ></div
               >
-              <div v-if="compact" class="source-actions"
-                ><button class="secondary" type="button" @click="openMask(false)">編輯遮罩</button
-                ><button type="button" class="secondary" @click="openMask(true)"
-                  >查看合成</button
-                ></div
-              >
-              <p v-if="compact" class="footnote mask-status">{{
-                maskDirty ? '遮罩有未保存筆畫' : mask ? '已選遮罩 · ' + mask.title : '尚未選取遮罩'
-              }}</p
-              ><div ref="quickFields" v-show="compact" class="source-fields mask-fields"></div>
+              <div v-if="compact" class="source-actions mask-actions">
+                <img
+                  v-if="mask && mask.image_available !== false && !maskDirty"
+                  :src="'/api/assets/' + mask.id + '/image?thumbnail=true'"
+                  :alt="'遮罩縮圖 ' + mask.title"
+                />
+                <span class="mask-status" role="status">{{
+                  maskDirty
+                    ? '遮罩有未保存筆畫'
+                    : mask
+                      ? mask.image_available === false
+                        ? '遮罩無法讀取'
+                        : '已選遮罩'
+                      : '尚未選取遮罩'
+                }}</span>
+                <button class="secondary" type="button" @click="openMask(false)">編輯遮罩</button>
+                <button type="button" class="secondary" @click="openMask(true)">查看合成</button>
+              </div>
+              <div ref="quickFields" v-show="compact" class="source-fields mask-fields"></div>
+              <details v-show="compact" class="source-settings">
+                <summary
+                  ><UiIcon name="sliders" :size="16" />局部修補設定<small>{{
+                    form.inpaint_model
+                      ? 'Fooocus v3'
+                      : '一般修補 · 外擴 ' + form.grow_mask_by + ' px'
+                  }}</small></summary
+                >
+                <div ref="sourceSettings"></div>
+              </details>
               <PromptConverter
                 editor-id="inpaint-prompt"
                 :current-prompt="form.prompt"
@@ -614,18 +634,20 @@ function pickSource(asset: ReferenceAsset | null) {
                   ></Teleport
                 >
 
-                <label for="inpaint-model">修補模型</label
-                ><select
-                  id="inpaint-model"
-                  :value="form.inpaint_model ?? 'general'"
-                  @change="selectInpaintModel(($event.target as HTMLSelectElement).value)"
-                  ><option value="general">一般 checkpoint＋內側羽化 v2</option
-                  ><option value="fooocus-v2.6">Fooocus SDXL 專用修補 v3</option></select
-                ><p class="footnote"
-                  >Fooocus 為實驗選項，本次有限比較未優於一般修補。首版只支援固定 Animagine 4.0
-                  Opt，需額外 head／patch 與節點；denoise 1，不組合
-                  LoRA。切換不會生成或替換基底。</p
-                >
+                <Teleport v-if="sourceSettings" :to="sourceSettings" :disabled="!compact">
+                  <label for="inpaint-model">修補模型</label
+                  ><select
+                    id="inpaint-model"
+                    :value="form.inpaint_model ?? 'general'"
+                    @change="selectInpaintModel(($event.target as HTMLSelectElement).value)"
+                    ><option value="general">一般 checkpoint＋內側羽化 v2</option
+                    ><option value="fooocus-v2.6">Fooocus SDXL 專用修補 v3</option></select
+                  ><p class="footnote"
+                    >Fooocus 為實驗選項，本次有限比較未優於一般修補。首版只支援固定 Animagine 4.0
+                    Opt，需額外 head／patch 與節點；denoise 1，不組合
+                    LoRA。切換不會生成或替換基底。</p
+                  >
+                </Teleport>
                 <details class="custom-size"
                   ><summary>自訂像素尺寸</summary
                   ><div class="fields"
@@ -648,14 +670,16 @@ function pickSource(asset: ReferenceAsset | null) {
                         max="8192"
                         step="8" /></label></div
                 ></details>
-                <label for="inpaint-resize">原圖與遮罩縮放</label
-                ><select
-                  v-field-error:reference_resize="fieldProblems.reference_resize"
-                  id="inpaint-resize"
-                  v-model="form.reference_resize"
-                  ><option value="fit">等比縮放；原圖補白、遮罩補黑</option
-                  ><option value="stretch">拉伸至輸出尺寸</option></select
-                >
+                <Teleport v-if="sourceSettings" :to="sourceSettings" :disabled="!compact">
+                  <label for="inpaint-resize">原圖與遮罩縮放</label
+                  ><select
+                    v-field-error:reference_resize="fieldProblems.reference_resize"
+                    id="inpaint-resize"
+                    v-model="form.reference_resize"
+                    ><option value="fit">等比縮放；原圖補白、遮罩補黑</option
+                    ><option value="stretch">拉伸至輸出尺寸</option></select
+                  >
+                </Teleport>
                 <label for="inpaint-seed">Seed（精確整數）</label
                 ><input
                   v-field-error:seed="fieldProblems.seed"
@@ -711,31 +735,42 @@ function pickSource(asset: ReferenceAsset | null) {
                     name
                   }}</option></select
                 >
-                <div class="fields"
-                  ><label for="inpaint-denoise"
-                    >改動幅度<input
-                      v-field-error:denoise="fieldProblems.denoise"
-                      id="inpaint-denoise"
-                      :disabled="!!form.inpaint_model"
-                      v-model.number="form.denoise"
-                      type="number"
-                      min="0"
-                      max="1"
-                      step="any" /></label
-                  ><Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
-                    ><div class="source-field"
-                      ><label for="inpaint-grow"
-                        >遮罩擴張（px）<input
-                          v-field-error:grow_mask_by="fieldProblems.grow_mask_by"
-                          id="inpaint-grow"
-                          v-model.number="form.grow_mask_by"
-                          type="number"
-                          min="0"
-                          max="64"
-                          step="1" /></label></div></Teleport
-                ></div>
+                <Teleport v-if="sourceSettings" :to="sourceSettings" :disabled="!compact">
+                  <div class="fields"
+                    ><label for="inpaint-denoise"
+                      >改動幅度<input
+                        v-field-error:denoise="fieldProblems.denoise"
+                        id="inpaint-denoise"
+                        :disabled="!!form.inpaint_model"
+                        v-model.number="form.denoise"
+                        type="number"
+                        min="0"
+                        max="1"
+                        step="any" /></label
+                    ><label for="inpaint-grow"
+                      >遮罩擴張（px）<input
+                        v-field-error:grow_mask_by="fieldProblems.grow_mask_by"
+                        id="inpaint-grow"
+                        v-model.number="form.grow_mask_by"
+                        type="number"
+                        min="0"
+                        max="64"
+                        step="1" /></label
+                  ></div>
+                </Teleport>
                 <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
-                  ><div class="source-field"
+                  ><div v-if="compact" class="source-field"
+                    ><label for="feather-range">羽化（px）</label>
+                    <input
+                      id="feather-range"
+                      class="source-slider"
+                      type="range"
+                      min="0"
+                      max="64"
+                      step="1"
+                      v-model.number="form.feather_radius"
+                  /></div>
+                  <div class="source-field"
                     ><label for="inpaint-feather"
                       >內側羽化半徑（輸出像素）<input
                         v-field-error:feather_radius="fieldProblems.feather_radius"

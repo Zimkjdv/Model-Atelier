@@ -5,7 +5,7 @@ import { recentPreviews } from './recentPreviews'
 import { useResultStage } from './resultStage'
 import UiIcon from './UiIcon.vue'
 
-const props = defineProps<{ jobs: Job[]; activeId?: string }>()
+const props = defineProps<{ jobs: Job[]; activeId?: string; collapsed?: boolean }>()
 const { selection, entries, populate, select } = useResultStage()
 const strip = ref<HTMLElement>()
 const failed = ref(new Set<string>())
@@ -27,7 +27,7 @@ onActivated(() => {
 function selected(id: string, index: number) {
   return props.activeId === id && (selection.value.id === id ? selection.value.index : 0) === index
 }
-watch([() => props.activeId, selection, entries], async () => {
+watch([() => props.activeId, () => props.collapsed, selection, entries], async () => {
   await nextTick()
   const area = strip.value
   const button = area?.querySelector('button[aria-pressed="true"]')
@@ -39,7 +39,8 @@ watch([() => props.activeId, selection, entries], async () => {
 })
 </script>
 <template>
-  <div ref="strip" class="recent-results" role="group" aria-label="近期生成">
+  <!-- Keep the stage populated for keyboard and arrow navigation when the strip is folded. -->
+  <div v-if="!collapsed" ref="strip" class="recent-results" role="group" aria-label="近期生成">
     <button
       v-for="{ job, index, output } in entries"
       :key="job.id + ':' + index"

@@ -463,8 +463,9 @@ provide(applyComponent, (choice) => {
 })
 const modelRequest = ref<{ name: string; engineUrl: string; token: number } | null>(null)
 function useModel(architecture: string, name?: string, engineUrl?: string) {
-  if (!navigate('創作工作台', architecture === 'flux' ? 'flux' : 'checkpoint')) return
-  if (architecture !== 'flux' && name && engineUrl)
+  const mode = architecture === 'flux' || architecture === 'krea2' ? architecture : 'checkpoint'
+  if (!navigate('創作工作台', mode)) return
+  if (mode === 'checkpoint' && name && engineUrl)
     modelRequest.value = { name, engineUrl, token: Date.now() }
 }
 const assetRequest = ref<{ id: string; purpose: string; token: number } | null>(null)

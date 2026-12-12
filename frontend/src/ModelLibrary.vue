@@ -540,6 +540,23 @@ onMounted(() => {
           ></article
         > </div
       ><p class="footnote">同步只會讀取清單，不會下載模型檔。實際生成仍需流程預檢。</p>
+      <section
+        v-if="display.value.uiStyle === 'essential'"
+        class="architecture-links"
+        aria-label="其他生成架構"
+      >
+        <h3>其他生成架構</h3>
+        <button
+          v-for="(name, key) in { flux: 'FLUX', krea2: 'Krea 2' }"
+          :key="key"
+          type="button"
+          class="secondary"
+          :disabled="busy || editing !== null"
+          @click="emit('create', key)"
+        >
+          前往 {{ name }} 創作 <UiIcon name="arrow" :size="16" />
+        </button>
+      </section>
       <details class="panel library-management"
         ><summary>模型資料與引擎來源</summary
         ><p class="footnote"

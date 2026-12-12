@@ -31,6 +31,7 @@ async function prepare(page: Page, request: APIRequestContext) {
     await expect(page.locator('#reference-metadata-component')).toBeEnabled()
   }
   await page.locator('.studio-advanced > summary').click()
+  await page.locator('.source-settings > summary').click()
   await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#reference-source')).toBeEnabled()
   await chooseSourceImage(page, '#reference-source', before.asset_id)

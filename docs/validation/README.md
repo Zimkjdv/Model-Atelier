@@ -53,6 +53,7 @@
 | 作品、比較及設定交換的介面補驗 | [V03 作品庫](artwork-library-20261023.md)、[V04 比較／量測](comparison-measurements-20261023.md)、[V05 實際設定下載](settings-transfer-20261023.md) |
 | 模型／取樣比較軸與版本契約 | [R06](extended-comparisons-20261023.md) |
 | 視覺、無障礙與系統目錄操作 | [V06](ui-accessibility-20261023.md)、[目錄／磁碟與開啟資料夾](storage-overview-20261024.md) |
+| 簡潔模式操作與首屏 | [UX20 逐流程回歸](ux20/acceptance-20261213.md)、[UX21–UX24 首屏與操作補強](ux24/acceptance-20261213.md) |
 | 全站簡潔／完整模式 | [UX03 離線預覽](ux03/preview-20261212.md)、[UX04 風格切換、偏好與升級](ux04-preferences-20261212.md)、[UX05 創作工作台精簡設定](ux05-studio-20261212.md)、[UX06 成圖畫布與近期生成](ux06-results-20261212.md)、[UX14 八頁回歸與三組畫面對照](ux14/acceptance-20261212.md) |
 | 格式與高風險維護回歸 | [Q10](maintenance-20261023.md) |
 | 工作區按需載入、首載預算與切頁 | [O02](workspace-loading-20261114.md) |
