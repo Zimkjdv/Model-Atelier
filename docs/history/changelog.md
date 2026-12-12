@@ -2,6 +2,16 @@
 
 本檔保存已完成變更與當時的驗收條件；歷史測試數、未完成數及環境描述均屬該日期。現行操作見 [README](../../README.md) 與 [文件索引](../README.md)，尚未完成工作見 [ROADMAP](../planning/roadmap.md)。
 
+<a id="ux17"></a>
+
+## 2026-12-13 · UX17 圖片重繪與各流程專屬操作
+
+簡潔模式的圖片流程共用選圖卡。Checkpoint 可直接調整重繪百分比，預覽補白或拉伸後再套用。局部修補的遮罩、結構引導的類型與強度、畫風及角色的參考權重、FLUX VAE 的縮放與強度都放在來源圖旁。切換到 Pose 或 Depth 後，Canny 閾值不再阻擋提交。
+
+Krea 2 依工作流程列出可選尺寸與固定取樣，生成前核對目前引擎的元件狀態。缺件時可保留草稿並重新檢查。
+
+[七項驗收與操作畫面](../validation/ux17/acceptance-20261213.md) · [選圖與重繪](../models/reference-workflows.md#簡潔模式選圖與重繪) · [Krea 2](../models/krea2-workflow.md)
+
 <a id="ux16"></a>
 
 ## 2026-12-13 · UX16 工作台共用操作

@@ -4,7 +4,7 @@ import { vFieldError, type FieldProblems } from './generationPreflight'
 import { computed } from 'vue'
 import { purposeLabel, type ReferenceAsset } from './referenceSettings'
 const props = defineProps<{
-  part?: 'source' | 'settings'
+  part?: 'source' | 'settings' | 'preview'
   errors?: FieldProblems
   modelValue: string | null
   resize: 'fit' | 'stretch'
@@ -28,7 +28,7 @@ const ratio = computed(() => (props.width > 0 && props.height > 0 ? props.width 
     :class="{ 'image-source-field': part === 'source' }"
     :aria-label="part === 'settings' ? '重繪設定與輸入預覽' : '圖生圖輸入'"
   >
-    <template v-if="part !== 'settings'">
+    <template v-if="!part || part === 'source'">
       <label for="image-asset" class="studio-field-label"
         ><UiIcon name="assets" :size="15" />參考圖片</label
       >
@@ -59,9 +59,9 @@ const ratio = computed(() => (props.width > 0 && props.height > 0 ? props.width 
       <p v-if="selected" class="footnote"
         >原圖 {{ selected.width }} × {{ selected.height }} → 輸出 {{ width }} × {{ height }}</p
       >
-      <label for="image-resize">輸入圖片縮放</label>
+      <label :for="part === 'preview' ? 'repaint-resize' : 'image-resize'">輸入圖片縮放</label>
       <select
-        id="image-resize"
+        :id="part === 'preview' ? 'repaint-resize' : 'image-resize'"
         :value="resize"
         @change="
           emit('update:resize', ($event.target as HTMLSelectElement).value as 'fit' | 'stretch')
@@ -86,25 +86,27 @@ const ratio = computed(() => (props.width > 0 && props.height > 0 ? props.width 
       <p v-if="selected && !selected.archived" class="footnote"
         >縮放示意；實際輸入以提交時保存的前處理 PNG 為準。</p
       >
-      <label for="image-denoise">改動幅度（Denoise）</label>
-      <input
-        v-field-error:denoise="errors?.denoise"
-        id="image-denoise"
-        :value="denoise"
-        type="number"
-        min="0"
-        max="1"
-        step="any"
-        required
-        @input="
-          emit('update:denoise', Number.parseFloat(($event.target as HTMLInputElement).value))
-        "
-      />
-      <p class="footnote"
-        >0～1：較低通常保留更多原圖，較高允許更多改動。這是 latent
-        圖生圖，不是獨立的風格參考強度。</p
-      >
-    </template>
+      <template v-if="part !== 'preview'"
+        ><label for="image-denoise">改動幅度（Denoise）</label>
+        <input
+          v-field-error:denoise="errors?.denoise"
+          id="image-denoise"
+          :value="denoise"
+          type="number"
+          min="0"
+          max="1"
+          step="any"
+          required
+          @input="
+            emit('update:denoise', Number.parseFloat(($event.target as HTMLInputElement).value))
+          "
+        />
+        <p class="footnote"
+          >0～1：較低通常保留更多原圖，較高允許更多改動。這是 latent
+          圖生圖，不是獨立的風格參考強度。</p
+        >
+      </template></template
+    >
   </section>
 </template>
 

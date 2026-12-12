@@ -1,3 +1,4 @@
+import { chooseSourceImage } from './checkpoint-studio'
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -131,7 +132,7 @@ test('control sources remain visible for Canny, Pose and Depth; CPU preview requ
     return route.fulfill({ status: 503, json: { detail: 'CPU preview temporarily unavailable' } })
   })
   await page.goto('/#/studio/control')
-  await page.locator('#control-source').selectOption(state.asset_id)
+  await chooseSourceImage(page, '#control-source', state.asset_id)
   await expect(page.locator('.control-source-stage img')).toBeVisible()
   for (const kind of ['pose', 'depth', 'canny']) {
     await page.locator('#control-kind').selectOption(kind)
@@ -184,7 +185,7 @@ test('mask image and canvas keep the same ratio within the stage at all desktop 
         })
       ).json()
       await page.reload()
-      await page.locator('#inpaint-source').selectOption(asset.id)
+      await chooseSourceImage(page, '#inpaint-source', asset.id)
       const canvas = editor.locator('canvas')
       await expect(canvas).toHaveJSProperty('width', w)
       const frame = (await canvas.boundingBox())!

@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { createHash } from 'node:crypto'
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
@@ -47,7 +47,7 @@ async function prepare(page: Page, request: APIRequestContext) {
   await page.goto('/#/studio/inpaint')
   await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#inpaint-source')).toBeEnabled()
-  await page.locator('#inpaint-source').selectOption(before.asset_id)
+  await chooseSourceImage(page, '#inpaint-source', before.asset_id)
   await page.locator('.studio-option > summary', { hasText: '負面提示詞' }).click()
   await page.locator('.studio-advanced > summary').click()
   await page.locator('#inpaint-mask').selectOption(before.mask_asset_id)
@@ -239,7 +239,7 @@ for (const width of [1440, 390])
 
         await reload(page)
         await expect(page.locator('#inpaint-feather')).toHaveValue('0')
-        await expect(page.locator('#inpaint-source')).toHaveValue('')
+        await expect(page.locator('#inpaint-source')).toHaveJSProperty('value', '')
         expect(await pending(page)).toBe(original)
         expect(browserRequests).toHaveLength(1)
         await page.clock.fastForward(16000)

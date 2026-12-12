@@ -29,6 +29,7 @@ test('Krea 2 preserves completed-image settings during queue and failure', async
     canvas.height = 1280
     return canvas.toDataURL().split(',')[1]
   })
+  await page.route('**/api/krea2/readiness', route=>route.fulfill({json:{id:workflowId,ready:true,engine_url:engine}}))
   await page.route('**/api/settings', (route) => route.fulfill({ json: { comfy_url: engine } }))
   await page.route('**/api/library/jobs?workflow=krea2&limit=40', (route) =>
     route.fulfill({ json: { items: [completed] } }),
@@ -86,7 +87,7 @@ test('Krea 2 preserves completed-image settings during queue and failure', async
   await preview.getByRole('button', { name: '沿用這張的設定' }).click()
   await expect(studio.getByLabel('固定 seed')).toHaveValue(firstSettings.seed)
   await studio.getByRole('textbox', {name:'實際生成提示詞'}).fill('A blue teapot with warm sunlight.')
-  await studio.getByLabel('比例與尺寸').selectOption('1280×1024')
+  await studio.getByRole('group',{name:'比例與尺寸'}).getByRole('button',{name:'1280 × 1024'}).click()
   await expect(preview.getByText('1024 × 1280')).toBeVisible()
   await expect(preview.getByText(firstSettings.seed)).toBeVisible()
   const generate = studio.getByRole('button', { name: '生成一張' })

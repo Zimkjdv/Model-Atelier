@@ -4,10 +4,18 @@ import CheckpointPicker from './CheckpointPicker.vue'
 import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
-import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
+import {
+  revealField,
+  generationFieldProblems,
+  vFieldError,
+  type PreflightBlocker,
+} from './generationPreflight'
 import StudioPreview from './StudioPreview.vue'
 import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
+const display = useStudioPreferences()
+const compact = computed(() => display.value.uiStyle === 'essential')
+const quickFields = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 const stageView = ref('source')
 provideResultStage(() => {
@@ -18,6 +26,7 @@ import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
 import UnsavedChangesNotice from './UnsavedChangesNotice.vue'
 import {
+  nextTick,
   computed,
   onActivated,
   onBeforeUnmount,
@@ -32,6 +41,8 @@ import PromptConverter from './PromptConverter.vue'
 import SpecializedSettings from './SpecializedSettings.vue'
 import { specializedWorkflow, type SpecializedDocument } from './specializedSettings'
 import type { ExperimentLoad } from './experimentSettings'
+import AssetPicker from './AssetPicker.vue'
+import { useStudioPreferences } from './studioPreferences'
 import AssetChoices from './AssetChoices.vue'
 import MaskEditor from './MaskEditor.vue'
 import InpaintBlendPreview from './InpaintBlendPreview.vue'
@@ -105,6 +116,7 @@ const masks = computed(() =>
   assets.value.filter(
     (a) =>
       !a.archived &&
+      a.image_available !== false &&
       a.id !== form.image_asset_id &&
       a.width === source.value?.width &&
       a.height === source.value?.height,
@@ -238,6 +250,8 @@ function selectInpaintModel(value: string) {
   origin.value = null
 }
 const block = computed(() => {
+  if (source.value?.image_available === false) return '原圖無法讀取，請重新選擇素材。'
+  if (mask.value?.image_available === false) return '遮罩無法讀取，請重新選擇。'
   if (maskDirty.value) return '新遮罩尚未保存；請先保存或重新選擇已保存遮罩。'
   if (maskBusy.value || busy.value) return '正在更新輸入與引擎資料。'
   if (
@@ -293,10 +307,21 @@ function selectSource(event: Event) {
   const input = event.target as HTMLSelectElement
   const id = input.value || null
   input.value = form.image_asset_id ?? ''
-  if (locked.value || form.image_asset_id === id) return
+  changeSource(id)
+}
+function changeSource(id: string | null) {
+  if (locked.value || form.image_asset_id === id) return false
   if (maskDirty.value && !window.confirm('更換原圖會清除尚未保存的遮罩，確定更換？')) return
   chooseSource(form, id)
   origin.value = null
+  return true
+}
+const blend = ref<HTMLDetailsElement>()
+async function openMask(preview: boolean) {
+  stageView.value = 'source'
+  await nextTick()
+  if (preview) revealField(blend.value?.querySelector('summary'))
+  else revealField(document.getElementById('mask-brush'))
 }
 function selectMask(event: Event) {
   const input = event.target as HTMLSelectElement
@@ -397,6 +422,12 @@ const preflightBlockers = computed(() => {
     issues.push({ message: block.value })
   return issues
 })
+function pickSource(asset: ReferenceAsset | null) {
+  if (locked.value) return
+  if (!changeSource(asset?.id ?? null)) return
+  stageView.value = 'source'
+  if (asset) assets.value = [asset, ...assets.value.filter((item) => item.id !== asset.id)]
+}
 </script>
 <template>
   <section aria-label="局部編輯工作台">
@@ -416,25 +447,49 @@ const preflightBlockers = computed(() => {
             ></div
           ><form class="panel editor" @submit.prevent
             ><fieldset :disabled="locked">
-              <label for="inpaint-source" class="studio-field-label"
-                ><UiIcon name="assets" :size="15" />原圖與遮罩</label
-              ><select
-                v-field-error:image_asset_id="fieldProblems.image_asset_id"
-                id="inpaint-source"
-                :value="form.image_asset_id ?? ''"
-                @change="selectSource"
-                ><option value="">選擇原圖素材</option
-                ><option v-if="form.image_asset_id && !source" :value="form.image_asset_id"
-                  >原素材不存在（{{ form.image_asset_id }}）</option
-                ><option
-                  v-for="asset in assets.filter((a) => !a.archived || a.id === form.image_asset_id)"
-                  :key="asset.id"
-                  :value="asset.id"
-                  :disabled="asset.archived"
-                  >{{ asset.title }} · {{ asset.width }} × {{ asset.height
-                  }}{{ asset.archived ? '（已封存）' : '' }}</option
-                ></select
+              <AssetPicker
+                v-if="compact"
+                input-id="inpaint-source"
+                label="選擇修補原圖"
+                :current="form.image_asset_id"
+                :selected="source"
+                :field-error="fieldProblems.image_asset_id"
+                @select="pickSource"
+                @manage="emit('assets')"
+              />
+              <div v-else
+                ><label for="inpaint-source" class="studio-field-label"
+                  ><UiIcon name="assets" :size="15" />原圖與遮罩</label
+                ><select
+                  v-field-error:image_asset_id="fieldProblems.image_asset_id"
+                  id="inpaint-source"
+                  :value="form.image_asset_id ?? ''"
+                  @change="selectSource"
+                  ><option value="">選擇原圖素材</option
+                  ><option v-if="form.image_asset_id && !source" :value="form.image_asset_id"
+                    >原素材不存在（{{ form.image_asset_id }}）</option
+                  ><option
+                    v-for="asset in assets.filter(
+                      (a) => !a.archived || a.id === form.image_asset_id,
+                    )"
+                    :key="asset.id"
+                    :value="asset.id"
+                    :disabled="asset.archived"
+                    >{{ asset.title }} · {{ asset.width }} × {{ asset.height
+                    }}{{ asset.archived ? '（已封存）' : '' }}</option
+                  ></select
+                ></div
               >
+              <div v-if="compact" class="source-actions"
+                ><button class="secondary" type="button" @click="openMask(false)">編輯遮罩</button
+                ><button type="button" class="secondary" @click="openMask(true)"
+                  >查看合成</button
+                ></div
+              >
+              <p v-if="compact" class="footnote mask-status">{{
+                maskDirty ? '遮罩有未保存筆畫' : mask ? '已選遮罩 · ' + mask.title : '尚未選取遮罩'
+              }}</p
+              ><div ref="quickFields" v-show="compact" class="source-fields mask-fields"></div>
               <PromptConverter
                 editor-id="inpaint-prompt"
                 :current-prompt="form.prompt"
@@ -539,20 +594,24 @@ const preflightBlockers = computed(() => {
                   maxlength="100"
                 />
 
-                <label for="inpaint-mask">已保存遮罩</label
-                ><select
-                  v-field-error:mask_asset_id="fieldProblems.mask_asset_id"
-                  id="inpaint-mask"
-                  :value="form.mask_asset_id ?? ''"
-                  @change="selectMask"
-                  ><option value="">繪製新遮罩或選擇素材</option
-                  ><option
-                    v-if="form.mask_asset_id && !masks.some((m) => m.id === form.mask_asset_id)"
-                    :value="form.mask_asset_id"
-                    >原遮罩目前不可用（{{ form.mask_asset_id }}）</option
-                  ><option v-for="asset in masks" :key="asset.id" :value="asset.id"
-                    >{{ asset.title }} · {{ asset.width }} × {{ asset.height }}</option
-                  ></select
+                <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                  ><div class="source-field mask-select"
+                    ><label for="inpaint-mask">已保存遮罩</label
+                    ><select
+                      v-field-error:mask_asset_id="fieldProblems.mask_asset_id"
+                      id="inpaint-mask"
+                      :value="form.mask_asset_id ?? ''"
+                      @change="selectMask"
+                      ><option value="">繪製新遮罩或選擇素材</option
+                      ><option
+                        v-if="form.mask_asset_id && !masks.some((m) => m.id === form.mask_asset_id)"
+                        :value="form.mask_asset_id"
+                        >原遮罩目前不可用（{{ form.mask_asset_id }}）</option
+                      ><option v-for="asset in masks" :key="asset.id" :value="asset.id"
+                        >{{ asset.title }} · {{ asset.width }} × {{ asset.height }}</option
+                      ></select
+                    ></div
+                  ></Teleport
                 >
 
                 <label for="inpaint-model">修補模型</label
@@ -657,31 +716,36 @@ const preflightBlockers = computed(() => {
                     >改動幅度<input
                       v-field-error:denoise="fieldProblems.denoise"
                       id="inpaint-denoise"
+                      :disabled="!!form.inpaint_model"
                       v-model.number="form.denoise"
                       type="number"
                       min="0"
                       max="1"
                       step="any" /></label
-                  ><label for="inpaint-grow"
-                    >遮罩擴張<input
-                      v-field-error:grow_mask_by="fieldProblems.grow_mask_by"
-                      id="inpaint-grow"
-                      v-model.number="form.grow_mask_by"
-                      type="number"
-                      min="0"
-                      max="64"
-                      step="1" /></label
+                  ><Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                    ><div class="source-field"
+                      ><label for="inpaint-grow"
+                        >遮罩擴張（px）<input
+                          v-field-error:grow_mask_by="fieldProblems.grow_mask_by"
+                          id="inpaint-grow"
+                          v-model.number="form.grow_mask_by"
+                          type="number"
+                          min="0"
+                          max="64"
+                          step="1" /></label></div></Teleport
                 ></div>
-                <label for="inpaint-feather"
-                  >內側羽化半徑（輸出像素）<input
-                    v-field-error:feather_radius="fieldProblems.feather_radius"
-                    id="inpaint-feather"
-                    v-model.number="form.feather_radius"
-                    type="number"
-                    min="0"
-                    max="64"
-                    step="1"
-                /></label>
+                <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                  ><div class="source-field"
+                    ><label for="inpaint-feather"
+                      >內側羽化半徑（輸出像素）<input
+                        v-field-error:feather_radius="fieldProblems.feather_radius"
+                        id="inpaint-feather"
+                        v-model.number="form.feather_radius"
+                        type="number"
+                        min="0"
+                        max="64"
+                        step="1" /></label></div
+                ></Teleport>
                 <p class="footnote"
                   >透明遮罩先合成白底，灰階 128
                   以上為編輯範圍。擴張供二值遮罩去噪使用；羽化只改最後灰階合成，原黑色範圍不擴散。0
@@ -775,7 +839,7 @@ const preflightBlockers = computed(() => {
           @saved="savedMask"
           @dirty="maskDirty = $event"
           @busy="maskBusy = $event" />
-        <details class="stage-supplement" v-show="stageView === 'source'"
+        <details ref="blend" class="stage-supplement" v-show="stageView === 'source'"
           ><summary>合成遮罩預覽（CPU）</summary
           ><InpaintBlendPreview
             :form="form"

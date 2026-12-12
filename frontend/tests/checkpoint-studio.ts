@@ -42,3 +42,19 @@ export async function switchArchitecture(page: Page, name: string) {
   await architectures.getByRole('button', { name, exact: true }).click()
   await expect(architectures).toBeHidden()
 }
+
+export async function chooseSourceImage(page: Page, selector: string, id: string) {
+  const trigger = page.locator(selector)
+  await expect(trigger).toBeEnabled()
+  if (await trigger.evaluate((node) => node.tagName === 'SELECT')) {
+    await trigger.selectOption(id)
+    return
+  }
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: '選擇參考圖片' })
+  const asset = await (await page.request.get('/api/assets/' + id)).json()
+  await dialog.getByLabel('搜尋素材').fill(asset.title)
+  await dialog.locator('.asset-options button[value="' + id + '"]').click()
+  await dialog.getByRole('button', { name: '確認選取' }).click()
+  await expect(dialog).toBeHidden()
+}

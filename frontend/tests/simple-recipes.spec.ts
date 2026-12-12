@@ -191,7 +191,10 @@ for (const width of [1440, 390])
         page.locator(task === 'reference' ? '#reference-prompt' : '#draft-prompt'),
       ).toHaveValue(edited.body.prompt)
       if (task === 'reference') {
-        await expect(page.locator('#reference-source')).toHaveValue(first.body.image_asset_id)
+        await expect(page.locator('#reference-source')).toHaveJSProperty(
+          'value',
+          first.body.image_asset_id,
+        )
         const response = page.waitForResponse(
           (r) => r.url().endsWith(path) && r.request().method() === 'POST',
         )
@@ -312,7 +315,7 @@ test('reference transfer cancellation preserves both forms and source image', as
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: '帶到進階工作台', exact: true }).click()
   await expect(page.locator('#reference-prompt')).toHaveValue('keep simple reference description')
-  await expect(page.locator('#reference-source')).toHaveValue(asset)
+  await expect(page.locator('#reference-source')).toHaveJSProperty('value', asset)
 })
 
 test('UX16 reference picker keeps the original across pages, cancellation, stale searches and invalid revisions', async ({

@@ -1,3 +1,4 @@
+import { chooseSourceImage } from './checkpoint-studio'
 import { test, expect } from '@playwright/test'
 
 test('cached text studio keeps its full form when source handoff is cancelled', async ({
@@ -128,7 +129,7 @@ test('cancelling a different inpaint source preserves the draft, mask selection 
   const { asset_id, mask_asset_id } = await (await request.get('/qa/state')).json()
   await page.goto('/#/studio/inpaint')
   const source = page.locator('#inpaint-source')
-  await source.selectOption(asset_id)
+  await chooseSourceImage(page, '#inpaint-source', asset_id)
   await page.locator('.studio-advanced > summary').click()
   const mask = page.locator('#inpaint-mask')
   await mask.selectOption(mask_asset_id)
@@ -138,6 +139,6 @@ test('cancelling a different inpaint source preserves the draft, mask selection 
   page.once('dialog', (dialog) => dialog.dismiss())
   await page.locator('.asset-shortcuts').getByText('局部修補').click()
   expect((await prompt).message()).toContain('遮罩')
-  await expect(source).toHaveValue(asset_id)
+  await expect(source).toHaveJSProperty('value', asset_id)
   await expect(mask).toHaveValue(mask_asset_id)
 })

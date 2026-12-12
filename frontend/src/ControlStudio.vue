@@ -5,11 +5,19 @@ import CheckpointPicker from './CheckpointPicker.vue'
 import SamplingDrawer from './SamplingDrawer.vue'
 import UiIcon from './UiIcon.vue'
 import StudioUtilityBar from './StudioUtilityBar.vue'
-import { generationFieldProblems, vFieldError, type PreflightBlocker } from './generationPreflight'
+import {
+  revealField,
+  generationFieldProblems,
+  vFieldError,
+  type PreflightBlocker,
+} from './generationPreflight'
 import SizePresets from './SizePresets.vue'
 import StudioPreview from './StudioPreview.vue'
 import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
+const display = useStudioPreferences()
+const compact = computed(() => display.value.uiStyle === 'essential')
+const quickFields = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 const stageView = ref('source')
 provideResultStage(() => {
@@ -20,6 +28,7 @@ import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
 import UnsavedChangesNotice from './UnsavedChangesNotice.vue'
 import {
+  nextTick,
   computed,
   onActivated,
   onBeforeUnmount,
@@ -34,6 +43,8 @@ import PromptConverter from './PromptConverter.vue'
 import SpecializedSettings from './SpecializedSettings.vue'
 import { specializedWorkflow, type SpecializedDocument } from './specializedSettings'
 import type { ExperimentLoad } from './experimentSettings'
+import AssetPicker from './AssetPicker.vue'
+import { useStudioPreferences } from './studioPreferences'
 import AssetChoices from './AssetChoices.vue'
 import ControlSnapshot from './ControlSnapshot.vue'
 import CannyPreview from './CannyPreview.vue'
@@ -218,6 +229,7 @@ watch(
   { flush: 'sync' },
 )
 const block = computed(() => {
+  if (source.value?.image_available === false) return '原圖無法讀取，請重新選擇素材。'
   if (busy.value) return '正在更新輸入與引擎資料。'
   if (loraBlock.value) return loraBlock.value
   const input = controlProblem(form, source.value)
@@ -248,6 +260,15 @@ const block = computed(() => {
     return '目前取樣器或 scheduler 未在原引擎選項內，請手動調整。'
   return ''
 })
+const previewStage = ref<HTMLElement>()
+async function openPreview() {
+  stageView.value = 'source'
+  await nextTick()
+  revealField(
+    previewStage.value?.querySelector<HTMLElement>('.control-preview-actions button:enabled') ||
+      previewStage.value,
+  )
+}
 function changeKind(kind: string) {
   if (locked.value) return
   if (kind === 'canny') delete form.control_kind
@@ -387,6 +408,12 @@ watch(
   },
   { flush: 'post', immediate: true },
 )
+function pickSource(asset: ReferenceAsset | null) {
+  if (locked.value) return
+  selectSource(asset?.id ?? null)
+  stageView.value = 'source'
+  if (asset) assets.value = [asset, ...assets.value.filter((item) => item.id !== asset.id)]
+}
 </script>
 <template>
   <section aria-label="結構參考工作台">
@@ -406,24 +433,47 @@ watch(
             ></div
           ><form class="panel editor" @submit.prevent
             ><fieldset :disabled="locked">
-              <label for="control-source" class="studio-field-label"
-                ><UiIcon name="assets" :size="15" />結構來源圖</label
-              ><select
-                v-field-error:image_asset_id="fieldProblems.image_asset_id"
-                id="control-source"
-                :value="form.image_asset_id ?? ''"
-                @change="selectSource(($event.target as HTMLSelectElement).value || null)"
-                ><option value="">選擇原圖素材</option
-                ><option v-if="form.image_asset_id && !source" :value="form.image_asset_id"
-                  >原素材不存在（{{ form.image_asset_id }}）</option
-                ><option
-                  v-for="asset in assets.filter((a) => !a.archived || a.id === form.image_asset_id)"
-                  :key="asset.id"
-                  :value="asset.id"
-                  :disabled="asset.archived"
-                  >{{ asset.title }} · {{ asset.width }} × {{ asset.height
-                  }}{{ asset.archived ? '（已封存）' : '' }}</option
-                ></select
+              <AssetPicker
+                v-if="compact"
+                input-id="control-source"
+                label="選擇結構來源圖"
+                :current="form.image_asset_id"
+                :selected="source"
+                :field-error="fieldProblems.image_asset_id"
+                @select="pickSource"
+                @manage="emit('assets')"
+              />
+              <div v-else
+                ><label for="control-source" class="studio-field-label"
+                  ><UiIcon name="assets" :size="15" />結構來源圖</label
+                ><select
+                  v-field-error:image_asset_id="fieldProblems.image_asset_id"
+                  id="control-source"
+                  :value="form.image_asset_id ?? ''"
+                  @change="selectSource(($event.target as HTMLSelectElement).value || null)"
+                  ><option value="">選擇原圖素材</option
+                  ><option v-if="form.image_asset_id && !source" :value="form.image_asset_id"
+                    >原素材不存在（{{ form.image_asset_id }}）</option
+                  ><option
+                    v-for="asset in assets.filter(
+                      (a) => !a.archived || a.id === form.image_asset_id,
+                    )"
+                    :key="asset.id"
+                    :value="asset.id"
+                    :disabled="asset.archived"
+                    >{{ asset.title }} · {{ asset.width }} × {{ asset.height
+                    }}{{ asset.archived ? '（已封存）' : '' }}</option
+                  ></select
+                ></div
+              >
+              <div ref="quickFields" v-show="compact" class="source-fields control-fields"></div>
+              <div class="source-actions" v-if="compact"
+                ><button type="button" class="secondary" @click="openPreview">{{
+                  form.control_kind ? '查看來源圖' : '查看 Canny 預覽'
+                }}</button
+                ><span>{{
+                  form.control_kind ? '條件圖由引擎生成' : '本機 CPU · 手動計算'
+                }}</span></div
               >
               <PromptConverter
                 editor-id="control-prompt"
@@ -510,15 +560,19 @@ watch(
                     form.height = h
                   }
                 "
-              /><label for="control-kind" class="studio-field-label"
-                ><UiIcon name="control" :size="15" />結構方式</label
-              ><select
-                id="control-kind"
-                :value="form.control_kind ?? 'canny'"
-                @change="changeKind(($event.target as HTMLSelectElement).value)"
-                ><option value="canny">Canny 輪廓</option
-                ><option value="pose">Pose 姿勢（SDXL）</option
-                ><option value="depth">Depth 相對深度（SDXL）</option></select
+              /><Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                ><div class="source-field"
+                  ><label for="control-kind" class="studio-field-label"
+                    ><UiIcon name="control" :size="15" />結構方式</label
+                  ><select
+                    id="control-kind"
+                    :value="form.control_kind ?? 'canny'"
+                    @change="changeKind(($event.target as HTMLSelectElement).value)"
+                    ><option value="canny">Canny 輪廓</option
+                    ><option value="pose">Pose 姿勢（SDXL）</option
+                    ><option value="depth">Depth 相對深度（SDXL）</option></select
+                  ></div
+                ></Teleport
               >
               <LoraControls
                 v-model="form.loras"
@@ -580,16 +634,18 @@ watch(
                   {{ controlModel?.architecture || '未知' }} · 類型
                   {{ controlModel?.kind || '未知' }}。登記資料不是驗檔證明。</p
                 >
-                <label for="control-strength"
-                  >控制強度<input
-                    v-field-error:control_strength="fieldProblems.control_strength"
-                    id="control-strength"
-                    v-model.number="form.control_strength"
-                    type="number"
-                    min="0"
-                    max="10"
-                    step="any"
-                /></label>
+                <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                  ><div class="source-field"
+                    ><label for="control-strength"
+                      >控制強度<input
+                        v-field-error:control_strength="fieldProblems.control_strength"
+                        id="control-strength"
+                        v-model.number="form.control_strength"
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="any" /></label></div
+                ></Teleport>
                 <div class="fields"
                   ><label for="control-start"
                     >作用起始<input
@@ -779,7 +835,7 @@ watch(
               :selected-ids="[form.image_asset_id || '', assetRequest?.id || '']"
               @items="assets = $event" /></details></div
         ><div class="studio-submit" id="studio-submit-control"></div></div
-      ><div class="studio-stage control-stage"
+      ><div ref="previewStage" tabindex="-1" class="studio-stage control-stage"
         ><div class="stage-view-switch" role="group" aria-label="舞台內容"
           ><button
             class="secondary"

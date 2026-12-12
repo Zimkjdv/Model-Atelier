@@ -29,6 +29,7 @@ import {
   type Krea2Form,
   type Krea2RestoredSettings,
   type Krea2Workflow,
+  type Krea2Readiness,
 } from './krea2Settings'
 import type { SimpleTransfer } from './simpleCreation'
 import { templateSelection } from './templateContext'
@@ -97,12 +98,29 @@ const completed = computed(
 const seedValid = computed(
   () => /^[0-9]{1,20}$/.test(form.value.seed) && BigInt(form.value.seed) < 2n ** 64n,
 )
+const checking = ref(false)
+const readError = ref('')
+const readiness = ref<Krea2Readiness>()
+const componentProblem = computed(() => {
+  if (checking.value) return '正在檢查模型元件…'
+  if (readError.value) return readError.value
+  const status = readiness.value
+  if (!status || status.id !== workflow.value?.id || status.engine_url !== engine.value)
+    return '無法確認目前引擎的 Krea 2 元件，請重新檢查。'
+  if (!status.ready) return status.message || 'Krea 2 元件未就緒。'
+  return ''
+})
+const validSize = computed(() =>
+  workflow.value?.sizes.some(([w, h]) => w === form.value.width && h === form.value.height),
+)
 const ready = computed(
   () => !!workflow.value && !!engine.value && form.value.engine_url === engine.value,
 )
 const canGenerate = computed(
   () =>
     ready.value &&
+    !componentProblem.value &&
+    validSize.value &&
     !!form.value.prompt.trim() &&
     (randomSeed.value || seedValid.value) &&
     !busy.value &&
@@ -144,6 +162,9 @@ useJobEvents(jobs, loadJobs, () => !nav?.drawerOpen.value)
 
 async function load() {
   const request = reads.begin()
+  checking.value = true
+  readError.value = ''
+  readiness.value = undefined
   try {
     const [current, description, records] = await Promise.all([
       api<{ comfy_url: string }>('settings', 'GET', undefined, request.signal),
@@ -162,8 +183,12 @@ async function load() {
         engine_url: engine.value,
       })
     }
+    const status = await api<Krea2Readiness>('krea2/readiness', 'GET', undefined, request.signal)
+    if (request.isCurrent()) readiness.value = status
   } catch (cause) {
-    if (request.isCurrent() && !request.signal.aborted) error.value = message(cause)
+    if (request.isCurrent() && !request.signal.aborted) readError.value = message(cause)
+  } finally {
+    if (request.isCurrent()) checking.value = false
   }
 }
 
@@ -439,8 +464,35 @@ onBeforeUnmount(() => {
             placeholder="描述主體、構圖、光線或畫風"
           />
         </PromptConverter>
+        <div
+          v-if="display.value.uiStyle === 'essential'"
+          class="krea-sizes"
+          role="group"
+          aria-label="比例與尺寸"
+        >
+          <button
+            v-for="[width, height] in workflow?.sizes"
+            type="button"
+            class="secondary"
+            :key="width + 'x' + height"
+            :aria-pressed="form.width === width && form.height === height"
+            @click="Object.assign(form, { width, height })"
+          >
+            <span
+              :style="{
+                aspectRatio: String(width / height),
+                width: width >= height ? '26px' : 'auto',
+                height: width < height ? '26px' : 'auto',
+              }"
+            ></span>
+            {{ width }} × {{ height }}
+          </button>
+        </div>
+        <p v-if="workflow && !validSize" role="alert"
+          >原尺寸 {{ size }} 不在流程清單內，請重新選擇。</p
+        >
         <div class="krea-row">
-          <label class="krea-field">
+          <label v-if="display.value.uiStyle === 'advanced'" class="krea-field">
             比例與尺寸
             <select :value="size" :disabled="!workflow" @change="chooseSize">
               <option
@@ -471,6 +523,18 @@ onBeforeUnmount(() => {
           />
           <span v-if="!seedValid" class="muted">請輸入 0 至 18446744073709551615。</span>
         </label>
+        <div class="krea-readiness">
+          <p v-if="workflow && display.value.uiStyle === 'essential'"
+            >固定取樣 · {{ workflow.sampling.steps }} 步 · CFG {{ workflow.sampling.cfg }} ·
+            {{ workflow.sampling.sampler_name }}／{{ workflow.sampling.scheduler }}</p
+          >
+          <div
+            ><span role="status">{{ componentProblem || '模型元件已就緒' }}</span>
+            <button type="button" class="text-button" :disabled="checking || busy" @click="load"
+              >重新檢查</button
+            ></div
+          >
+        </div>
         <StudioUtilityBar
           v-if="display.value.uiStyle === 'essential'"
           draft-label="Krea 2 草稿"
@@ -659,6 +723,43 @@ onBeforeUnmount(() => {
   min-height: 8rem;
   resize: vertical;
   line-height: 1.6;
+}
+#app .krea-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(98px, 100%), 1fr));
+  gap: 6px;
+}
+#app .atelier-shell .krea-sizes button {
+  flex-direction: column;
+  padding: 8px 2px;
+  gap: 6px;
+  font-size: 12px;
+}
+#app .atelier-shell .krea-sizes button[aria-pressed='true'] {
+  background: var(--asoft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.krea-sizes span {
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+.krea-readiness {
+  margin-top: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.krea-readiness p {
+  margin: 0;
+}
+.krea-readiness div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.krea-readiness button {
+  flex: none;
 }
 .krea-row {
   display: grid;

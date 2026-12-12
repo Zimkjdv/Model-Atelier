@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 
 const canvasLabel = '在原圖上繪製白色編輯範圍'
@@ -41,7 +41,7 @@ async function openEditor(page: Page, request: APIRequestContext) {
   await page.goto('/qa/state')
   const source = await asset(request, await png(page), 'v01-source.png')
   await page.goto('/#/studio/inpaint')
-  await page.locator('#inpaint-source').selectOption(source.id)
+  await chooseSourceImage(page, '#inpaint-source', source.id)
   await chooseCheckpoint(page, 'demo.safetensors')
   await expect(editor(page).getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
   await expect(canvas(page)).toHaveJSProperty('width', 800)
@@ -267,7 +267,7 @@ for (const width of [1440, 390]) {
     const reload = page.reload()
     await (await leaving).accept()
     await reload
-    await page.locator('#inpaint-source').selectOption(source.id)
+    await chooseSourceImage(page, '#inpaint-source', source.id)
     await page.locator('.studio-advanced > summary').click()
     await page.locator('#inpaint-mask').selectOption(saved.id)
     await expect(mask.getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
@@ -283,7 +283,7 @@ test('cancelled source and saved-mask replacement retain the selected value and 
   const source = await openEditor(page, request)
   const other = await asset(request, await png(page), 'v01-alternative.png')
   await page.getByRole('button', { name: '更新素材選項', exact: true }).click()
-  await expect(page.locator('#inpaint-source option[value="' + other.id + '"]')).toBeAttached()
+  await expect(page.locator('#inpaint-mask option[value="' + other.id + '"]')).toBeAttached()
   await stroke(page)
   const painted = await pixels(canvas(page))
   for (const [selector, original] of [
@@ -291,12 +291,15 @@ test('cancelled source and saved-mask replacement retain the selected value and 
     ['#inpaint-mask', ''],
   ]) {
     const dialog = page.waitForEvent('dialog')
-    const selecting = page.locator(selector!).selectOption(other.id)
+    const selecting =
+      selector === '#inpaint-source'
+        ? chooseSourceImage(page, selector, other.id)
+        : page.locator(selector!).selectOption(other.id)
     const warning = await dialog
     expect(warning.type()).toBe('confirm')
     await warning.dismiss()
     await selecting
-    await expect(page.locator(selector!)).toHaveValue(original!)
+    await expect(page.locator(selector!)).toHaveJSProperty('value', original!)
     expect((await pixels(canvas(page))).hash).toBe(painted.hash)
   }
   const refreshed = page.waitForResponse((response) =>
@@ -312,8 +315,8 @@ test('cancelled source and saved-mask replacement retain the selected value and 
   await expect(editor(page).getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
   expect((await pixels(canvas(page))).hash).toBe(painted.hash)
   page.once('dialog', (dialog) => dialog.accept())
-  await page.locator('#inpaint-source').selectOption(other.id)
-  await expect(page.locator('#inpaint-source')).toHaveValue(other.id)
+  await chooseSourceImage(page, '#inpaint-source', other.id)
+  await expect(page.locator('#inpaint-source')).toHaveJSProperty('value', other.id)
   await expect(editor(page).getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
   expect((await pixels(canvas(page))).white).toBe(0)
   await expect(page.locator('#inpaint-mask')).toHaveValue('')

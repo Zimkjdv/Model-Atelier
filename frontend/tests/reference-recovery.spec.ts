@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
@@ -33,7 +33,7 @@ async function prepare(page: Page, request: APIRequestContext) {
   await page.locator('.studio-advanced > summary').click()
   await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#reference-source')).toBeEnabled()
-  await page.locator('#reference-source').selectOption(before.asset_id)
+  await chooseSourceImage(page, '#reference-source', before.asset_id)
   await page.locator('#reference-ipadapter').selectOption('plus.safetensors')
   await page.locator('#reference-clip_vision').selectOption('vision.safetensors')
   await page.locator('#reference-mode').selectOption('character')
@@ -102,7 +102,7 @@ for (const width of [1440, 390]) {
           await page.getByRole('button', { name: '捨棄變更並載入', exact: true }).click()
         await expect(page.locator('#reference-seed')).toHaveValue('18446744073709551615')
         await expect(page.locator('#reference-mode')).toHaveValue('character')
-        await expect(page.locator('#reference-source')).toHaveValue(before.asset_id)
+        await expect(page.locator('#reference-source')).toHaveJSProperty('value', before.asset_id)
         await expect(page.locator('#reference-prompt')).toHaveValue(
           'frozen adult character in a blue coat',
         )

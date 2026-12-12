@@ -1,4 +1,4 @@
-import { switchArchitecture } from './checkpoint-studio'
+import { chooseSourceImage, switchArchitecture } from './checkpoint-studio'
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
@@ -82,7 +82,7 @@ for (const width of [1440, 390]) {
       ).toBeVisible()
       await expect(page.locator('#flux-extension-kind')).toBeEnabled()
       await page.locator('#flux-extension-kind').selectOption('image')
-      await page.locator('#flux-extension-image').selectOption(setup.asset_id)
+      await chooseSourceImage(page, '#flux-extension-image', setup.asset_id)
       await page.locator('#flux-extension-title').fill('F04 image ' + width)
       await studio.getByRole('button', { name: '保存附加流程草稿', exact: true }).click()
       await expect(

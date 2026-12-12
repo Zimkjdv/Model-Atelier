@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
@@ -267,7 +267,7 @@ test('mask undo and redo preserve full-resolution pixels and saved PNG contract'
     })
   ).json()
   await page.goto('/#/studio/inpaint')
-  await page.locator('#inpaint-source').selectOption(source.id)
+  await chooseSourceImage(page, '#inpaint-source', source.id)
   const editor = page.getByRole('region', { name: '遮罩繪製', exact: true })
   await expect(editor.getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
   await editor.locator('summary').click()
@@ -368,7 +368,7 @@ test('model and asset handoff preserve live settings and never submit implicitly
       .getByRole('button', { name: '用於創作', exact: true })
       .click()
     await expect(page).toHaveURL(/#\/studio\/control$/)
-    await expect(page.locator('#control-source')).toHaveValue(source.id)
+    await expect(page.locator('#control-source')).toHaveJSProperty('value', source.id)
     await page
       .getByRole('navigation')
       .getByRole('button', { name: '創作工作台', exact: true })
@@ -397,7 +397,7 @@ test('model and asset handoff preserve live settings and never submit implicitly
     await page.locator('[data-asset-cover="' + source.id + '"]').click()
     await page.getByRole('dialog').getByRole('button', { name: '用於創作', exact: true }).click()
     await expect(page).toHaveURL(/#\/studio\/reference$/)
-    await expect(page.locator('#reference-source')).toHaveValue(source.id)
+    await expect(page.locator('#reference-source')).toHaveJSProperty('value', source.id)
     await page.locator('.studio-advanced > summary').click()
     await expect(page.locator('#reference-mode')).toHaveValue('character')
 

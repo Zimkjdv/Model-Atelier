@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { readFile, writeFile } from 'node:fs/promises'
@@ -584,7 +584,7 @@ test('UX14 two explicit image submissions keep the same draft through import, co
 test('UX14 the mask selection and unsaved paint survive both styles', async ({ page, request }) => {
   const state = await (await request.get('/qa/state')).json()
   await page.goto('/#/studio/inpaint')
-  await page.locator('#inpaint-source').selectOption(state.asset_id)
+  await chooseSourceImage(page, '#inpaint-source', state.asset_id)
   await (await reveal(page, 'inpaint-mask')).selectOption(state.mask_asset_id)
   const editor = page.getByRole('region', { name: '遮罩繪製', exact: true })
   await expect(editor.getByRole('button', { name: '筆刷', exact: true })).toBeEnabled()
@@ -593,7 +593,7 @@ test('UX14 the mask selection and unsaved paint survive both styles', async ({ p
   const pixels = () => editor.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
   const original = await pixels()
   await roundTrip(page, async () => {
-    await expect(page.locator('#inpaint-source')).toHaveValue(state.asset_id)
+    await expect(page.locator('#inpaint-source')).toHaveJSProperty('value', state.asset_id)
     await expect(page.locator('#inpaint-mask')).toHaveValue(state.mask_asset_id)
     expect(await pixels()).toBe(original)
     await expect(editor.getByRole('button', { name: '復原', exact: true })).toBeEnabled()

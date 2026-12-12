@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
@@ -34,11 +34,14 @@ for (const unavailable of [true, false])
     page,
     request,
   }, info) => {
-    const before = (await (await request.get('/qa/state')).json()).prompts
+    const { prompts: before, artwork_id } = await (await request.get('/qa/state')).json()
+    const { job_id } = await (await request.get('/api/artworks/' + artwork_id)).json()
     await request.post('/qa/engine/offline')
     await page.route('**/api/library/jobs?*', async (route) => {
       const response = await route.fetch()
       const body = await response.json()
+      // An earlier test may have generated a newer result that still needs the engine.
+      if (!unavailable) body.items = body.items.filter((job: { id: string }) => job.id === job_id)
       body.items = body.items.map((job: Record<string, unknown>) => ({
         ...job,
         checkpoint: 'animagine-xl-4.0-opt.safetensors',
@@ -253,7 +256,7 @@ for (const width of [1440, 390])
       await page.getByRole('button', { name: '完整模式' }).click()
       await page.getByRole('button', { name: '局部修補', exact: true }).click()
       const state = await (await request.get('/qa/state')).json()
-      await page.locator('#inpaint-source').selectOption(state.asset_id)
+      await chooseSourceImage(page, '#inpaint-source', state.asset_id)
       await page.locator('#inpaint-checkpoint').selectOption('demo.safetensors')
       await page.getByText('鍵盤區塊選取與快捷鍵', { exact: true }).click()
       await page.getByRole('button', { name: '中央區塊', exact: true }).click()

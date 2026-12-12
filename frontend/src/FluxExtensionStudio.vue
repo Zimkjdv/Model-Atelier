@@ -11,6 +11,9 @@ import StudioPreview from './StudioPreview.vue'
 import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
 provideResultStage()
+const display = useStudioPreferences()
+const compact = computed(() => display.value.uiStyle === 'essential')
+const quickFields = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 import {
   computed,
@@ -34,6 +37,8 @@ import {
 } from './fluxExtensions'
 import type { ReferenceAsset } from './referenceSettings'
 import UnsavedChangesNotice from './UnsavedChangesNotice.vue'
+import AssetPicker from './AssetPicker.vue'
+import { useStudioPreferences } from './studioPreferences'
 import AssetChoices from './AssetChoices.vue'
 import GenerationPanel from './GenerationPanel.vue'
 import ComponentSnapshot from './ComponentSnapshot.vue'
@@ -190,7 +195,11 @@ const problem = computed(() => {
       if (missing.length)
         return '請同步或補齊 FLUX 元件：' + missing.map((role) => role.label).join('、')
     }
-    if (!assets.value.some((item) => item.id === imageId.value && !item.archived))
+    if (
+      !assets.value.some(
+        (item) => item.id === imageId.value && !item.archived && item.image_available !== false,
+      )
+    )
       return '請選擇可用的原圖素材。'
     if (!Number.isFinite(denoise.value) || denoise.value < 0.05 || denoise.value >= 1)
       return '重繪強度需為 0.05 以上且小於 1。'
@@ -397,6 +406,12 @@ const preflightBlockers = computed(() => {
     issues.push({ message: problem.value })
   return issues
 })
+function pickSource(asset: ReferenceAsset | null) {
+  if (locked.value) return
+  imageId.value = asset?.id ?? ''
+  origin.value = null
+  if (asset) assets.value = [asset, ...assets.value.filter((item) => item.id !== asset.id)]
+}
 </script>
 
 <template>
@@ -436,20 +451,36 @@ const preflightBlockers = computed(() => {
                 ><option value="image">VAE 圖生圖（構圖重繪）</option></select
               >
               <template v-if="kind === 'image'"
-                ><label for="flux-extension-image" class="studio-field-label"
-                  ><UiIcon name="assets" :size="15" />FLUX 原圖素材</label
-                ><select
-                  v-field-error:image_asset_id="fieldProblems.image_asset_id"
-                  id="flux-extension-image"
-                  v-model="imageId"
-                  ><option value="">選擇原圖</option
-                  ><option
-                    v-for="item in assets.filter((item) => !item.archived)"
-                    :key="item.id"
-                    :value="item.id"
-                    >{{ item.title }}</option
-                  ></select
+                ><AssetPicker
+                  v-if="compact"
+                  input-id="flux-extension-image"
+                  label="FLUX 原圖素材"
+                  :current="imageId"
+                  :selected="assets.find((item) => item.id === imageId)"
+                  :field-error="fieldProblems.image_asset_id"
+                  @select="pickSource"
+                  @manage="emit('assets')"
+                />
+                <div v-else
+                  ><label for="flux-extension-image" class="studio-field-label"
+                    ><UiIcon name="assets" :size="15" />FLUX 原圖素材</label
+                  ><select
+                    v-field-error:image_asset_id="fieldProblems.image_asset_id"
+                    id="flux-extension-image"
+                    v-model="imageId"
+                    ><option value="">選擇原圖</option
+                    ><option
+                      v-for="item in assets.filter((item) => !item.archived)"
+                      :key="item.id"
+                      :value="item.id"
+                      >{{ item.title }}</option
+                    ></select
+                  ></div
                 ></template
+              >
+              <div ref="quickFields" v-show="compact" class="source-fields"></div
+              ><p v-if="compact && kind === 'image'" class="footnote"
+                >強度至少 0.05 且小於 1。固定 512 × 512，僅支援 VAE 重繪。</p
               >
               <PromptConverter
                 editor-id="flux-extension-prompt"
@@ -494,18 +525,23 @@ const preflightBlockers = computed(() => {
                     e4m3fn／CPU 編碼器；未知元件及 LoRA＋圖生圖混用保持停用。</p
                   ></details
                 ><template v-if="kind === 'image'"
-                  ><label for="flux-extension-denoise">FLUX 重繪強度</label
-                  ><input
-                    v-field-error:denoise="fieldProblems.denoise"
-                    id="flux-extension-denoise"
-                    v-model.number="denoise"
-                    type="number"
-                    min="0.05"
-                    max="0.99"
-                    step="0.05" /><label for="flux-extension-resize">原圖縮放</label
-                  ><select id="flux-extension-resize" v-model="resize"
-                    ><option value="fit">等比完整放入，白色補邊</option
-                    ><option value="stretch">拉伸至輸出尺寸</option></select
+                  ><Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                    ><div class="source-field"
+                      ><label for="flux-extension-denoise">FLUX 重繪強度</label
+                      ><input
+                        v-field-error:denoise="fieldProblems.denoise"
+                        id="flux-extension-denoise"
+                        v-model.number="denoise"
+                        type="number"
+                        min="0.05"
+                        max="1"
+                        step="any"
+                      /><label for="flux-extension-resize">原圖縮放</label
+                      ><select id="flux-extension-resize" v-model="resize"
+                        ><option value="fit">等比完整放入，白色補邊</option
+                        ><option value="stretch">拉伸至輸出尺寸</option></select
+                      ></div
+                    ></Teleport
                   ><p class="footnote"
                     >VAE 由原圖建立 latent，會保留部分構圖；這不是
                     Redux／IP-Adapter，也不保證畫風或角色身份一致。輸入

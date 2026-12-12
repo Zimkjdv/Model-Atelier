@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
@@ -154,7 +154,7 @@ test('inpaint draft, exchange and manual comparison preserve the mask, seed and 
   await page.goto('/#/studio/inpaint')
   await chooseCheckpoint(page, 'demo.safetensors')
   await expect(page.locator('#inpaint-source')).toBeEnabled()
-  await page.locator('#inpaint-source').selectOption(before.asset_id)
+  await chooseSourceImage(page, '#inpaint-source', before.asset_id)
   await page.locator('.studio-advanced > summary').click()
   await page.locator('#inpaint-mask').selectOption(before.mask_asset_id)
   await page.locator('#inpaint-title').fill('Feather comparison')

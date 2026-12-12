@@ -11,6 +11,9 @@ import StudioPreview from './StudioPreview.vue'
 import { provideResultStage } from './resultStage'
 import type { Job as PreviewJob } from './jobEvents'
 provideResultStage()
+const display = useStudioPreferences()
+const compact = computed(() => display.value.uiStyle === 'essential')
+const quickFields = ref<HTMLElement>()
 const previewJob = ref<PreviewJob | null>(null)
 import {
   computed,
@@ -26,6 +29,8 @@ import { apiJson as api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
 import UnsavedChangesNotice from './UnsavedChangesNotice.vue'
+import AssetPicker from './AssetPicker.vue'
+import { useStudioPreferences } from './studioPreferences'
 import AssetChoices from './AssetChoices.vue'
 import GenerationPanel from './GenerationPanel.vue'
 import PromptConverter from './PromptConverter.vue'
@@ -218,6 +223,7 @@ watch(
   { flush: 'sync' },
 )
 const block = computed(() => {
+  if (source.value?.image_available === false) return '原圖無法讀取，請重新選擇素材。'
   if (busy.value || metadataBusy.value) return '正在更新原引擎或元件登記。'
   const input = referenceProblem(form, source.value)
   if (input) return input
@@ -408,6 +414,11 @@ watch(
   },
   { flush: 'post', immediate: true },
 )
+function pickSource(asset: ReferenceAsset | null) {
+  if (locked.value) return
+  chooseSource(asset?.id ?? null)
+  if (asset) assets.value = [asset, ...assets.value.filter((item) => item.id !== asset.id)]
+}
 </script>
 <template>
   <section aria-label="畫風角色參考工作台">
@@ -427,24 +438,44 @@ watch(
             ></div
           ><form class="panel editor" @submit.prevent
             ><fieldset :disabled="locked">
-              <label for="reference-source" class="studio-field-label"
-                ><UiIcon name="assets" :size="15" />參考圖片</label
-              ><select
-                v-field-error:image_asset_id="fieldProblems.image_asset_id"
-                id="reference-source"
-                :value="form.image_asset_id || ''"
-                @change="chooseSource(($event.target as HTMLSelectElement).value || null)"
-                ><option value="">選擇一張參考圖</option
-                ><option v-if="form.image_asset_id && !source" :value="form.image_asset_id"
-                  >原素材不存在（{{ form.image_asset_id }}）</option
-                ><option
-                  v-for="a in assets.filter((a) => !a.archived || a.id === form.image_asset_id)"
-                  :key="a.id"
-                  :value="a.id"
-                  :disabled="a.archived"
-                  >{{ a.title }} · {{ a.width }} × {{ a.height
-                  }}{{ a.archived ? '（已封存）' : '' }}</option
-                ></select
+              <AssetPicker
+                v-if="compact"
+                input-id="reference-source"
+                label="選擇參考圖片"
+                :current="form.image_asset_id"
+                :selected="source"
+                :field-error="fieldProblems.image_asset_id"
+                @select="pickSource"
+                @manage="emit('assets')"
+              />
+              <div v-else
+                ><label for="reference-source" class="studio-field-label"
+                  ><UiIcon name="assets" :size="15" />參考圖片</label
+                ><select
+                  v-field-error:image_asset_id="fieldProblems.image_asset_id"
+                  id="reference-source"
+                  :value="form.image_asset_id || ''"
+                  @change="chooseSource(($event.target as HTMLSelectElement).value || null)"
+                  ><option value="">選擇一張參考圖</option
+                  ><option v-if="form.image_asset_id && !source" :value="form.image_asset_id"
+                    >原素材不存在（{{ form.image_asset_id }}）</option
+                  ><option
+                    v-for="a in assets.filter((a) => !a.archived || a.id === form.image_asset_id)"
+                    :key="a.id"
+                    :value="a.id"
+                    :disabled="a.archived"
+                    >{{ a.title }} · {{ a.width }} × {{ a.height
+                    }}{{ a.archived ? '（已封存）' : '' }}</option
+                  ></select
+                ></div
+              >
+              <div ref="quickFields" v-show="compact" class="source-fields reference-fields"></div>
+              <p v-if="compact" class="footnote"
+                >{{
+                  form.reference_mode === 'character'
+                    ? '角色外觀可能連帶改變服裝與姿勢，無法保證身分一致。'
+                    : '畫風參考可能帶入原圖的構圖與姿勢。'
+                }}權重 0–2。</p
               >
               <PromptConverter
                 editor-id="reference-prompt"
@@ -521,14 +552,18 @@ watch(
                     form.height = h
                   }
                 "
-              /><label for="reference-mode" class="studio-field-label"
-                ><UiIcon name="reference" :size="15" />參考目的</label
-              ><select
-                v-field-error:reference_mode="fieldProblems.reference_mode"
-                id="reference-mode"
-                v-model="form.reference_mode"
-                ><option value="style">畫風參考</option
-                ><option value="character">角色外觀參考</option></select
+              /><Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                ><div class="source-field"
+                  ><label for="reference-mode" class="studio-field-label"
+                    ><UiIcon name="reference" :size="15" />參考目的</label
+                  ><select
+                    v-field-error:reference_mode="fieldProblems.reference_mode"
+                    id="reference-mode"
+                    v-model="form.reference_mode"
+                    ><option value="style">畫風參考</option
+                    ><option value="character">角色外觀參考</option></select
+                  ></div
+                ></Teleport
               >
               <SamplingDrawer
                 :settings="form"
@@ -584,16 +619,18 @@ watch(
                     ></select
                   ></template
                 >
-                <label for="reference-weight">參考權重</label
-                ><input
-                  v-field-error:reference_weight="fieldProblems.reference_weight"
-                  id="reference-weight"
-                  v-model.number="form.reference_weight"
-                  type="number"
-                  min="0"
-                  max="2"
-                  step="any"
-                />
+                <Teleport v-if="quickFields" :to="quickFields" :disabled="!compact"
+                  ><div class="source-field"
+                    ><label for="reference-weight">參考權重</label
+                    ><input
+                      v-field-error:reference_weight="fieldProblems.reference_weight"
+                      id="reference-weight"
+                      v-model.number="form.reference_weight"
+                      type="number"
+                      min="0"
+                      max="2"
+                      step="any" /></div
+                ></Teleport>
                 <p class="footnote"
                   >0
                   為同流程無參考對照；權重增加可能帶入姿勢、服裝並降低提示詞遵循，沒有通用品質預設。</p

@@ -13,6 +13,7 @@ type Page = {
 }
 const props = defineProps<{
   inputId: string
+  label?: string
   current: string | null
   selected?: ReferenceAsset
   fieldError?: string
@@ -150,6 +151,7 @@ onBeforeUnmount(() => {
   <button
     :id="inputId"
     ref="trigger"
+    :aria-label="!current ? label : undefined"
     v-field-error:image_asset_id="fieldError"
     :value="current || ''"
     type="button"
@@ -166,7 +168,7 @@ onBeforeUnmount(() => {
     />
     <UiIcon v-else name="gallery" />
     <span
-      >{{ selected?.title || '選擇參考圖片'
+      >{{ selected?.title || label || '選擇參考圖片'
       }}<small>{{
         unavailable ||
         (selected
@@ -215,6 +217,7 @@ onBeforeUnmount(() => {
       <button
         v-for="item in page?.items"
         :key="item.id"
+        :value="item.id"
         type="button"
         class="secondary"
         :disabled="busy || checking || !!reason(item)"

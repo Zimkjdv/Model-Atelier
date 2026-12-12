@@ -26,14 +26,14 @@ export function chooseSource(form: ControlForm, id: string | null) { form.image_
 export function controlProblem(form: ControlForm, source?: ReferenceAsset): string {
   if (!source || source.archived || source.id !== form.image_asset_id || JSON.stringify(form.reference_ids)!==JSON.stringify([source.id])) return '請選擇存在、未封存且關聯一致的結構參考素材。'
   if (form.workflow_mode!=='text2image' || form.denoise!==1) return '結構條件固定使用空 latent、denoise 1。'
-  if (!form.control_net_name.trim()) return '請選擇 Canny 控制模型。'
+  if (!form.control_net_name.trim()) return form.control_kind ? '請選擇對應的結構控制模型。' : '請選擇 Canny 控制模型。'
   if (!form.title.trim() || form.title.length>100 || form.prompt.length>20000 || form.negative_prompt.length>20000) return '請確認名稱與提示詞長度。'
   if ([form.width,form.height].some(v=>!Number.isInteger(v)||v<64||v>8192||v%8) || form.width*form.height>16000000) return '尺寸需為 64–8192 的 8 倍數，且不超過 1600 萬像素。'
   if (typeof form.seed!=='string' || !/^(0|[1-9][0-9]{0,19})$/.test(form.seed) || BigInt(form.seed)>18446744073709551615n) return 'Seed 需為 64 位非負整數字串。'
   if (!Number.isInteger(form.steps)||form.steps<1||form.steps>150||!Number.isFinite(form.cfg)||form.cfg<0||form.cfg>30) return '請確認 steps 1–150 與 CFG 0–30。'
   if (!Number.isFinite(form.control_strength)||form.control_strength<=0||form.control_strength>10) return '控制強度需大於 0 且不超過 10。'
   if ([form.control_start,form.control_end].some(v=>!Number.isFinite(v)||v<0||v>1)||form.control_start>=form.control_end) return '作用範圍需在 0–1，起始小於結束。'
-  if ([form.canny_low,form.canny_high].some(v=>!Number.isFinite(v)||v<0.01||v>0.99)||form.canny_low>=form.canny_high) return 'Canny 閾值需在 0.01–0.99，低閾值小於高閾值。'
+  if (!form.control_kind && ([form.canny_low,form.canny_high].some(v=>!Number.isFinite(v)||v<0.01||v>0.99)||form.canny_low>=form.canny_high)) return 'Canny 閾值需在 0.01–0.99，低閾值小於高閾值。'
   if (!['fit','stretch'].includes(form.reference_resize)) return '請確認素材縮放方式。'
   return ''
 }

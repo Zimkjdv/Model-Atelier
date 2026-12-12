@@ -39,6 +39,7 @@ import LoraValidation from './LoraValidation.vue'
 import StackValidation from './StackValidation.vue'
 import GenerationAdvice from './GenerationAdvice.vue'
 import AssetPicker from './AssetPicker.vue'
+import RepaintSettings from './RepaintSettings.vue'
 import ImageInput from './ImageInput.vue'
 import ReferenceSnapshot from './ReferenceSnapshot.vue'
 import RuntimeSnapshot from './RuntimeSnapshot.vue'
@@ -1031,6 +1032,22 @@ onDeactivated(() => {
                   :selected="selectedImage"
                   @select="pickImage"
                   @manage="emit('assets')"
+                />
+                <RepaintSettings
+                  v-if="isImage && display.value.uiStyle === 'essential'"
+                  :source="selectedImage"
+                  :width="form.width"
+                  :height="form.height"
+                  :bounds="
+                    matchingCapabilities?.available &&
+                    matchingCapabilities.engine_matches &&
+                    !matchingCapabilities.stale
+                      ? matchingCapabilities.bounds.denoise
+                      : undefined
+                  "
+                  :error="fieldProblems.denoise"
+                  v-model:denoise="form.denoise"
+                  v-model:resize="form.reference_resize"
                 />
                 <template v-if="editableWorkflow">
                   <PromptConverter

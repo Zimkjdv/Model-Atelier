@@ -1,4 +1,4 @@
-import { chooseCheckpoint } from './checkpoint-studio'
+import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
 import { expect, test } from '@playwright/test'
 for (const width of [1440, 390])
   test(`${width}px Fooocus: model, preview, frozen recovery and restoration`, async ({
@@ -13,7 +13,7 @@ for (const width of [1440, 390])
       await page.goto('/#/studio/inpaint')
       await chooseCheckpoint(page, 'animagine-xl-4.0-opt.safetensors')
       await expect(page.locator('#inpaint-source')).toBeEnabled()
-      await page.locator('#inpaint-source').selectOption(before.asset_id)
+      await chooseSourceImage(page, '#inpaint-source', before.asset_id)
       await page.locator('.studio-advanced > summary').click()
       await page.locator('#inpaint-mask').selectOption(before.mask_asset_id)
       await page.locator('#inpaint-model').selectOption('fooocus-v2.6')
