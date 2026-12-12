@@ -13,6 +13,7 @@ test('each gallery layout supports keyboard restore with confirmation and no dis
   const { artwork_id, prompts } = await (await request.get('/qa/state')).json()
   const item = await (await request.get('/api/artworks/' + artwork_id)).json()
   await page.goto('/#/gallery')
+  await page.getByLabel('搜尋作品', { exact: true }).fill(item.title)
   const card = page
     .locator('.artwork-card')
     .filter({ has: page.locator('a[href*="' + artwork_id + '"]') })

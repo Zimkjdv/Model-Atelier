@@ -1,0 +1,54 @@
+[
+  {
+    "request_id": "81ef18bd-cfe6-4b6e-b5b1-2f539cbcde23",
+    "settings": {
+      "loras": [],
+      "negative_prompt": "",
+      "steps": 20,
+      "cfg": 7,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.65,
+      "workflow_mode": "image2image",
+      "image_asset_id": "15d6a6c2-e7ff-42df-886b-6ec7017264ee",
+      "reference_resize": "fit",
+      "title": "未命名創作",
+      "prompt": "A young woman with windswept hair overlooking a seaside town at sunset, glowing clouds, distant mountains, cinematic lighting, detailed anime illustration",
+      "engine_url": "http://mock-engine.invalid:8188",
+      "checkpoint": "demo.safetensors",
+      "width": 1024,
+      "height": 1024,
+      "seed": "18446744073709551615",
+      "reference_ids": [
+        "15d6a6c2-e7ff-42df-886b-6ec7017264ee"
+      ]
+    },
+    "artwork": "28963c08-c804-54ca-a175-ebf59f6d1691"
+  },
+  {
+    "request_id": "6c6436dc-77c1-4795-943c-7c909c85404a",
+    "settings": {
+      "loras": [],
+      "negative_prompt": "",
+      "steps": 20,
+      "cfg": 7,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 0.65,
+      "workflow_mode": "image2image",
+      "image_asset_id": "15d6a6c2-e7ff-42df-886b-6ec7017264ee",
+      "reference_resize": "fit",
+      "title": "未命名創作",
+      "prompt": "A young woman with windswept hair overlooking a seaside town at sunset, glowing clouds, distant mountains, cinematic lighting, detailed anime illustration",
+      "engine_url": "http://mock-engine.invalid:8188",
+      "checkpoint": "demo.safetensors",
+      "width": 1024,
+      "height": 1024,
+      "seed": "18446744073709551615",
+      "reference_ids": [
+        "15d6a6c2-e7ff-42df-886b-6ec7017264ee"
+      ]
+    },
+    "artwork": "2e2175b0-7bf0-5acf-a51d-ebcfc8d20200"
+  }
+]

@@ -1,0 +1,4586 @@
+[
+  {
+    "name": "studio-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 153,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "797eee66eb95d86d66518e4a25a9341059ea5ea5d343a7d48ea2976e9562de07"
+  },
+  {
+    "name": "studio-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 139,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "06aec40653e79559c8edb6f8455943eb2fe61ac9a9bca134e971cb7c41efc7e9"
+  },
+  {
+    "name": "studio-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 592,
+    "top": 126,
+    "width": 1235,
+    "height": 695,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "963b8dc10885b7a15079c05a74b1c771223ae38f2e93e85300a0ae2814548114"
+  },
+  {
+    "name": "studio-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 153,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "b450ce540c0b6bab8b0b2441ffb2b2f9dc86b5b9fee0b329a665ea64cb1bc12c"
+  },
+  {
+    "name": "studio-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 139,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "bbcbf47a03eb12ff70656e5bec70e2a03f9abea3eb4b59240fdc9b1c1b417616"
+  },
+  {
+    "name": "studio-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 592,
+    "top": 126,
+    "width": 1235,
+    "height": 695,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "81264c8bd2a4200b8d3fd226e0619efa58589908650f17677a0e7c67bf345f26"
+  },
+  {
+    "name": "studio-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 528,
+    "top": 153,
+    "width": 844,
+    "height": 475,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "59bf07ac8eb10914f7b86056adda77161fa5d1a65dc1cfbc1c0482fd9369dd4d"
+  },
+  {
+    "name": "studio-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 517,
+    "top": 147,
+    "width": 677,
+    "height": 381,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "5c9b64fe9cc0b3e2d85723bcf1fb0594a798c8675114fc0fdc030ae14552607a"
+  },
+  {
+    "name": "studio-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 627,
+    "top": 153,
+    "width": 1164,
+    "height": 655,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "2c909bfb3549394db59e40efe70308eaf559b4c2df446b7f1898aa5278eb83bc"
+  },
+  {
+    "name": "studio-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 528,
+    "top": 153,
+    "width": 844,
+    "height": 475,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "9858fd1e6321516d039be77b7598e56ba11a54f6f132627bb3645305417eb17b"
+  },
+  {
+    "name": "studio-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 517,
+    "top": 147,
+    "width": 677,
+    "height": 381,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "edefacb8ee4187d1f843063206232196797a867a2118090d274795946b59926b"
+  },
+  {
+    "name": "studio-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 627,
+    "top": 153,
+    "width": 1164,
+    "height": 655,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "2ffaef1173762248726adebdd04a140f897ebe95d48c04637300ad592179e956"
+  },
+  {
+    "name": "models-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 587,
+    "height": 215,
+    "issues": [],
+    "sha256": "214efd404a4de81939754be77ff9e2d99bfe5f782b89bb8e1c63437d19756523"
+  },
+  {
+    "name": "models-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 512,
+    "height": 192,
+    "issues": [],
+    "sha256": "73097314220762efa899350dbc2a26d07dbf2c55602ba82027cc21b890346841"
+  },
+  {
+    "name": "models-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 649,
+    "height": 215,
+    "issues": [],
+    "sha256": "b4c2c30a00eb8a2693274d4182b470d038d7f54b1a5705f7022cd23c721722bc"
+  },
+  {
+    "name": "models-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 587,
+    "height": 215,
+    "issues": [],
+    "sha256": "9523e8cb43d20b2121ba9d527706268bdd0be2adafa60280cfb4b0b24668d765"
+  },
+  {
+    "name": "models-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 512,
+    "height": 192,
+    "issues": [],
+    "sha256": "d031966e00bf6becad9d122ce1a865291e12a1abdd35908fb617dee89055cd0c"
+  },
+  {
+    "name": "models-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 649,
+    "height": 215,
+    "issues": [],
+    "sha256": "eff1c526e45c9de0551a28064eba336355cd63070be1d2919c58f27c8e03d656"
+  },
+  {
+    "name": "models-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": [],
+    "sha256": "5ff7d1e123402173f2b43ecf937f466820e3c95368214e30608ad19ef3a9f6f1"
+  },
+  {
+    "name": "models-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 56,
+    "height": 56,
+    "issues": [],
+    "sha256": "c7d56fbf54179bc55494dd6db77e411fcb791856d706d30fde68d643dde9e937"
+  },
+  {
+    "name": "models-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": [],
+    "sha256": "405d23799f08966b1b23e48bfb49623d1a755f22bb1760f86fa477de80628e31"
+  },
+  {
+    "name": "models-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 142,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": [],
+    "sha256": "aa8bd8b09f5a5b678584f8303010a8ff0c9e021137afb32203588f62e0f7d1f8"
+  },
+  {
+    "name": "models-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 137,
+    "top": 327,
+    "width": 56,
+    "height": 56,
+    "issues": [],
+    "sha256": "b3643e74de7dc2aef53a7f32b1abb7ec452220d045553798bfd74b8c5a6a2839"
+  },
+  {
+    "name": "models-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 236,
+    "top": 333,
+    "width": 56,
+    "height": 56,
+    "issues": [],
+    "sha256": "46263aa0064f618c2ef9d1aeb27eec436c6c65c78e988223a094ab15e7089fa0"
+  },
+  {
+    "name": "assets-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": [],
+    "sha256": "baac78b06d3950ef9862cda6f9d105d30c5c27aafffcea6b1c488d2679214f87"
+  },
+  {
+    "name": "assets-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": [],
+    "sha256": "6163e4a3368de8d9f8a48f7a8101f1e928ac45ec6019566ddac50a9560bf44c4"
+  },
+  {
+    "name": "assets-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": [],
+    "sha256": "a5ab058d8504c9b35cbe84a3d14a6f588411418b9805904d7b31d9fd851e5a60"
+  },
+  {
+    "name": "assets-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": [],
+    "sha256": "89b72add3c39cc22f9c7c2f3db532160d82848c5ceacc2183d914a74f687dbb4"
+  },
+  {
+    "name": "assets-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": [],
+    "sha256": "7835880609df249270bc889ea3e27ff541423774bd3c7943a1c7d7698ae9d551"
+  },
+  {
+    "name": "assets-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": [],
+    "sha256": "601530639c8559d669c3213711fe4625f70827de7d3810b0e21c53c85959560f"
+  },
+  {
+    "name": "assets-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": [],
+    "sha256": "eddb5183228cb487615e8e31d1babb4212a54c5e67d9675e7df66b5dfa0d4deb"
+  },
+  {
+    "name": "assets-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": [],
+    "sha256": "4c83790d900acc7892264dbe45135a0522b6eadfaa2fe89a269f34b145124ccc"
+  },
+  {
+    "name": "assets-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": [],
+    "sha256": "c12933ad8d3831967ce14d5a397679bf2e3817c3f5d194e5a663150c435cd5d8"
+  },
+  {
+    "name": "assets-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 122,
+    "top": 249,
+    "width": 239,
+    "height": 194,
+    "issues": [],
+    "sha256": "0c3f0384a1e4b852f372d9091b54ef8d7259e5481883667336d98cf6ad3a8065"
+  },
+  {
+    "name": "assets-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 117,
+    "top": 243,
+    "width": 266,
+    "height": 216,
+    "issues": [],
+    "sha256": "600d2fb2c3e702b196a41f9add8a53bc38ef08fc0d8d700a406701af4e5396db"
+  },
+  {
+    "name": "assets-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 216,
+    "top": 249,
+    "width": 244,
+    "height": 199,
+    "issues": [],
+    "sha256": "9620b284937a76dbe6019551dd1e183e37b53f0d6653f19e2164955d29338187"
+  },
+  {
+    "name": "gallery-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 121,
+    "top": 248,
+    "width": 241,
+    "height": 313,
+    "issues": [],
+    "sha256": "3b55e12b4c397e9b79ebe01da1a9e66ffec58d90c9d382d08361d80422c66781"
+  },
+  {
+    "name": "gallery-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 242,
+    "width": 268,
+    "height": 340,
+    "issues": [],
+    "sha256": "9fadacae71e295f6c198506c1dc48f3b334accf6278e671266ee10e640599ba8"
+  },
+  {
+    "name": "gallery-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 215,
+    "top": 248,
+    "width": 246,
+    "height": 318,
+    "issues": [],
+    "sha256": "9617ce563542355ac65fd8f0ed0cfa0fbdb6d08f38bae6039153dd99a55cd4bf"
+  },
+  {
+    "name": "gallery-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 121,
+    "top": 248,
+    "width": 241,
+    "height": 313,
+    "issues": [],
+    "sha256": "ba2dc83f2146c83feeaeed649bc3c8439e108300d88a2bcb11770a4e2794cdcb"
+  },
+  {
+    "name": "gallery-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 242,
+    "width": 268,
+    "height": 340,
+    "issues": [],
+    "sha256": "ce026cf919e1e01712af964e1fe3079856c6d2f46c8d8fe553da5209702a6c97"
+  },
+  {
+    "name": "gallery-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 215,
+    "top": 248,
+    "width": 246,
+    "height": 318,
+    "issues": [],
+    "sha256": "22aa49b2941a9872c139b535f9f882dd7e7c4597d473fa9adefe19b792f741fe"
+  },
+  {
+    "name": "gallery-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 121,
+    "top": 248,
+    "width": 241,
+    "height": 405,
+    "issues": [],
+    "sha256": "a1255c4a9f0eccd4b7717cfe5c3c02cc3a0523a1b936cb611a88c50e1e6c7409"
+  },
+  {
+    "name": "gallery-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 242,
+    "width": 268,
+    "height": 432,
+    "issues": [],
+    "sha256": "9f165646f8fb46d2de78972b6134f4c78a1878b9472ee0c9838399bedf8922dd"
+  },
+  {
+    "name": "gallery-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 215,
+    "top": 248,
+    "width": 246,
+    "height": 411,
+    "issues": [],
+    "sha256": "69fb2169a3a757ab40278a41a18c2b24f921df1bc810c4be72e30604df7c2564"
+  },
+  {
+    "name": "gallery-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 121,
+    "top": 248,
+    "width": 241,
+    "height": 405,
+    "issues": [],
+    "sha256": "1ce36643a322139031062b3f0006298e44d12ccaadc8faee19a66b842209db8e"
+  },
+  {
+    "name": "gallery-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 242,
+    "width": 268,
+    "height": 432,
+    "issues": [],
+    "sha256": "34643c6b839748c218336142423af8b965cafd61a3a8e6c7e36f274239a30ec9"
+  },
+  {
+    "name": "gallery-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 215,
+    "top": 248,
+    "width": 246,
+    "height": 411,
+    "issues": [],
+    "sha256": "57f1620a71b915ade74b7664b0d50f4110818720314655764d74515636772b5c"
+  },
+  {
+    "name": "experiments-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 96,
+    "width": 1134,
+    "height": 676,
+    "issues": [],
+    "sha256": "3be579061f9b40a2e6f51594e121dc8eb15c9bb5cef6793cdcd780c449b72aba"
+  },
+  {
+    "name": "experiments-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 90,
+    "width": 1125,
+    "height": 676,
+    "issues": [],
+    "sha256": "93092b1ad9f2fd7bf59b2ee8b20233f7d79af8368dffe5cedd9e4c7080ad23ae"
+  },
+  {
+    "name": "experiments-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 96,
+    "width": 1108,
+    "height": 676,
+    "issues": [],
+    "sha256": "19887c7bfdd1e19f79aa145e03e96be4606fdfcc8de2a50bf35cad6a66964f00"
+  },
+  {
+    "name": "experiments-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 96,
+    "width": 1134,
+    "height": 676,
+    "issues": [],
+    "sha256": "00b20a2138833b31f7b6a84c2552783d5050f4cebcc7fb6d251dda9357917995"
+  },
+  {
+    "name": "experiments-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 90,
+    "width": 1125,
+    "height": 676,
+    "issues": [],
+    "sha256": "626e23982b475da3a0bfd8656e38ad3af50c9bdf9203eda71c04c9af6a483b76"
+  },
+  {
+    "name": "experiments-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 96,
+    "width": 1108,
+    "height": 676,
+    "issues": [],
+    "sha256": "645debfce0a10ea45fc2b95c9651c7ba6b2ed648d0ce2fd3771051c1f52b0e1b"
+  },
+  {
+    "name": "experiments-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 96,
+    "width": 1134,
+    "height": 676,
+    "issues": [],
+    "sha256": "e9c271753ffc8da84f6f1bba7f1c5ecf029b84788faebbf8528311a1ac9c1004"
+  },
+  {
+    "name": "experiments-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 90,
+    "width": 1125,
+    "height": 676,
+    "issues": [],
+    "sha256": "8886754b06e6d5f512e50306f40aee50065c3fa3cb8153dc7bd11f1a38e6617c"
+  },
+  {
+    "name": "experiments-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 96,
+    "width": 1108,
+    "height": 676,
+    "issues": [],
+    "sha256": "c317dcb34fb1ea4b160fac7b038d9a9c74215143dd5eb5715ad188ed427ceb56"
+  },
+  {
+    "name": "experiments-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 96,
+    "width": 1134,
+    "height": 676,
+    "issues": [],
+    "sha256": "59452ebae6e855a52f1ba5aaee068e3f105e56ad787efa91319fc4fd1611d927"
+  },
+  {
+    "name": "experiments-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 90,
+    "width": 1125,
+    "height": 676,
+    "issues": [],
+    "sha256": "f8f2fad646a8e29117a9aa5d9a3b14e535adf5fe2d37283b75e611db975521bc"
+  },
+  {
+    "name": "experiments-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 96,
+    "width": 1108,
+    "height": 676,
+    "issues": [],
+    "sha256": "fff5b59749af2307a41e636c58550bd95ad17d2ec9d73ce5f349bfa05a20aec5"
+  },
+  {
+    "name": "training-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 56,
+    "issues": [],
+    "sha256": "c03d61d636cf497346048941be7f51fb4004e5cbf66a54eec2fff09608ec162d"
+  },
+  {
+    "name": "training-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 56,
+    "issues": [],
+    "sha256": "07f41316bbea68cbc82cf8810e4c6119f02f3be56e9c7841185f45efdba56e27"
+  },
+  {
+    "name": "training-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 56,
+    "issues": [],
+    "sha256": "40fa76918f9cfe8db39f094db62cf0e0fb2e2655e3c8121b20001a63e4ec2920"
+  },
+  {
+    "name": "training-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 56,
+    "issues": [],
+    "sha256": "99ef4a803689875a5698c8eea6aec2d310151bb760269b3c09db00a47dd1f323"
+  },
+  {
+    "name": "training-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 56,
+    "issues": [],
+    "sha256": "ce03eca76dac564cd1e1ddb0c21d23a8b44cfc54e581b93a6527420bbedd271b"
+  },
+  {
+    "name": "training-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 56,
+    "issues": [],
+    "sha256": "59da4c4f5beb8aa9909f50e8dcb147d8dd32115c9e6735ca5824576adb3240dc"
+  },
+  {
+    "name": "training-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 56,
+    "issues": [],
+    "sha256": "25defb22d0977647a3e6e2c3a0bdeabe436b1e7fe6bf22d1f10ce948a4a68fff"
+  },
+  {
+    "name": "training-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 56,
+    "issues": [],
+    "sha256": "c1348b3a513ecc38ff35c29f513311e161720328b9c869c8567b83147c292d06"
+  },
+  {
+    "name": "training-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 56,
+    "issues": [],
+    "sha256": "7533023a92233f0948541046e40596a01484a5ee5e1fce5752d14d07132f7868"
+  },
+  {
+    "name": "training-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 56,
+    "issues": [],
+    "sha256": "02e6d7909fe83faf0beb8d2bd9ce58498e13e369c92dd8d07d5d266214a6276b"
+  },
+  {
+    "name": "training-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 56,
+    "issues": [],
+    "sha256": "f561044014d5d4eb0d1434b1277b3de477f727c6335e82f229becab36905605b"
+  },
+  {
+    "name": "training-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 56,
+    "issues": [],
+    "sha256": "03741e41541fed2e37f7fef8e03e617a82808637d74826d587fd597faa78a40e"
+  },
+  {
+    "name": "system-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 54,
+    "issues": [],
+    "sha256": "a867ded32d9e722b2bbed34ef30bf38b7b6573ee60565dfa7133acf47237f973"
+  },
+  {
+    "name": "system-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 54,
+    "issues": [],
+    "sha256": "afad35f72ef680b7f01c195085ea040cda5bafa63ca05bd208d0e935b93802a2"
+  },
+  {
+    "name": "system-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 54,
+    "issues": [],
+    "sha256": "20a49a00e003cb23761d5664fd29adce44ca9b2456bd85f1cae0c84f336d4cae"
+  },
+  {
+    "name": "system-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 54,
+    "issues": [],
+    "sha256": "2fc3bdcde8cb5f164e29c97b6a60cb6a8a0b79f3bcc6dcc912e1f4fc83b09af1"
+  },
+  {
+    "name": "system-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 54,
+    "issues": [],
+    "sha256": "d4e688d7fb1b6448e276d7c23a26aa592b023952aa499a44e744b6f86210c078"
+  },
+  {
+    "name": "system-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 54,
+    "issues": [],
+    "sha256": "e29e647dce387e02b413448f461aed981b6f77eed6b552ef59c2a18caae7bd1d"
+  },
+  {
+    "name": "system-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 54,
+    "issues": [],
+    "sha256": "5ec9678a948b1b691ffc3e041e7ab65fa45e2ded0f66f90b231021d09badfe1e"
+  },
+  {
+    "name": "system-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 54,
+    "issues": [],
+    "sha256": "e702b4b663409b89e2a3953d96606b8ef942782213088538743cbbdab34196f9"
+  },
+  {
+    "name": "system-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 54,
+    "issues": [],
+    "sha256": "f63aea4cb74ff69a9f3817576e5582a9f0f1b2e37a75d4570d6b2df758d4dd24"
+  },
+  {
+    "name": "system-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 192,
+    "top": 183,
+    "width": 1134,
+    "height": 54,
+    "issues": [],
+    "sha256": "0abfb6e43fe95706baaf75360338bbaeb5ac745215ffb5444f6ce5d05729f10d"
+  },
+  {
+    "name": "system-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 116,
+    "top": 177,
+    "width": 1125,
+    "height": 54,
+    "issues": [],
+    "sha256": "d8a939d43a50850e93901637eac04772b92aeb7534af8a3d3537b7d6ba515f35"
+  },
+  {
+    "name": "system-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 445,
+    "top": 183,
+    "width": 1108,
+    "height": 54,
+    "issues": [],
+    "sha256": "b5bc8b4c4d562a512307977e85e30be47400124290ab4f255345493ecf7f6c14"
+  },
+  {
+    "name": "settings-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 444,
+    "top": 183,
+    "width": 882,
+    "height": 592,
+    "issues": [],
+    "sha256": "4366ab11106ac333afe8465e9d683574eb7ec56faf6d01855424ee7987fe25eb"
+  },
+  {
+    "name": "settings-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 368,
+    "top": 177,
+    "width": 873,
+    "height": 579,
+    "issues": [],
+    "sha256": "2d6ccd83a460396a84b3aed420ff54e3770eb12b09b8d1275a3ec7706bb7143a"
+  },
+  {
+    "name": "settings-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 697,
+    "top": 183,
+    "width": 856,
+    "height": 604,
+    "issues": [],
+    "sha256": "fa868cc8a05d1a3d599228667402878f6153d4cddbef592b8646141c67c45b24"
+  },
+  {
+    "name": "settings-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 444,
+    "top": 183,
+    "width": 882,
+    "height": 592,
+    "issues": [],
+    "sha256": "914772e3c31aa1d416bc5e75ad2c3c1dafa94e6e81dad5aa10dfde1ad3f49446"
+  },
+  {
+    "name": "settings-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 368,
+    "top": 177,
+    "width": 873,
+    "height": 579,
+    "issues": [],
+    "sha256": "56aee04a9082e15942637941584c99e1f92ac500941e863a5e652b9be5682e85"
+  },
+  {
+    "name": "settings-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 697,
+    "top": 183,
+    "width": 856,
+    "height": 604,
+    "issues": [],
+    "sha256": "baee5eb70f0f7e2914f891322d04a825d6a0cc58c02716defb1ba390e8396266"
+  },
+  {
+    "name": "settings-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 444,
+    "top": 183,
+    "width": 882,
+    "height": 472,
+    "issues": [],
+    "sha256": "aef55d0b6fadaddc1566268fb62fe1d8d8506c7ab99bfad2c58b53d96f7d76b9"
+  },
+  {
+    "name": "settings-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 368,
+    "top": 177,
+    "width": 873,
+    "height": 465,
+    "issues": [],
+    "sha256": "6657c773a3de7bec30e41e2cd04737564d96c2dad6f816c3215c0758893f6424"
+  },
+  {
+    "name": "settings-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 697,
+    "top": 183,
+    "width": 856,
+    "height": 478,
+    "issues": [],
+    "sha256": "debc1708788d416521b5b7ddbc332bc9825e37346e4e1fd5bc737b201f7e5b5b"
+  },
+  {
+    "name": "settings-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 444,
+    "top": 183,
+    "width": 882,
+    "height": 472,
+    "issues": [],
+    "sha256": "826c4cc9f21710b0d79331004ece4098a95065387fc1694ddf7155ddfa8937be"
+  },
+  {
+    "name": "settings-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 368,
+    "top": 177,
+    "width": 873,
+    "height": 465,
+    "issues": [],
+    "sha256": "2c114bae0ca3e9c0938a997c2322edd3963d08814c263a66fe92e015a7074b00"
+  },
+  {
+    "name": "settings-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 697,
+    "top": 183,
+    "width": 856,
+    "height": 478,
+    "issues": [],
+    "sha256": "3b25ed716864c1184883a51a5667b85fc698431c95faa01a55ccfd5847b0ce31"
+  },
+  {
+    "name": "character-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "346f90eba2ff314db8455b41d6296e0b215e2d5984c19183a2357e5903417b11"
+  },
+  {
+    "name": "character-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "7ee6a1bef1c3f37fdea4b60a1225eedd89efd04fa8cf7d17a0bf21e522855c56"
+  },
+  {
+    "name": "character-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d559fb105cf43926301800933887afe6f6de6eaa6cbd703bb8ee37ac77468239"
+  },
+  {
+    "name": "character-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e82beef9eaf06196576cd9e40a51e2c781d22c097c2af6d70c81d54375f1d9e8"
+  },
+  {
+    "name": "character-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "88667fe0f451da9d0b5652164edbd6fcf3c09464edf4cb21943e59498935dd1e"
+  },
+  {
+    "name": "character-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "161e0b92234a1d6ebfc3448b349ae874bd5825030ee86650cc37a94f78e1065c"
+  },
+  {
+    "name": "character-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "1ca5ea027e3c34dca1b8d68c454bee0d0b7da134cb7ac2a69269fa7070ae30b3"
+  },
+  {
+    "name": "character-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "1f40479f5b0272ca4c27e4608b8d848519d8a62fb4c71edebd3dcccfa5a56117"
+  },
+  {
+    "name": "character-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "3c66d9170aee9a8bc7a599aa5deb808d61463704016d42612a852c7e08605140"
+  },
+  {
+    "name": "character-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8be558205b4a039cdea3ac1de3daf816cbdeaffb00fec9d76b387464e81c32a8"
+  },
+  {
+    "name": "character-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "4e6de70dfc199f6f7004d6b8270a2da22646fa947fbbde9df4da91fd0fc256fc"
+  },
+  {
+    "name": "character-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "34b14e6944e66a711ed190de92a5798ebfb8cf41c38bcf42ef53cb57797abd2b"
+  },
+  {
+    "name": "control-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 178,
+    "width": 826,
+    "height": 465,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "de9746b01d349381b2fb31018b71d884f712a1f10ba0bfd7aa6300848b0e3509"
+  },
+  {
+    "name": "control-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 522,
+    "top": 172,
+    "width": 666,
+    "height": 375,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "9f7801fd99319a125bd63c5282ec458d5e9da1fec329ecab2cee9119a9ab0522"
+  },
+  {
+    "name": "control-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 649,
+    "top": 178,
+    "width": 1119,
+    "height": 630,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "239b2a2f53aa766d0a09f517aafe0efd9782593d333fbf409de4487ac5beed43"
+  },
+  {
+    "name": "control-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 178,
+    "width": 826,
+    "height": 465,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "f2faf0a2625132c96f87f8ae9c3a72d3d4637b25b9686033f0f9c5e3265164da"
+  },
+  {
+    "name": "control-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 522,
+    "top": 172,
+    "width": 666,
+    "height": 375,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "581530741d29956e0617f7a09e1369e382b4e3d0440f8d6cc4624eda908d4e9c"
+  },
+  {
+    "name": "control-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 649,
+    "top": 178,
+    "width": 1119,
+    "height": 630,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d7014b058915c85e54d955bec03beb3d3400758f24a09071dfab5952defa05d5"
+  },
+  {
+    "name": "control-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e85314a0109a7c9f4e712b81fa4b317ae1c0828b3108a2cf58b57d43fcd157f2"
+  },
+  {
+    "name": "control-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "379e720e1a1010090abbb487fb8c31cc0f458bd9702679adeef6267295373f13"
+  },
+  {
+    "name": "control-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "fe5734bf11c076748019952b83c9d5bbc17c26882dbfe523ea4c2fc9b34bf2ef"
+  },
+  {
+    "name": "control-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "c42b1ef09193c59511e039b3c571d6bfdd484fc75b803146511061927839557f"
+  },
+  {
+    "name": "control-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "460acdf1443d024b25ab59fc36c4c47f491c4af4f935912a1f68b975bd0b5b65"
+  },
+  {
+    "name": "control-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "19389f8d07ff721981f4ddb97018194130cd2815b153093a0c1ddd7ecb0c88db"
+  },
+  {
+    "name": "flux-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 153,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "bbaa56ca3882e0dc87bff2af33b91d173e6e06942bdb7402912d718e3b7652d8"
+  },
+  {
+    "name": "flux-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 139,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8e45bcc18972b183ec4af62c70ce314a48f73d6584fe40b6a48f748e3521b8c9"
+  },
+  {
+    "name": "flux-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 592,
+    "top": 126,
+    "width": 1235,
+    "height": 695,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "bfb4aaba5a83503c1846cdf955194ca3e7a8fb2221faa865fbfff1820bd65603"
+  },
+  {
+    "name": "flux-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 153,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "54129683534b7a1e059e9ff53f5fb70515a5f68c435001df2f9a9f38f98c9e90"
+  },
+  {
+    "name": "flux-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 497,
+    "top": 139,
+    "width": 716,
+    "height": 403,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "620199660cb12ab0c40910cf3297d6cfea4c43962bfff87d64d112dadbdf47e0"
+  },
+  {
+    "name": "flux-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 592,
+    "top": 126,
+    "width": 1235,
+    "height": 695,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "45940ee5445763c29b860000aab9d8137a2a2871eb03100fa58f87884360f068"
+  },
+  {
+    "name": "flux-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 528,
+    "top": 153,
+    "width": 844,
+    "height": 475,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "939d2ef52c711019354c7c376b263a53a516bc4ee090ee7957455331c1880b44"
+  },
+  {
+    "name": "flux-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 517,
+    "top": 147,
+    "width": 677,
+    "height": 381,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "04d0a057d7190227df27e2fdcc361a161ed11f0cdd1d2ee1391adbf277300801"
+  },
+  {
+    "name": "flux-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 627,
+    "top": 153,
+    "width": 1164,
+    "height": 655,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e37e4ca2a570ec652901410c43459cfdc893ecfee9eb218b8fe88bc7354eeeb0"
+  },
+  {
+    "name": "flux-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 528,
+    "top": 153,
+    "width": 844,
+    "height": 475,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "4aea56af57a5d9c212885b7eb89b30efa47ce2e97863cc2cf7bcb5be860dc286"
+  },
+  {
+    "name": "flux-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 517,
+    "top": 147,
+    "width": 677,
+    "height": 381,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "add1bf9f320b2ed5c1e9c22998b75fa72eef0c2c065584be87723255c958a26e"
+  },
+  {
+    "name": "flux-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 627,
+    "top": 153,
+    "width": 1164,
+    "height": 655,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "dc507c54c6246bb678a2b3454806c63662ef8742f99b02d486dd80891d58a44c"
+  },
+  {
+    "name": "inpaint-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 178,
+    "width": 826,
+    "height": 465,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "7906b29ae7710904578bde965f6b8877e9888132b6a92b1b061843f4fea41b9d"
+  },
+  {
+    "name": "inpaint-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 522,
+    "top": 172,
+    "width": 666,
+    "height": 375,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "f37168195fd00f5acb7ae457c9f52bde8fc3b937856811e9e62e8b4e3bde0b04"
+  },
+  {
+    "name": "inpaint-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 649,
+    "top": 178,
+    "width": 1119,
+    "height": 630,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "94800c977db576bfcd959a206e89f70ad5807b6403fd8d24b52580280ddfe043"
+  },
+  {
+    "name": "inpaint-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 178,
+    "width": 826,
+    "height": 465,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "bc566af1c4c1bf108d3a519f3824ccdbdab7693ce9cf652585c3261f7a71251d"
+  },
+  {
+    "name": "inpaint-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 522,
+    "top": 172,
+    "width": 666,
+    "height": 375,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "76ec1ac0465f7070651b5aab055559dae135b0ddbd678a01622055d62c5c5369"
+  },
+  {
+    "name": "inpaint-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 649,
+    "top": 178,
+    "width": 1119,
+    "height": 630,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "f2d4ac744a9c0d3800e668a2507348f563c5f0ffd5bf1295691982d778e4c64e"
+  },
+  {
+    "name": "inpaint-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "f061ad873b215d7fcfbd126e66fa32e06a9535c47b9f55f2993f72aec4ab3e96"
+  },
+  {
+    "name": "inpaint-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "870047837862d4c0f72b305f88701b50c784d5f3d911a46c8fd531ca35ccc1d5"
+  },
+  {
+    "name": "inpaint-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "4bf9222b24e038d31e3d1ff8a1ba366d21052d9ccb780b16d50f91d822c88dc4"
+  },
+  {
+    "name": "inpaint-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 210,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "7678afb8b68b00ad75db41afd7166c1f431c64018d1bf649e23adfdb0d4d0dcd"
+  },
+  {
+    "name": "inpaint-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 466,
+    "top": 201,
+    "width": 778,
+    "height": 438,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "3ad6434abfc225e4aa92128734bf84ccf7f6ec023e8a6f2cbc27a1820971eadc"
+  },
+  {
+    "name": "inpaint-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 576,
+    "top": 207,
+    "width": 1265,
+    "height": 712,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "baec284c0c7bcb3179cc41a1cd676bd2f5c563f0f8324e329bbb868975b06ca7"
+  },
+  {
+    "name": "krea2-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 625,
+    "top": 132,
+    "width": 650,
+    "height": 366,
+    "issues": [],
+    "submit": {
+      "top": 840,
+      "bottom": 890,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8a664b0cebe4212fdef58b78e5a53b92e0481a485d9e4ab287d8d271294f7454"
+  },
+  {
+    "name": "krea2-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 610,
+    "top": 126,
+    "width": 490,
+    "height": 276,
+    "issues": [],
+    "submit": {
+      "top": 740,
+      "bottom": 790,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "21d097647d94cd335a842af6fe69922610397acd4a56279d566aac1711e27bb3"
+  },
+  {
+    "name": "krea2-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 737,
+    "top": 132,
+    "width": 943,
+    "height": 531,
+    "issues": [],
+    "submit": {
+      "top": 1020,
+      "bottom": 1070,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "3edde8cf9fa4f58be6de604d9c323624a0f2741f64c968fe5c3f9f4bc5c36315"
+  },
+  {
+    "name": "krea2-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 625,
+    "top": 132,
+    "width": 650,
+    "height": 366,
+    "issues": [],
+    "submit": {
+      "top": 840,
+      "bottom": 890,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "408c61f794ec48c7b1bf97067b998c3b5cdfe4b317649661cef6de7565747f78"
+  },
+  {
+    "name": "krea2-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 610,
+    "top": 126,
+    "width": 490,
+    "height": 276,
+    "issues": [],
+    "submit": {
+      "top": 740,
+      "bottom": 790,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e50ed7f4d7a3aea9859859f523757da8369dea9eaa414b4ba38feb0f1db1b2b9"
+  },
+  {
+    "name": "krea2-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 737,
+    "top": 132,
+    "width": 943,
+    "height": 531,
+    "issues": [],
+    "submit": {
+      "top": 1020,
+      "bottom": 1070,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "3dbd82c5637820631b2a04a6da0f7f7a851ac1169dccb8d171acb16c0e930d06"
+  },
+  {
+    "name": "krea2-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 643,
+    "top": 165,
+    "width": 613,
+    "height": 345,
+    "issues": [],
+    "submit": {
+      "top": 840,
+      "bottom": 890,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d340b1a0301d1edef1d9ab435e203fe5633d6eca7e386017b61329a9c0efb31b"
+  },
+  {
+    "name": "krea2-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 632,
+    "top": 159,
+    "width": 446,
+    "height": 251,
+    "issues": [],
+    "submit": {
+      "top": 740,
+      "bottom": 790,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8c5425768c64b36650a6c43cb7807e999c97ead2a30ce679d56c8b2035a23f23"
+  },
+  {
+    "name": "krea2-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 743,
+    "top": 165,
+    "width": 933,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 1020,
+      "bottom": 1070,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e56d04139c96978fc5048b3738705b71bd24776622596895d1f27b2b06e7efa1"
+  },
+  {
+    "name": "krea2-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 643,
+    "top": 165,
+    "width": 613,
+    "height": 345,
+    "issues": [],
+    "submit": {
+      "top": 840,
+      "bottom": 890,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "56235a52fe8d0a17fed058d58f404cfc7936bd830a4aed0517012ed10476d09c"
+  },
+  {
+    "name": "krea2-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 632,
+    "top": 159,
+    "width": 446,
+    "height": 251,
+    "issues": [],
+    "submit": {
+      "top": 740,
+      "bottom": 790,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d1e0d369dd651c47f857a368fb5ad434bd51f3e27e8e11f5c94f5837059a9e5b"
+  },
+  {
+    "name": "krea2-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 743,
+    "top": 165,
+    "width": 933,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 1020,
+      "bottom": 1070,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "daa052235bb13fd107428683039369e5ce7e4593a78cc2564ec7f066e5f3a4df"
+  },
+  {
+    "name": "pixel-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 721,
+    "top": 387,
+    "width": 457,
+    "height": 257,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "5d9d7e2a705c1466dbb0869c2082576c39fcef463889955c555be2f053ff7efd"
+  },
+  {
+    "name": "pixel-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 710,
+    "top": 381,
+    "width": 290,
+    "height": 163,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "ae24bca452bcf61a0898249883f8c158cbdfc301731efb4fd5ac01ab1bb845e9"
+  },
+  {
+    "name": "pixel-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 821,
+    "top": 387,
+    "width": 776,
+    "height": 437,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "ed07e2997140224dca4f49ea181789fd965a66c9c03435ec9180cc59c98ee01b"
+  },
+  {
+    "name": "pixel-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 721,
+    "top": 387,
+    "width": 457,
+    "height": 257,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "c1d07fec1876719535ba1bacede3ac5556bcaf768f658178944c109dde0f7749"
+  },
+  {
+    "name": "pixel-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 710,
+    "top": 381,
+    "width": 290,
+    "height": 163,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "f42a69a4aee5d536934879f9ebec33abef90c8e98ff1f26deeecc910455c07fc"
+  },
+  {
+    "name": "pixel-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 821,
+    "top": 387,
+    "width": 776,
+    "height": 437,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "5b672ddfd359a08bf7e533426579234720d8508fe0628ca3915b98893b680e47"
+  },
+  {
+    "name": "pixel-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "01243c7ba3f59c3b0b5c262d5ca67526ad17153ae36f621343602903b88f203c"
+  },
+  {
+    "name": "pixel-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d2d4411d99407c327328337fac69bcb66aad8297f9e96077b6827ff11b9f5b4b"
+  },
+  {
+    "name": "pixel-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e33420a4725fec1e37573c8636135061bebf43ae78e077746793901da39452e6"
+  },
+  {
+    "name": "pixel-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "b83ee5f4e940cafce5c3a8182ac3d103f72ec852f6ac3eb2d75783e8112505e1"
+  },
+  {
+    "name": "pixel-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d92d7cf0f0b23de45b2bbbc2708817b3ec16c9a609c631c55f28403cdab50521"
+  },
+  {
+    "name": "pixel-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d61c9e5c4a3518e16edf1d0bcc79c4873eec759341ddefe1e2db3c631ecf3ff8"
+  },
+  {
+    "name": "pvc-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "dcef39afe5f2e89adee65b93ff2b6be8b2bf28283a94f0096b574c2e50bc8a0e"
+  },
+  {
+    "name": "pvc-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "18a2f3cd8249c0e8294bbc37db815e0b0df78de319152336c943cded5fc5ce0f"
+  },
+  {
+    "name": "pvc-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e7c26dcd9313892cf8b97d13826bb1e6e151dde8372b284151d57f842941ccd1"
+  },
+  {
+    "name": "pvc-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "70583304e8f1328bb8684739796e35cf0595e99bd39fe9e709b9985c32e845e9"
+  },
+  {
+    "name": "pvc-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "b406eb0ccc8755b4487f7f6fe72576a588e36679e14f28f30c1c52854c6b4632"
+  },
+  {
+    "name": "pvc-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "1b68bd2b0470792deaee52805c1d71e7187da68e2085872743873835eebfc17f"
+  },
+  {
+    "name": "pvc-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8210d5509b3d624087d6548f329c3b1cbd4e6f51b4f82372506cb22e3414a6c2"
+  },
+  {
+    "name": "pvc-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "3de4bcb4a74aac23c050addd9abbbb67c953486998965d6e30a80090a556c96a"
+  },
+  {
+    "name": "pvc-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8a63985036c1ec0100317e93afc45a11c831cf5830bc0e220636983835045cc9"
+  },
+  {
+    "name": "pvc-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "aac3eee5102a804c568ddf7a210970deed24fcae6e204751f586063e736e7e91"
+  },
+  {
+    "name": "pvc-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "0f2ed578b4c053dc3e6e0336a873cc55c93d92d0637b9b45503837616f0a9cf6"
+  },
+  {
+    "name": "pvc-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "4c0129df62adcbff9300dc3c0abeb2cbbfe62b7cde8baaa0f31faa644549d239"
+  },
+  {
+    "name": "recipe-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 721,
+    "top": 387,
+    "width": 457,
+    "height": 257,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "3828d2ed24cad0578b4b39b45fb783ee97cf558de4817dee34dc3944856f40d7"
+  },
+  {
+    "name": "recipe-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 710,
+    "top": 381,
+    "width": 290,
+    "height": 163,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "ba80fafcb92361353487ec251115aecf06fec36119c48599d110aee3b90eb68b"
+  },
+  {
+    "name": "recipe-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 821,
+    "top": 387,
+    "width": 776,
+    "height": 437,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "8f4ed402519afe466bd17db774a50a706a19adc2f722563c497c72ff60151eca"
+  },
+  {
+    "name": "recipe-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 721,
+    "top": 387,
+    "width": 457,
+    "height": 257,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d2ae57716a4e26a84f08a5dfbf4885084c1516b5dcd5c5152bd01525d65cf2c5"
+  },
+  {
+    "name": "recipe-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 710,
+    "top": 381,
+    "width": 290,
+    "height": 163,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "120bb2591d43b97fe13c1e3566b2b28e545a6d4058b9e747e4df3f1bcdba4d45"
+  },
+  {
+    "name": "recipe-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 821,
+    "top": 387,
+    "width": 776,
+    "height": 437,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "790c1a34d0ce570184a177bae0e2b692a977e7f11f45b2addd515fc7645ced58"
+  },
+  {
+    "name": "recipe-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "2ff7d2ebdecf517dfcec90b2bb898820757024412f0c21addfe7955f7095bbb0"
+  },
+  {
+    "name": "recipe-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "19b760ca63192d4809395950aa767b2d5d951e379a1535f44c85b5504881adc7"
+  },
+  {
+    "name": "recipe-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "181ce637ac24a5e08e79aa8fd5a4c63f8729ee509bc3244d7cc7502fdf837145"
+  },
+  {
+    "name": "recipe-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "b7f926aeff92e980d8d290a5b753dec653620aa2d42a4a09d4cbc92255846f66"
+  },
+  {
+    "name": "recipe-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "adfd3e6a9856798c033672d8c132228fd581269782284a5939be9f5fe5f5b6f5"
+  },
+  {
+    "name": "recipe-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "0a6e356e2001f77d52c176652a5b947c5a6f97144cbbb20b2f749994bbe0cfea"
+  },
+  {
+    "name": "repaint-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "105ab85fb849392d475fb6454a9ad36d31422170c7cccf9b344f0ae80ecbbc6d"
+  },
+  {
+    "name": "repaint-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "2ba54534930e6dcbc4315f135d9f976b44ba48ed38435fba3a3fd55d769432c1"
+  },
+  {
+    "name": "repaint-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "04d2ba2b2bce75956584e2ff7a3c7ee2acb4dccd941bbfd2ed8d22546554f10b"
+  },
+  {
+    "name": "repaint-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "b6e821f6aea8732ebf6b3a0341cdb981be2195e17b9622a169dd60cf22f47532"
+  },
+  {
+    "name": "repaint-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "ec46cf27023b4f3c5d09eead4d56b10568d0233c755722104eaaba2db25ee8b3"
+  },
+  {
+    "name": "repaint-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "f3ff3ba8e5b76d4d5c6106f3dad099637c06a8204cc24dd470c2c95dae720663"
+  },
+  {
+    "name": "repaint-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "73a95dbe211691944874d0446de0c69c4ae15ee3bd10258b0d1c233cbf1273dd"
+  },
+  {
+    "name": "repaint-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "ea6393814892c46bca39d60512943acc1d542e47b09bbe763a16652e5f0bbc0d"
+  },
+  {
+    "name": "repaint-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "b7e7a9c93310369de93e84d7b7c2470f7e27bedd13bb942cc451f21c7d848084"
+  },
+  {
+    "name": "repaint-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "69f2b8e42ddcedf919c34a0370cdb6375d008e2b2fe6e070dd38941e54b73c05"
+  },
+  {
+    "name": "repaint-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "4fff16d8cd5442feb7684c95ef2990ea1c62e8d9b7b497577109b55698774e57"
+  },
+  {
+    "name": "repaint-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [
+      "創作設定"
+    ],
+    "sha256": "27bee418667180f2d59090071affdd332e4770ae0866615fc1db049db75c6b28"
+  },
+  {
+    "name": "single-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 721,
+    "top": 387,
+    "width": 457,
+    "height": 257,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "9bcfd152efc98bf0f6a2b28c14c7f820b5dfb60561ff3d85822b0282cfc6fdec"
+  },
+  {
+    "name": "single-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 710,
+    "top": 381,
+    "width": 290,
+    "height": 163,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e929b5ce5087289d0acf28025e90a665eb514d94579fd93129c95088f503da86"
+  },
+  {
+    "name": "single-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 821,
+    "top": 387,
+    "width": 776,
+    "height": 437,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "a8e58e173b253c587432ad2a930e35e4fcaea6b52603d4dd27e92872c54eb076"
+  },
+  {
+    "name": "single-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 721,
+    "top": 387,
+    "width": 457,
+    "height": 257,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "daf42b96265b612c9b0454bf8b8e2b63c53bae5b6c673a98be14975bd0b27b93"
+  },
+  {
+    "name": "single-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 710,
+    "top": 381,
+    "width": 290,
+    "height": 163,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "7f20ea0b77a709b1020cb2ba8987854c9046ee62bec5434a0dab04538b58cc2f"
+  },
+  {
+    "name": "single-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 821,
+    "top": 387,
+    "width": 776,
+    "height": 437,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "6fab97ac46d5e27fa6db5d5f4ab031901ec885b2cc123a7632017d408e75de25"
+  },
+  {
+    "name": "single-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "a009e0cce8a64cdb874bbfd6bfd05223a1e91ea6548d6184deda56a2b09f3316"
+  },
+  {
+    "name": "single-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "53e5bbc4d5e55526fc44f9afe33414f0f23e2798a0eb03612d8429aa585e4ce7"
+  },
+  {
+    "name": "single-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "09665af72db2518fa258649c46633e211d26a6050528d6aec47423e6ff6f441f"
+  },
+  {
+    "name": "single-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 652,
+    "top": 385,
+    "width": 595,
+    "height": 335,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "6452efe2ca7d3976d8e6b0707053a4f22c931c368e4a4679926a11d4d57829fb"
+  },
+  {
+    "name": "single-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 641,
+    "top": 379,
+    "width": 428,
+    "height": 241,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d6e5e8833c334a44af009bddf1045012758675f7f0f32cb6bf9997dccabab1e0"
+  },
+  {
+    "name": "single-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 751,
+    "top": 385,
+    "width": 915,
+    "height": 515,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "982a13ccc544a066d2aa7661cef28f7a42df63f95ca1dfe5fee107121899de14"
+  },
+  {
+    "name": "style-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "7c09896a26e5890dbc57a721f0541b1e25a6ffc616a5bbc0dd5a70845449cbfd"
+  },
+  {
+    "name": "style-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e6159f23f756b948a60a33485580b5a794ff13b049eea15975348efc7209de4b"
+  },
+  {
+    "name": "style-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "c0152deeff8b377c82b3787f6d6fed56317acca454855fa2083d54ac0c43d9b2"
+  },
+  {
+    "name": "style-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "b76612badd029f9cec2a09766642fa46a44c2d0c35111fa29473ed1af8ac9c78"
+  },
+  {
+    "name": "style-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "75969a58955e8c9b86e829b79957c948f2923ab40585a0f3b5a1814610a12606"
+  },
+  {
+    "name": "style-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "765173a6712e3976c71ff865c439549dad285248c3293ae8a369a91f73b39c9d"
+  },
+  {
+    "name": "style-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "6362e89ee077ad3579e46a48d1c164a8d279057b140ee7d0a5ea73eb7f81dfff"
+  },
+  {
+    "name": "style-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "5c94b1431c16b83abc68c4187a658d47afd23a4208b9c983857ea3cd60b92fbc"
+  },
+  {
+    "name": "style-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "da437212d0cc739c5e3e97082683da1d7f2dd4b75866f2ac66b362f7fee71bc0"
+  },
+  {
+    "name": "style-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "59ceb6701b713520c6ce95ac66cec3a7a9573637a645eea1e7853261f2513756"
+  },
+  {
+    "name": "style-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "f04f7f2d5a568b1dd3ac0a933c293ec6e0a94eb8aca5622bca94edf47eef3fdd"
+  },
+  {
+    "name": "style-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "fd7e80aeed03150c3466a8ea0f5d544f31d930152ba5b611689e0ebd7dab3e9f"
+  },
+  {
+    "name": "vae-1440-essential-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "763f8365d864fc10592ebbe5b3720951c7c189f8fe3ffd81b867fb5048446882"
+  },
+  {
+    "name": "vae-1280-essential-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "5b0744674df77c4524134957856b051db084ba0b4e09fd44155fd389efc236b7"
+  },
+  {
+    "name": "vae-1920-essential-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "13c06e391d7012f71e82aeef64d887b12c420e00439dab8ce2cf5844d1280940"
+  },
+  {
+    "name": "vae-1440-essential-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 527,
+    "top": 132,
+    "width": 846,
+    "height": 476,
+    "issues": [],
+    "submit": {
+      "top": 828,
+      "bottom": 878,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "1fa0e63f28df15fc748b97ccfe3fcbe17638ea8499b0d8e46f5d384c07cbca98"
+  },
+  {
+    "name": "vae-1280-essential-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 501,
+    "top": 120,
+    "width": 707,
+    "height": 398,
+    "issues": [],
+    "submit": {
+      "top": 728,
+      "bottom": 778,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "769bf30cdbe482e82d26ccdedd0d6327f97fc44b317d083cc47214d5ed63486c"
+  },
+  {
+    "name": "vae-1920-essential-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 629,
+    "top": 126,
+    "width": 1160,
+    "height": 653,
+    "issues": [],
+    "submit": {
+      "top": 1008,
+      "bottom": 1058,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "d3206ab8161f9295a568cda3f3ea44b8905bc91a69404e73b6396b72bff37e21"
+  },
+  {
+    "name": "vae-1440-advanced-dark",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "597c316644c7bec5eee0e66ac5c3401ce9c43d43f45043ac4e03e36b3dcab279"
+  },
+  {
+    "name": "vae-1280-advanced-dark",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "6f3e3a8b61a76638f35cca7d67d61f7fa51f7c38e17e344fc230f2b25b8e51a4"
+  },
+  {
+    "name": "vae-1920-advanced-dark",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "bcc5e42ae9eb68e93a225589ba7312128f07034b03182853ce30f573fe44a9ea"
+  },
+  {
+    "name": "vae-1440-advanced-light",
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 484,
+    "top": 181,
+    "width": 932,
+    "height": 525,
+    "issues": [],
+    "submit": {
+      "top": 824,
+      "bottom": 874,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "1e1cf1b811b1e44b7ef6d48c12c0c3f04947ceef78c8b808a684827efc8d0457"
+  },
+  {
+    "name": "vae-1280-advanced-light",
+    "screen": {
+      "width": 1280,
+      "height": 800
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 454,
+    "top": 164,
+    "width": 802,
+    "height": 451,
+    "issues": [],
+    "submit": {
+      "top": 724,
+      "bottom": 774,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "17a500d7248c4f56e690630e98e5129e9638aa7979a3f662f63e67e94caa8f37"
+  },
+  {
+    "name": "vae-1920-advanced-light",
+    "screen": {
+      "width": 1920,
+      "height": 1080
+    },
+    "overflow": 0,
+    "visible": true,
+    "left": 537,
+    "top": 155,
+    "width": 1343,
+    "height": 756,
+    "issues": [],
+    "submit": {
+      "top": 1004,
+      "bottom": 1054,
+      "hit": true
+    },
+    "disclosures": [],
+    "sha256": "e069ceff9d514e081fa42986a77af633457c5b1d9944efae268f25f7d7662fb1"
+  }
+]

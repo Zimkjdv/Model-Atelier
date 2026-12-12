@@ -1,0 +1,60 @@
+[
+  {
+    "request_id": "336e4945-6afa-452d-b8cb-550e9ba98b90",
+    "settings": {
+      "loras": [],
+      "negative_prompt": "",
+      "steps": 20,
+      "cfg": 7,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "workflow_mode": "image2image",
+      "image_asset_id": "81191b64-a3d7-476e-8b85-31847be5ff48",
+      "reference_resize": "fit",
+      "title": "未命名局部編輯",
+      "prompt": "Clouds over the sea",
+      "engine_url": "http://mock-engine.invalid:8188",
+      "checkpoint": "demo.safetensors",
+      "width": 1024,
+      "height": 1024,
+      "seed": "18446744073709551615",
+      "reference_ids": [
+        "81191b64-a3d7-476e-8b85-31847be5ff48",
+        "5c646180-22b4-40e3-976d-3322c290469d"
+      ],
+      "mask_asset_id": "5c646180-22b4-40e3-976d-3322c290469d",
+      "grow_mask_by": 6,
+      "feather_radius": 0
+    }
+  },
+  {
+    "request_id": "25ab695d-3740-48c1-aeb2-fe50571abe01",
+    "settings": {
+      "loras": [],
+      "negative_prompt": "",
+      "steps": 20,
+      "cfg": 7,
+      "sampler_name": "euler",
+      "scheduler": "normal",
+      "denoise": 1,
+      "workflow_mode": "image2image",
+      "image_asset_id": "81191b64-a3d7-476e-8b85-31847be5ff48",
+      "reference_resize": "fit",
+      "title": "未命名局部編輯",
+      "prompt": "Clouds over the sea",
+      "engine_url": "http://mock-engine.invalid:8188",
+      "checkpoint": "demo.safetensors",
+      "width": 1024,
+      "height": 1024,
+      "seed": "18446744073709551615",
+      "reference_ids": [
+        "81191b64-a3d7-476e-8b85-31847be5ff48",
+        "5c646180-22b4-40e3-976d-3322c290469d"
+      ],
+      "mask_asset_id": "5c646180-22b4-40e3-976d-3322c290469d",
+      "grow_mask_by": 6,
+      "feather_radius": 0
+    }
+  }
+]

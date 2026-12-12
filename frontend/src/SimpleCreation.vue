@@ -243,8 +243,12 @@ function selectTemplate(id: SimpleTemplateId) {
   if (locked.value || loading.value || id === selectedId.value) return
   if (unsaved.value && !window.confirm('切換配方會取代簡易創作的未保存設定，確定切換？')) return
   profiles.cancel()
-  if (selected.value.family !== simpleTemplates.find((item) => item.id === id)?.family)
+  // GenerationPanel is keyed by family. Within one family the selected job
+  // stays mounted and won't emit a new preview when only the recipe changes.
+  if (selected.value.family !== simpleTemplates.find((item) => item.id === id)?.family) {
     stage.select('')
+    void preview(null)
+  }
   selectedId.value = id
   prefillDescription()
   loadedId.value = null
@@ -253,10 +257,6 @@ function selectTemplate(id: SimpleTemplateId) {
   profile.value = null
   message.value = ''
   error.value = ''
-  previewJob.value = null
-  previewReads.cancel()
-  previewTemplate.value = null
-  previewTemplateJob.value = ''
   void refresh()
 }
 async function loadTemplate(edit = false) {

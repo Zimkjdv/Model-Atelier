@@ -1,0 +1,179 @@
+{
+  "edited": {
+    "draft-model": "demo.safetensors",
+    "checkpoint-workflow": "image2image",
+    "draft-prompt": "UX14 coastal hills at sunset",
+    "draft-negative": "fog, rain",
+    "draft-title": "UX14 unsaved title",
+    "width": "64",
+    "height": "64",
+    "image-asset": "8b3299dc-081a-4f5a-90d3-276f430ae439",
+    "image-resize": "fit",
+    "image-denoise": "0.65",
+    "seed": "18446744073709551615",
+    "steps": "26",
+    "cfg": "5.5",
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "loras": [
+      {
+        "name": "fixture-second.safetensors",
+        "enabled": true,
+        "strength_model": 0.45,
+        "strength_clip": 0.65
+      },
+      {
+        "name": "pixel_art_lora_sdxl_comfy_v1.safetensors",
+        "enabled": true,
+        "strength_model": 1,
+        "strength_clip": 1
+      }
+    ]
+  },
+  "submissions": [
+    {
+      "loras": [
+        {
+          "name": "fixture-second.safetensors",
+          "enabled": true,
+          "strength_model": 0.45,
+          "strength_clip": 0.65
+        },
+        {
+          "name": "pixel_art_lora_sdxl_comfy_v1.safetensors",
+          "enabled": true,
+          "strength_model": 1,
+          "strength_clip": 1
+        }
+      ],
+      "negative_prompt": "fog, rain",
+      "steps": 26,
+      "cfg": 5.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.65,
+      "workflow_mode": "image2image",
+      "image_asset_id": "8b3299dc-081a-4f5a-90d3-276f430ae439",
+      "reference_resize": "fit",
+      "title": "UX14 unsaved title",
+      "prompt": "UX14 coastal hills at sunset",
+      "engine_url": "http://mock-engine.invalid:8188",
+      "checkpoint": "demo.safetensors",
+      "width": 64,
+      "height": 64,
+      "seed": "18446744073709551615",
+      "reference_ids": [
+        "8b3299dc-081a-4f5a-90d3-276f430ae439"
+      ]
+    },
+    {
+      "loras": [
+        {
+          "name": "fixture-second.safetensors",
+          "enabled": true,
+          "strength_model": 0.45,
+          "strength_clip": 0.65
+        },
+        {
+          "name": "pixel_art_lora_sdxl_comfy_v1.safetensors",
+          "enabled": true,
+          "strength_model": 1,
+          "strength_clip": 1
+        }
+      ],
+      "negative_prompt": "fog, rain",
+      "steps": 26,
+      "cfg": 5.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.65,
+      "workflow_mode": "image2image",
+      "image_asset_id": "8b3299dc-081a-4f5a-90d3-276f430ae439",
+      "reference_resize": "fit",
+      "title": "UX14 unsaved title",
+      "prompt": "UX14 coastal hills at sunset",
+      "engine_url": "http://mock-engine.invalid:8188",
+      "checkpoint": "demo.safetensors",
+      "width": 64,
+      "height": 64,
+      "seed": "18446744073709551615",
+      "reference_ids": [
+        "8b3299dc-081a-4f5a-90d3-276f430ae439"
+      ]
+    }
+  ],
+  "ids": [
+    "9a454887-3199-420c-bfbd-4ff07d0dd0f7",
+    "980704c8-a1f8-45ac-93b6-56c3072a0f8f"
+  ],
+  "artworkIds": [
+    "c0e369ce-eca4-5b93-bf7e-9241a16f845d",
+    "c91b965a-6fd2-5590-8e2e-03bd1e3634d1"
+  ],
+  "pendingEdit": {
+    "draft-model": "demo.safetensors",
+    "checkpoint-workflow": "image2image",
+    "draft-prompt": "keep until confirmed",
+    "draft-negative": "fog, rain",
+    "draft-title": "UX14 unsaved title",
+    "width": "64",
+    "height": "64",
+    "image-asset": "8b3299dc-081a-4f5a-90d3-276f430ae439",
+    "image-resize": "fit",
+    "image-denoise": "0.65",
+    "seed": "18446744073709551615",
+    "steps": "26",
+    "cfg": "5.5",
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "loras": [
+      {
+        "name": "fixture-second.safetensors",
+        "enabled": true,
+        "strength_model": 0.45,
+        "strength_clip": 0.65
+      },
+      {
+        "name": "pixel_art_lora_sdxl_comfy_v1.safetensors",
+        "enabled": true,
+        "strength_model": 1,
+        "strength_clip": 1
+      }
+    ]
+  },
+  "restored": {
+    "draft-model": "demo.safetensors",
+    "checkpoint-workflow": "image2image",
+    "draft-prompt": "UX14 coastal hills at sunset",
+    "draft-negative": "fog, rain",
+    "draft-title": "UX14 unsaved title",
+    "width": "64",
+    "height": "64",
+    "image-asset": "8b3299dc-081a-4f5a-90d3-276f430ae439",
+    "image-resize": "fit",
+    "image-denoise": "0.65",
+    "seed": "18446744073709551615",
+    "steps": "26",
+    "cfg": "5.5",
+    "sampler": "dpmpp_2m",
+    "scheduler": "karras",
+    "loras": [
+      {
+        "name": "fixture-second.safetensors",
+        "enabled": true,
+        "strength_model": 0.45,
+        "strength_clip": 0.65
+      },
+      {
+        "name": "pixel_art_lora_sdxl_comfy_v1.safetensors",
+        "enabled": true,
+        "strength_model": 1,
+        "strength_clip": 1
+      }
+    ]
+  },
+  "posts": [
+    "/api/generate",
+    "/api/generate"
+  ]
+}

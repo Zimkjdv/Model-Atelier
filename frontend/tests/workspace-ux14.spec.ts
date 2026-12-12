@@ -1,6 +1,6 @@
 import { chooseSourceImage, chooseCheckpoint } from './checkpoint-studio'
-import { test, expect, type Page, type TestInfo } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { test, expect, type Page } from '@playwright/test'
+import { sizes, recent, styles, capture, previewMedia } from './desktop-capture'
 import { readFile, writeFile } from 'node:fs/promises'
 
 const screens = [
@@ -13,33 +13,13 @@ const screens = [
   ['system', '.system-verdict'],
   ['settings', '#settings-panel-connection'],
 ] as const
-const sizes = [
-  [1440, 900],
-  [1280, 800],
-  [1920, 1080],
-] as const
-const recent = [
-  'sunset',
-  'pony-city',
-  'animagine-kimono',
-  'pony',
-  'animagine-adventurer',
-  'pony-station',
-  'pony-cat',
-  'flux',
-  'animagine',
-]
-const styles = ['簡潔模式', '完整模式']
 const top = (page: Page) => page.locator('.app-topbar')
 const generate = (page: Page) => page.getByRole('button', { name: '生成圖片', exact: true })
 
 // Only the visual comparison uses UX03 sample media and display metadata.
 // The end-to-end test uses the actual fixture APIs, including the output bytes.
 async function referenceContent(page: Page, jobs: { id: string }[]) {
-  const html = await readFile('../docs/ui-redesign/atelier-preview-v3.html', 'utf8')
-  const data = JSON.parse(
-    html.match(/<script type="application\/json" id="images">(.+?)<\/script>/)![1],
-  )
+  const data = await previewMedia()
   const pictures = new Map(jobs.map(({ id }, index) => [id, recent[index]]))
   const manifest = await Promise.all(
     ['animagine-xl-4.0-opt', 'pony-v6-xl'].map(async (name) =>
@@ -126,55 +106,6 @@ async function referenceContent(page: Page, jobs: { id: string }[]) {
         })
       : route.continue()
   })
-}
-
-async function settle(page: Page) {
-  await page.mouse.move(0, 0)
-  await page.evaluate(async () => {
-    window.scrollTo(0, 0)
-    await document.fonts.ready
-    await Promise.all(
-      Array.from(document.images)
-        .filter((img) => img.getBoundingClientRect().top < innerHeight && img.clientWidth)
-        .map((img) => img.decode().catch(() => {})),
-    )
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-  })
-}
-
-async function capture(page: Page, info: TestInfo, name: string, selector: string) {
-  await settle(page)
-  const geometry = await page
-    .locator(selector)
-    .first()
-    .evaluate((el) => {
-      const rect = el.getBoundingClientRect()
-      const x = rect.x + rect.width / 2,
-        y = rect.y + rect.height / 2
-      const front = document.elementFromPoint(x, y)
-      return {
-        overflow: document.documentElement.scrollWidth - innerWidth,
-        visible: !!front && (el.contains(front) || front.contains(el)),
-        left: Math.round(rect.left),
-        top: Math.round(rect.top),
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
-      }
-    })
-  await page.screenshot({
-    path: info.outputPath(name + '.jpg'),
-    quality: 88,
-    animations: 'disabled',
-  })
-  const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
-  const issues = a11y.violations.map((rule) => ({
-    id: rule.id,
-    nodes: rule.nodes.map((node) => [node.target.join(' '), node.failureSummary]),
-  }))
-  expect.soft(geometry.overflow, name).toBeLessThanOrEqual(1)
-  expect.soft(geometry.visible, name).toBe(true)
-  expect.soft(issues, name).toEqual([])
-  return { name, ...geometry, issues }
 }
 
 test('UX14 desktop matrix across eight workspaces with the same fixture', async ({

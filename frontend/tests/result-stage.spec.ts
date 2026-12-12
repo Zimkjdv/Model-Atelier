@@ -402,7 +402,10 @@ test('UX18 confirming a second output imports once and retries only the failed f
       writes.push(r.method() + ' ' + r.url().split('/api/')[1])
   })
   await page.goto(studio)
-  await tiles(page).nth(1).click()
+  // A second job can occupy the second slot until the first manifest arrives.
+  await page
+    .getByRole('button', { name: '預覽任務 ' + job!.id + ' · 第 2 張', exact: true })
+    .click()
   await expect(picture(page)).toHaveJSProperty('naturalHeight', 640)
   const dialog = page.getByRole('dialog', { name: '匯入並收藏' })
   await button(page, '匯入並收藏').click()

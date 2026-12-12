@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX20 · 桌面畫面對照</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.6 system-ui,sans-serif;background:#12131b;color:#f3f2ff;margin:0 auto;padding:3vw;max-width:2400px}
+h1{font-size:clamp(24px,2vw,38px);margin:0 0 16px;letter-spacing:.02em}
+small,figcaption{color:#c5bfeb;font-weight:600}
+nav,header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}
+select,button{font:inherit;background:#242635;color:inherit;border:1px solid #6f7286;border-radius:7px;padding:7px 12px;cursor:pointer}
+select:hover,button:hover{background:#3b3b53}
+:focus-visible{outline:3px solid #ccb9ff;outline-offset:4px}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw}
+figure{min-width:0;margin:0}
+img{display:block;width:100%;border-radius:6px;border:1px solid #434458}
+a{display:block;color:#cfbdff}
+figcaption{margin:20px 0 10px}
+p{max-width:82em}
+#note{margin:18px 0 0}
+footer{color:#b8b9cb;font-size:14px;border-top:1px solid #434458;margin-top:28px;padding-top:16px}
+@media(max-width:960px){section{grid-template-columns:1fr}}
+</style>
+<header><div><small>MODEL ATELIER　 /　 UX20　 /　 2026.12.13</small><h1>桌面畫面對照</h1></div><span id="count"></span></header>
+<nav aria-label="選擇情境">
+<button id="prev">上一組</button>
+<select id="scene" aria-label="情境"></select>
+<button id="next">下一組</button>
+<select id="size" aria-label="正式版尺寸"><option value="1440">1440 × 900</option><option value="1280">1280 × 800</option><option value="1920">1920 × 1080</option></select>
+<select id="style" aria-label="正式版風格"><option value="essential">簡潔模式</option><option value="advanced">完整模式</option></select>
+<select id="theme" aria-label="正式版主題"><option value="dark">深色</option><option value="light">淺色</option></select>
+</nav>
+<p id="note" aria-live="polite"></p>
+<section aria-label="畫面原圖"></section>
+<footer>選取圖片可另開原圖。V2 與 V3 固定為 1440 × 900 深色，V3 使用簡潔模式。正式版使用隔離資料和模擬引擎，歷史成圖來自預覽示例。各版的可用元件、資料筆數和檢查結果依各自環境顯示。</footer>
+<script>
+const scenes=[
+  [
+    "studio",
+    "Checkpoint 文字創作",
+    "Animagine XL 4.0 Opt，16:9，Seed 284718635。",
+    "模型卡可開啟預設差異，取樣與比例同屬工作台表單。"
+  ],
+  [
+    "repaint",
+    "圖片重繪",
+    "SDXL，夏日花園，等比例補白，60%。",
+    "強度可精確輸入，設定另列透明區處理與套用。左側尺寸是目標輸出，右側顯示原圖像素。"
+  ],
+  [
+    "inpaint",
+    "局部修補",
+    "SDXL，夏日花園，已保存中央遮罩。",
+    "先保存與來源同尺寸的遮罩再切到生成結果。保留外擴、羽化與編輯階段，預覽只示意筆畫。"
+  ],
+  [
+    "control",
+    "結構引導",
+    "SDXL，夏日花園，Canny。",
+    "區分原圖、CPU 邊緣預覽及引擎結果。缺少控制元件時仍應能檢查設定。"
+  ],
+  [
+    "style",
+    "畫風參考",
+    "SDXL，夏日花園，畫風模式。",
+    "正式權重為 0–2，另有作用區間，不能把預覽百分比直接當成原生單位。"
+  ],
+  [
+    "character",
+    "角色外觀參考",
+    "SDXL，夏日花園，外觀模式。",
+    "模式與輸入分開選擇。保留身分一致性限制，沒有把單張參考當成身分鎖定。"
+  ],
+  [
+    "flux",
+    "FLUX 純文字",
+    "FLUX.1 Schnell，文字流程。",
+    "顯示元件和步數限制。預覽可用示意值，正式提交須核對模型元件。"
+  ],
+  [
+    "pvc",
+    "FLUX PVC LoRA",
+    "Schnell PVC 附加流程。",
+    "預覽將附加選項收在元件設定。正式版有獨立表單，不混用 Checkpoint LoRA。"
+  ],
+  [
+    "vae",
+    "FLUX VAE 圖生圖",
+    "Schnell，夏日花園，固定 512 × 512。",
+    "保留輸入縮放和強度範圍，不開放與 PVC 或自訂尺寸混用。"
+  ],
+  [
+    "krea2",
+    "Krea 2",
+    "Krea 2 Turbo 文字流程。",
+    "列出支援尺寸與固定取樣，元件檢查獨立。生成和查詢狀態由該流程負責。"
+  ],
+  [
+    "recipe",
+    "簡易創作 · 起始配方",
+    "已載入 Animagine 起始配方。",
+    "保留配方範例及步驟，配方可用性取決於模型登記。歷史圖片獨立於目前表單。"
+  ],
+  [
+    "pixel",
+    "簡易創作 · 像素 LoRA",
+    "已載入像素 LoRA 配方。",
+    "核對基底與 LoRA 登記。同家族換配方後保留既有成圖，不把舊圖認成新配方結果。"
+  ],
+  [
+    "single",
+    "簡易創作 · 單圖畫風",
+    "已載入單圖畫風，選擇夏日花園。",
+    "可經圖文選擇器更換素材，保留範例、上傳與配方程度。"
+  ],
+  [
+    "gallery",
+    "作品庫",
+    "使用中作品，沒有選取。",
+    "正式版只有測試庫的已保存作品。預覽的展示數量、收藏與評分不會寫入。"
+  ],
+  [
+    "experiments",
+    "實驗比較",
+    "未選擇快速比較作品。",
+    "正式版等待使用者選取，預覽提供示範配對。選取後核對參數與已知差異。"
+  ],
+  [
+    "assets",
+    "參考素材",
+    "使用中素材，九張示例圖。",
+    "保留用途、封存、管理與版本保護。正式預設固定排版，不會改動作品排版。"
+  ],
+  [
+    "models",
+    "模型庫",
+    "Checkpoint 卡片，技術詳情收合。",
+    "正式樣本只登記兩筆展示模型，尺寸和來源可展開。常用、編輯和適用的套用入口保留。"
+  ],
+  [
+    "training",
+    "訓練工作區",
+    "未選資料集。",
+    "正式版先等待匯入，預覽含示意進度。有資料時另驗已保存修訂和待補篩選。"
+  ],
+  [
+    "system",
+    "系統資訊",
+    "總覽，未執行分類掃描。",
+    "引擎和主機資料來源分開，未檢查與未知值不套用預覽的正常數字。"
+  ],
+  [
+    "settings",
+    "設定",
+    "連線設定，未編輯。",
+    "真實連線測試與儲存分離，顯示偏好只作用於目前瀏覽器。"
+  ]
+]
+const byId=id=>document.getElementById(id)
+const scene=byId('scene')
+const filters=['size','style','theme'].map(byId)
+for(const [id,title] of scenes)scene.add(new Option(title,id))
+scene.value=scenes.find(x=>x[0]===location.hash.slice(1))?.[0]||'repaint'
+const full=false
+filters.forEach(el=>el.hidden=!full)
+function show(){
+ const [id,title,input,difference]=scenes[scene.selectedIndex]
+ byId('count').textContent=(scene.selectedIndex+1)+' / '+scenes.length
+ byId('note').textContent=input+difference
+ const group=document.querySelector('section')
+ group.replaceChildren()
+ const current=filters.map(el=>el.value).join('-')
+ for(const [label,name] of [['V2 預覽','v2-'+id],['V3 預覽','v3-'+id],['正式版 · '+filters.map(el=>el.selectedOptions[0].text).join(' · '),id+'-'+current]]){
+ const figure=document.createElement('figure')
+ const caption=document.createElement('figcaption')
+ caption.textContent=label
+ const link=document.createElement('a')
+ link.target='_blank'
+ link.rel='noopener'
+ link.href='screens/'+name+'.jpg'
+ const img=new Image()
+ img.alt=title+'，'+label
+ img.src=link.href
+ link.append(img)
+ figure.append(caption,link)
+ group.append(figure)
+ }
+}
+for(const el of [scene,...filters])el.onchange=show
+for(const [id,step] of [['prev',-1],['next',1]])byId(id).onclick=()=>{
+ scene.selectedIndex=(scene.selectedIndex+step+scenes.length)%scenes.length
+ show()
+}
+show()
+</script>
+</html>

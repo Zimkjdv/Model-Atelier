@@ -1,0 +1,297 @@
+{
+  "asset-handoff.spec.ts": [
+    "cached text studio keeps its full form when source handoff is cancelled",
+    "簡潔模式 hands one asset to six workflows without changing its classification or submitting",
+    "完整模式 hands one asset to six workflows without changing its classification or submitting",
+    "missing and archived assets cannot be handed off, even if the library listing is stale",
+    "cancelling a different inpaint source preserves the draft, mask selection and original asset"
+  ],
+  "compact-studio.spec.ts": [
+    "the workflow menu keeps independent image workflows and explains architecture changes",
+    "graphic model selection stages only preset fields and keeps size and prompt validation",
+    "LoRA summary follows ordering, separate strengths, activation and removal",
+    "sampling is cancellable across styles and Ctrl+Enter submits one exact request",
+    "both styles reach the sixteen recipes and both style tasks without a submission",
+    "a shortcut cannot retry an unconfirmed submission or activate the hidden editor",
+    "the Krea 2 form uses the exact fixed seed and ignores Ctrl+Enter in the task drawer",
+    "Ctrl+Enter invokes only the visible FLUX editor when both are mounted",
+    "model covers and favorites follow the exact catalog entry across sync, engine, picker and reload",
+    "library components apply to their own workflow without generating",
+    "UX16 draft shortcuts and reset isolate the current workflow and keep saved drafts and results",
+    "UX16 model card preserves redraw settings and rejects unavailable, ambiguous and unregistered choices",
+    "UX16 shortcuts return after switching style with field errors and resetting each specialized editor",
+    "UX16 reset targets only the active FLUX editor or Krea 2 and leaves fixed settings locked"
+  ],
+  "desktop-acceptance-matrix.spec.ts": [
+    "five purpose icon shapes and sizes match the unchanged approved preview",
+    "model five-category two-layout matrix at 1280x800",
+    "training four-stage matrix at 1280x800",
+    "purpose and architecture support matrix at 1280x800",
+    "model five-category two-layout matrix at 1440x900",
+    "training four-stage matrix at 1440x900",
+    "purpose and architecture support matrix at 1440x900",
+    "model five-category two-layout matrix at 1920x1080",
+    "training four-stage matrix at 1920x1080",
+    "purpose and architecture support matrix at 1920x1080"
+  ],
+  "diagnostics.spec.ts": [
+    "1440px: diagnostic preview, ID filter and exact download stay private and read-only",
+    "390px: diagnostic preview, ID filter and exact download stay private and read-only"
+  ],
+  "extended-experiments.spec.ts": [
+    "1440px R06 › new axes round trip, manual load and traced result",
+    "390px R06 › new axes round trip, manual load and traced result",
+    "quick comparison labels A and B and keeps missing values separate from known differences"
+  ],
+  "flux-extensions.spec.ts": [
+    "1440px F04 synthetic UI: complete drafts, exact JSON, frozen recovery and image input",
+    "390px F04 synthetic UI: complete drafts, exact JSON, frozen recovery and image input"
+  ],
+  "fooocus-recovery.spec.ts": [
+    "1440px Fooocus: model, preview, frozen recovery and restoration",
+    "390px Fooocus: model, preview, frozen recovery and restoration"
+  ],
+  "gallery-selection.spec.ts": [
+    "selection strip precedes explicit comparison; history, filters and unsaved scores remain safe",
+    "five items are available for batch management; comparison keeps the 2–4 limit",
+    "batch original ZIP is downloadable, then archive and restore preserve originals and settings",
+    "partial conflict keeps failed selection and remote notes; explicit reload permits a deliberate retry",
+    "uncertain save stops the batch without retry; cancel only stops subsequent writes",
+    "failed ZIP retains selection and reports a readable error without automatic retry",
+    "list preference and layout switches retain filters, page, selection and lightbox origin",
+    "簡潔模式 imports, organizes, exports, compares and restores without submitting",
+    "完整模式 imports, organizes, exports, compares and restores without submitting"
+  ],
+  "inpaint-recovery.spec.ts": [
+    "1440px v1 upstream-unknown: reload and recover only the frozen request",
+    "1440px v1 invalid-json: reload and recover only the frozen request",
+    "1440px v2 upstream-unknown: reload and recover only the frozen request",
+    "1440px v2 invalid-json: reload and recover only the frozen request",
+    "390px v1 upstream-unknown: reload and recover only the frozen request",
+    "390px v1 invalid-json: reload and recover only the frozen request",
+    "390px v2 upstream-unknown: reload and recover only the frozen request",
+    "390px v2 invalid-json: reload and recover only the frozen request",
+    "unknown inpaint version stays pending across reload and never dispatches"
+  ],
+  "krea2-studio.spec.ts": [
+    "Krea 2 preserves completed-image settings during queue and failure"
+  ],
+  "mask-editor.spec.ts": [
+    "1440px: scaled brush, eraser, invert, PNG and saved pixels",
+    "390px: scaled brush, eraser, invert, PNG and saved pixels",
+    "cancelled source and saved-mask replacement retain the selected value and drawing",
+    "invalid PNG and failed saves retain editable pixels without uploading or generating",
+    "pointer capture, viewport resize and a lock during a stroke cannot extend stale drawing",
+    "emulated touch (does not certify touch hardware) › primary touch, a second finger, cancellation and a new stroke"
+  ],
+  "prompt-converter.spec.ts": [
+    "1440px: preview, edit and explicit apply preserve generation settings",
+    "390px: preview, edit and explicit apply preserve generation settings",
+    "discard late responses after source, prevent duplicate conversion",
+    "discard late responses after prompt, prevent duplicate conversion",
+    "discard late responses after model, prevent duplicate conversion",
+    "discard late responses after navigation, prevent duplicate conversion",
+    "discard late responses after close, prevent duplicate conversion",
+    "offline, missing model, timeout and malformed replies retain input without retry",
+    "LLM settings save explicitly and status checks do not submit images",
+    "simple recipe requires editing, apply marks it modified; FLUX components still open",
+    "return and reopen preserve the draft and preview without applying or converting again",
+    "short mobile dialog scrolls settings while keeping apply and close in view",
+    "inpaint: assistant applies only the positive prompt",
+    "control: assistant applies only the positive prompt",
+    "reference: assistant applies only the positive prompt"
+  ],
+  "reference-recovery.spec.ts": [
+    "1440px reference › component registration, frozen lost response, reload, original UUID recovery and full restoration",
+    "390px reference › component registration, frozen lost response, reload, original UUID recovery and full restoration",
+    "unknown reference pending version survives recovery and refresh without dispatch"
+  ],
+  "result-stage.spec.ts": [
+    "a single result has no adjacent image",
+    "nine jobs keep their order, selection, draft and history without speculative imports or original reads",
+    "saved thumbnails reopen offline, including a missing thumbnail fallback",
+    "rapid switches, errors and fullscreen retain only the selected output and its original bytes",
+    "only the chosen output is imported and its favorite synchronizes with the exact library artwork",
+    "UX18 decoded pixels, fit, pan and keyboard navigation stay with the focused canvas",
+    "UX18 confirming a second output imports once and retries only the failed favorite",
+    "UX18 empty canvas routes to real recipes and assets without creating a job",
+    "UX18 viewing an older result shows the current status and opens its own history row",
+    "UX18 missing saved originals show recovery advice without stale actions"
+  ],
+  "settings-transfer.spec.ts": [
+    "1440px V05 › checkpoint: native download bytes, file chooser, clipboard, cancel and explicit new-draft apply",
+    "1440px V05 › image: native download bytes, file chooser, clipboard, cancel and explicit new-draft apply",
+    "1440px V05 › flux: native download bytes, file chooser, clipboard, cancel and explicit new-draft apply",
+    "1440px V05 › artwork source download preserves raw workflow integers and remains unverified on import",
+    "1440px V05 › stale validation, invalid documents, wrong family and saving cannot silently apply settings",
+    "1440px V05 › failed file reads clear the previous candidate and reject malformed UTF-8",
+    "390px V05 › checkpoint: native download bytes, file chooser, clipboard, cancel and explicit new-draft apply",
+    "390px V05 › image: native download bytes, file chooser, clipboard, cancel and explicit new-draft apply",
+    "390px V05 › flux: native download bytes, file chooser, clipboard, cancel and explicit new-draft apply",
+    "390px V05 › artwork source download preserves raw workflow integers and remains unverified on import",
+    "390px V05 › stale validation, invalid documents, wrong family and saving cannot silently apply settings",
+    "390px V05 › failed file reads clear the previous candidate and reject malformed UTF-8",
+    "UX16 preview warns about the destination before importing over an unsaved redraw"
+  ],
+  "simple-creation.spec.ts": [
+    "selected family is ready without unrelated catalogs and a slow earlier selection",
+    "first creation opens simple mode, remembers selection and keeps explicit advanced URLs",
+    "Krea 2 recipe checks prerequisites, recovers the original request and preserves settings",
+    "unknown model, unavailable engine and incomplete FLUX never silently load a substitute",
+    "blank description blocks submission and the Pony square keeps its original dimensions",
+    "1440px: full preset, explicit generation and direct artwork save",
+    "390px: full preset, explicit generation and direct artwork save",
+    "Pony transfers exact settings, preserves simple edits and protects an existing advanced form",
+    "Schnell resolves four registered components, never auto submits and transfers FP8/CPU settings",
+    "template cancellation retains edits; changing seed does not generate; engine change preserves the old source",
+    "a text recipe opens a new advanced studio without inheriting a previous redraw purpose",
+    "cached advanced panel recovers the original uncertain simple request without another submission",
+    "1440px: prefilled recipes, one-click completion, ratio submission and completed steps",
+    "390px: prefilled recipes, one-click completion, ratio submission and completed steps"
+  ],
+  "simple-recipes.spec.ts": [
+    "animagine: five recipes, exact extra prompts/seeds, explicit generation and source transfer",
+    "pony: five recipes, exact extra prompts/seeds, explicit generation and source transfer",
+    "flux: five recipes, exact extra prompts/seeds, explicit generation and source transfer",
+    "1440px lora: simple task, source, save, edit and advanced transfer",
+    "1440px reference: simple task, source, save, edit and advanced transfer",
+    "390px lora: simple task, source, save, edit and advanced transfer",
+    "390px reference: simple task, source, save, edit and advanced transfer",
+    "missing style dependencies are explicit and repair opens their model category",
+    "reference upload, uncertain response and advanced recovery retain the original UUID and template",
+    "reference transfer cancellation preserves both forms and source image",
+    "UX16 reference picker keeps the original across pages, cancellation, stale searches and invalid revisions",
+    "UX16 cancelling a recipe transfer keeps the active redraw workflow and both prompts"
+  ],
+  "storage-overview.spec.ts": [
+    "storage overview 1440px: capacity, folder action and missing directory",
+    "storage overview 1280px: capacity, folder action and missing directory",
+    "storage action errors do not retry; refresh failure keeps the last snapshot",
+    "storage folder action is disabled on unsupported hosts",
+    "storage older running platform asks for restart before folder actions",
+    "category scan is manual and retains reliable values through scope changes and cancellation",
+    "partial category scan labels observed bytes and keeps unavailable categories unknown"
+  ],
+  "structure-recovery.spec.ts": [
+    "1440px pose: frozen recovery and exact seed",
+    "1440px depth: frozen recovery and exact seed",
+    "390px pose: frozen recovery and exact seed",
+    "390px depth: frozen recovery and exact seed"
+  ],
+  "studio-preview-alignment.spec.ts": [
+    "model switching stays aligned across studios and above the editors",
+    "compatibility entries reveal the actual limits and focus their summary in every studio",
+    "image settings and utility entries preserve values and restore the selected source after returning from text mode",
+    "control sources remain visible for Canny, Pose and Depth; CPU preview requires an explicit action",
+    "mask image and canvas keep the same ratio within the stage at all desktop sizes"
+  ],
+  "task-drawer-pagination.spec.ts": [
+    "unfinished job pages reach the oldest original job with bounded read-only browsing",
+    "the closed drawer polls only for its count and reopening replaces a pending count",
+    "drawer styles keep the same tasks and only confirmed controls write to the original job",
+    "drawer opens the selected import, uses local thumbnails and tolerates missing files",
+    "failed task details survive style changes and restore settings without resubmission",
+    "starting generation invalidates queue confirmation and keeps the drawer accessible"
+  ],
+  "training-control.spec.ts": [
+    "explicit training, lost responses, stop and new resume at 1440px",
+    "explicit training, lost responses, stop and new resume at 1280px",
+    "run list uses summaries and loads the selected run on demand"
+  ],
+  "training-report.spec.ts": [
+    "training report previews exact downloads, scopes and stale reads at 1440px",
+    "training report previews exact downloads, scopes and stale reads at 390px"
+  ],
+  "training-review.spec.ts": [
+    "human review, version conflicts and train-only export at 1440px",
+    "human review, version conflicts and train-only export at 390px",
+    "guided review keeps edits and filters, exports a pinned revision and explains collapsed blockers"
+  ],
+  "ui-accessibility.spec.ts": [
+    "all-page accessibility: system",
+    "all-page accessibility: settings",
+    "all-page accessibility: models",
+    "all-page accessibility: gallery",
+    "all-page accessibility: assets",
+    "all-page accessibility: studio/checkpoint",
+    "all-page accessibility: studio/flux",
+    "all-page accessibility: studio/inpaint",
+    "all-page accessibility: studio/control",
+    "all-page accessibility: studio/reference",
+    "1440px: hardware cards, device status and stale/offline warnings",
+    "1440px: catalog editors, validation and keyboard access to FLUX metadata",
+    "1440px: artwork toggle, modal keyboard trap and focus return",
+    "1440px: asset editor, no results, loading and error announcements",
+    "1440px: settings, diagnostic JSON keyboard and connection failure",
+    "1440px: image input, import error, mask keyboard and control source",
+    "390px: hardware cards, device status and stale/offline warnings",
+    "390px: catalog editors, validation and keyboard access to FLUX metadata",
+    "390px: artwork toggle, modal keyboard trap and focus return",
+    "390px: asset editor, no results, loading and error announcements",
+    "390px: settings, diagnostic JSON keyboard and connection failure",
+    "390px: image input, import error, mask keyboard and control source"
+  ],
+  "ui-style.spec.ts": [
+    "both style switches stay in sync without leaving settings or replacing its form",
+    "appearance controls stay readable immediately after switching themes in both styles",
+    "the same style follows navigation across all eight workspaces",
+    "restore essential / simple / dark independently",
+    "restore essential / simple / light independently",
+    "restore essential / checkpoint / dark independently",
+    "restore essential / checkpoint / light independently",
+    "restore advanced / simple / dark independently",
+    "restore advanced / simple / light independently",
+    "restore advanced / checkpoint / dark independently",
+    "restore advanced / checkpoint / light independently",
+    "first direct workflow and an existing browser with only a creation preference are distinct",
+    "corrupt data is reported without a write on load and a bad style keeps valid fields",
+    "blocked storage (read and write) keeps preferences usable in memory",
+    "blocked storage (read only) keeps preferences usable in memory",
+    "blocked storage (write only) keeps preferences usable in memory",
+    "system snapshots keep their own sources, missing values, failures and installation state in both styles",
+    "common settings keep draft paths and addresses independent of the applied engine"
+  ],
+  "ux17.spec.ts": [
+    "UX17 repaint has transactional sizing and submits exact strength after changing styles and results",
+    "UX17 engine boundaries apply without clamping existing denoise",
+    "UX17 mask editor, saved selection and blend controls preserve independent pixel limits",
+    "UX17 structure and reference preserve native units and guard thresholds",
+    "UX17 FLUX text generation keeps the Schnell step limits",
+    "UX17 FLUX VAE source, denoise and resize retain the fixed composition",
+    "UX17 Krea workflow sizes, component gate, draft and random seed stay separate from FLUX"
+  ],
+  "ux19.spec.ts": [
+    "each gallery layout supports keyboard restore with confirmation and no dispatch",
+    "asset layout persists separately and switching appearance preserves unsaved metadata",
+    "a partially saved job opens the requested output even from the gallery",
+    "system summary links move focus to three different sections",
+    "model picker retains a query across style switches and closes on the equivalent control",
+    "only complete reports allow a healthy verdict and partial category readings keep their last reliable value",
+    "a three-way comparison highlights known differences only on the relevant images"
+  ],
+  "ux20.spec.ts": [
+    "UX20 prototype v2",
+    "UX20 prototype v3",
+    "UX20 garden to sunset through two submissions, comparison and restore",
+    "UX20 inpaint keeps source and mask in both explicit submissions",
+    "UX20 desktop repaint",
+    "UX20 desktop inpaint",
+    "UX20 desktop control",
+    "UX20 desktop style",
+    "UX20 desktop character",
+    "UX20 desktop flux",
+    "UX20 desktop pvc",
+    "UX20 desktop vae",
+    "UX20 desktop krea2",
+    "UX20 desktop recipe",
+    "UX20 desktop pixel",
+    "UX20 desktop single"
+  ],
+  "workspace-ux14.spec.ts": [
+    "UX14 desktop matrix across eight workspaces with the same fixture",
+    "UX14 two explicit image submissions keep the same draft through import, comparison and restoration",
+    "UX14 the mask selection and unsaved paint survive both styles",
+    "UX14 collapsed editors expose field errors and pending requests in both styles",
+    "UX14 empty and failed drawer reads keep keyboard access and restore focus"
+  ]
+}
