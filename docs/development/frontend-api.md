@@ -70,6 +70,16 @@ E05 的 `measurements.continuous_resources` 為選填的新任務觀察欄位。
 
 工作台寬度在 1000px 以下改為單欄。架構選單與 FLUX 模式列隨內容排列，欄位留白由同一條窄視窗規則控制。作品庫頁尾依可用寬度換行，詳情在 600px 以下使用可增高的標題列。390px 及 768px 是桌面瀏覽器的窄視窗驗收寬度。 [O04 驗收](../history/changelog.md#o04)
 
+<a id="ui-style"></a>
+
+### 介面風格、主題與創作方式
+
+頂欄主題按鈕旁與「設定 → 外觀與語言」共用[介面風格切換](../../frontend/src/UiStyleSwitch.vue)。根元素的 `data-ui` 反映簡潔（`essential`）或完整（`advanced`）模式，`data-theme` 反映深淺主題。切換風格不導覽、不重建工作區，也不改變創作方式。現階段風格差異涵蓋共用頁首、背景與裝置資訊排列，各工作區的功能配置見 [UX05–UX13](../planning/roadmap.md#ux05)。
+
+[顯示偏好](../../frontend/src/studioPreferences.ts)沿用瀏覽器的 `atelier-display-preferences-v2`，新增 `uiStyle`。原有的 `advanced` 布林值只控制 Checkpoint 進階設定的展開狀態。讀取時優先沿用已選風格，沒有風格欄位的有效 v2、舊版 `atelier-studio-display-v1` 展開偏好，或只有有效創作方式的舊瀏覽器採完整模式。新使用者預設簡潔模式，首次記住創作方式時一併保存這個預設，避免下次誤判為升級。
+
+損壞或版本不明的顯示資料會提示並回到預設，讀取時不覆寫原值。若僅風格值無法辨識，仍沿用有效的主題、排版和展開設定。瀏覽器拒絕讀寫時會顯示提示，仍可在目前頁面調整。「重設顯示偏好」恢復簡潔模式、深色主題、模型清單、作品固定排版與收合狀態，保留創作方式、草稿和待確認請求。
+
 創作頁上方提供「簡易創作／進階工作台」。首次點主要導覽的「創作」預設進入簡易模式，之後以瀏覽器 `atelier-creation-mode-v1` 記住所選模式；明確工作台網址、模型／素材帶入及作品還原仍導向指定流程。儲存不可用時只在本次頁面記住偏好。
 
 簡易模式依配方清冊顯示模型與任務，包含 Animagine 4.0 Opt、Pony V6 XL、FLUX.1 Schnell、Krea 2，以及「套用像素風格 LoRA」「參考一張圖片的畫風」。每個配方 ID 顯示最高版本。模型依 manifest 的登記 SHA256／架構匹配，FLUX 與 Krea 2 分別核對各自的元件清單。Checkpoint 取樣參數取自模型 profile，FLUX 起始配方使用 512²／4 steps／FP8／CPU，Krea 2 沿用專用工作流程的尺寸及參數。附有原圖的範例記錄該次設定與觀察。 [配方與畫風任務驗收](../validation/simple-recipes-20261030.md)

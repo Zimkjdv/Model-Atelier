@@ -59,6 +59,9 @@
   font-size: 14px;
   line-height: 1.55;
 }
+:root.theme-change #app * {
+  transition: none !important;
+}
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #eceef3;
@@ -106,6 +109,15 @@ html {
     radial-gradient(ellipse 1060px 480px at 34% 0%, var(--bg-glow), var(--bg) 92%), var(--bg);
   color: var(--ink);
   min-height: 100dvh;
+}
+:root[data-ui='essential'] #app .atelier-shell {
+  background: var(--bg);
+  --lift: 0 0 transparent;
+  --panel-edge: inset 0 0 transparent;
+}
+#app .atelier-shell .preference-error {
+  margin: 8px 12px;
+  padding: 8px 12px;
 }
 #app .atelier-shell .app-topbar {
   grid-column: 1/-1;
@@ -188,6 +200,19 @@ html {
   text-overflow: ellipsis;
   color: var(--ink3);
   font-size: 12px;
+}
+@media (min-width: 1001px) {
+  :root[data-ui='essential'] #app .atelier-shell .connection-status:has(.device-name:not(:empty)) {
+    display: grid;
+    grid-template-columns: 7px minmax(80px, 1fr);
+    row-gap: 0;
+  }
+  :root[data-ui='essential'] #app .atelier-shell .device-name {
+    grid-column: 2;
+  }
+  :root[data-ui='advanced'] .device-name:not(:empty)::before {
+    content: '· ';
+  }
 }
 #app .atelier-shell .dot {
   width: 7px;
@@ -292,6 +317,11 @@ html {
     --rail-width: 72px;
     --editor-width: 340px;
   }
+  #app .atelier-shell .brand {
+    font-size: 17px;
+  }
+}
+@media (max-width: 1320px) {
   #app .atelier-shell .app-topbar {
     padding: 0 16px;
     gap: 12px;
@@ -301,9 +331,6 @@ html {
   }
   #app .atelier-shell .top-tools {
     gap: 6px;
-  }
-  #app .atelier-shell .brand {
-    font-size: 17px;
   }
 }
 @media (max-width: 1000px) {
@@ -354,27 +381,13 @@ html {
     height: 100dvh;
   }
 }
-@media (max-width: 350px) {
+@media (max-width: 520px) {
   #app .atelier-shell .top-tools .connection-status {
-    flex-basis: 100%;
+    flex: 1 0 calc(100% - 84px);
   }
   #app .atelier-shell .top-tools .device-name:not(:empty) {
     max-width: 100%;
     white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-@media (min-width: 351px) and (max-width: 520px) {
-  #app .atelier-shell .top-tools .connection-status:has(.device-name:not(:empty)) {
-    display: grid;
-    grid-template-columns: 7px minmax(0, 1fr);
-    flex: 1 0 94px;
-    gap: 0 8px;
-    white-space: normal;
-  }
-  #app .atelier-shell .top-tools .device-name:not(:empty) {
-    grid-column: 1/-1;
-    max-width: 100%;
     overflow-wrap: anywhere;
   }
 }
@@ -1438,6 +1451,12 @@ html {
 }
 #app .atelier-shell .appearance-option:first-child {
   padding-top: 0;
+}
+@media (max-width: 520px) {
+  #app .atelier-shell .appearance-option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
 }
 #app .atelier-shell .appearance-option dt {
   color: var(--ink);
@@ -4460,6 +4479,7 @@ html {
 #app
   .atelier-shell
   :is(
+    .ui-style-switch,
     .page-tabs:not(.vertical),
     .purpose-tabs,
     .gallery-browser-tools .view-switch,
@@ -4480,6 +4500,7 @@ html {
 #app
   .atelier-shell
   :is(
+    .ui-style-switch,
     .page-tabs:not(.vertical),
     .purpose-tabs,
     .gallery-browser-tools .view-switch,
@@ -4504,6 +4525,7 @@ html {
 #app
   .atelier-shell
   :is(
+    .ui-style-switch,
     .page-tabs:not(.vertical),
     .purpose-tabs,
     .gallery-browser-tools .view-switch,
@@ -4518,9 +4540,35 @@ html {
     inset 0 0 0 1px var(--accent-line),
     0 1px 3px #0001;
 }
-#app .atelier-shell :is(.page-tabs, .purpose-tabs, .view-switch, .training-tabs) button:hover {
+#app
+  .atelier-shell
+  :is(.ui-style-switch, .page-tabs, .purpose-tabs, .view-switch, .training-tabs)
+  button:hover {
   background: var(--raised);
   color: var(--ink);
+}
+#app .atelier-shell .ui-style-switch[role='group'] {
+  flex: none;
+  flex-wrap: nowrap;
+  padding: 3px;
+  white-space: nowrap;
+}
+#app .atelier-shell .ui-style-switch[role='group'] button {
+  padding-inline: 9px;
+  gap: 5px;
+}
+#app
+  .atelier-shell
+  :is(.top-tools, .appearance-value)
+  .ui-style-switch[role='group']
+  button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--asoft);
+}
+@media (max-width: 1140px) {
+  #app .atelier-shell .ui-style-switch .ui-icon {
+    display: none;
+  }
 }
 #app .atelier-shell .training-tabs button[aria-pressed] {
   min-height: 46px;
@@ -5224,6 +5272,12 @@ html {
 }
 
 /* Page navigation and common controls. */
+:root[data-ui='essential'] #app .atelier-shell .page-intro > div:has(.page-mark) {
+  padding-inline-start: 0;
+}
+:root[data-ui='essential'] #app .atelier-shell .page-mark {
+  display: none;
+}
 #app .atelier-shell .page-intro > div:has(.page-mark) {
   position: relative;
   padding-inline-start: 66px;

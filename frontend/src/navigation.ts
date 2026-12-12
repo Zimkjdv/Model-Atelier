@@ -1,4 +1,6 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { isMode, useStudioPreferences, type Mode } from './studioPreferences'
+export type { Mode } from './studioPreferences'
 
 export const pages = [
   '創作工作台',
@@ -11,7 +13,6 @@ export const pages = [
   '設定',
 ] as const
 export type Page = (typeof pages)[number]
-export type Mode = 'simple' | 'checkpoint' | 'flux' | 'krea2' | 'inpaint' | 'control' | 'reference'
 type Route = { page: Page; mode: Mode; job: string; comparison?: boolean }
 const paths: Record<Page, string> = {
   創作工作台: 'studio',
@@ -23,7 +24,6 @@ const paths: Record<Page, string> = {
   參考素材: 'assets',
   訓練工作區: 'training',
 }
-const modes: Mode[] = ['simple', 'checkpoint', 'flux', 'krea2', 'inpaint', 'control', 'reference']
 const fallback: Route = { page: '系統資訊', mode: 'checkpoint', job: '' }
 export function routeHash(route: Route): string {
   return (
@@ -42,7 +42,7 @@ export function parseRoute(hash: string): { route: Route; invalid: boolean } {
     !match ||
     !page ||
     (page === '創作工作台'
-      ? !modes.includes(match[2] as Mode) || !!match[3]
+      ? !isMode(match[2]) || !!match[3]
       : page === '作品庫'
         ? !!match[2] && match[2] !== 'compare'
         : !!match[2]) ||
@@ -64,24 +64,9 @@ export function parseRoute(hash: string): { route: Route; invalid: boolean } {
 
 /** URL contains navigation only, never forms, credentials or submission actions. */
 export function useNavigation(canLeave: () => boolean) {
-  const preferenceKey = 'atelier-creation-mode-v1'
-  let preferred: Mode = 'simple'
-  try {
-    const saved = localStorage.getItem(preferenceKey)
-    if (modes.includes(saved as Mode)) preferred = saved as Mode
-  } catch {
-    /* Keep the preference in memory when browser storage is unavailable. */
-  }
+  const { preferredMode, rememberMode } = useStudioPreferences()
   const initial = parseRoute(window.location.hash)
-  function remember(mode: Mode) {
-    preferred = mode
-    try {
-      localStorage.setItem(preferenceKey, mode)
-    } catch {
-      /* Session preference still works. */
-    }
-  }
-  if (initial.route.page === '創作工作台') remember(initial.route.mode)
+  if (initial.route.page === '創作工作台') rememberMode(initial.route.mode)
   const route = ref(initial.route),
     notice = ref(initial.invalid ? '無法辨識此網址，已顯示系統資訊。' : '')
   const page = computed(() => route.value.page),
@@ -106,7 +91,7 @@ export function useNavigation(canLeave: () => boolean) {
     route.value = next
     if (next.page === '創作工作台') {
       studioMode.value = next.mode
-      remember(next.mode)
+      rememberMode(next.mode)
     }
     committed = routeHash(next)
     void focusMain()
@@ -114,7 +99,7 @@ export function useNavigation(canLeave: () => boolean) {
   function navigate(next: Page, mode?: Mode, job = '', comparison = false): boolean {
     const target = {
       page: next,
-      mode: mode ?? (next === '創作工作台' ? preferred : studioMode.value),
+      mode: mode ?? (next === '創作工作台' ? preferredMode.value : studioMode.value),
       job: next === '作品庫' ? job : '',
       comparison,
     }

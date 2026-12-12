@@ -16,6 +16,7 @@ import type { EngineReport } from './environmentTypes'
 import SystemWorkspace from './SystemWorkspace.vue'
 import PageTabs from './PageTabs.vue'
 import UiIcon from './UiIcon.vue'
+import UiStyleSwitch from './UiStyleSwitch.vue'
 import TaskDrawer from './TaskDrawer.vue'
 import { generationFamily, generationNavigation } from './generationNavigation'
 import type { Job } from './jobEvents'
@@ -43,7 +44,7 @@ const engineDevice = computed(() => {
   const device = engine.value.diagnostics?.devices?.[0]
   const name = device?.name || engine.value.stats?.devices[0]?.name
   const memory = device?.vram.total || engine.value.stats?.devices[0]?.vram_total
-  return name ? ` · ${name}${memory ? ' ' + Math.round(memory / 1024 ** 3) + ' GB' : ''}` : ''
+  return name ? `${name}${memory ? ' ' + Math.round(memory / 1024 ** 3) + ' GB' : ''}` : ''
 })
 const artworkNotesDirty = ref(false)
 const trainingDirty = ref(false)
@@ -284,9 +285,18 @@ const theme = computed({
   set: (value: 'dark' | 'light') => display.set('theme', value),
 })
 watch(
-  theme,
-  (value) => {
-    document.documentElement.dataset.theme = value
+  [theme, () => display.value.uiStyle],
+  ([nextTheme, uiStyle], [previousTheme]) => {
+    const root = document.documentElement
+    const switchingTheme = previousTheme && previousTheme !== nextTheme
+    if (switchingTheme) root.classList.add('theme-change')
+    root.dataset.theme = nextTheme
+    root.dataset.ui = uiStyle
+    if (switchingTheme) {
+      // Apply text and surface colors together before restoring hover transitions.
+      void root.offsetHeight
+      root.classList.remove('theme-change')
+    }
   },
   { immediate: true },
 )
@@ -433,6 +443,7 @@ async function testConnection() {
           v-model:open="drawerOpen"
           @locate="locateJob"
           @gallery="openJobGallery" />
+        <UiStyleSwitch compact />
         <button
           type="button"
           class="icon-action"
@@ -456,7 +467,10 @@ async function testConnection() {
       ></aside
     >
     <main id="main-content" tabindex="-1"
-      ><section
+      ><p v-if="display.error.value" class="notice warning preference-error" role="status">{{
+        display.error.value
+      }}</p>
+      <section
         class="content"
         :class="{
           'studio-content': page === '創作工作台',
@@ -477,7 +491,6 @@ async function testConnection() {
             : undefined
         "
       >
-        <p v-if="display.error.value" class="notice" role="status">{{ display.error.value }}</p>
         <p v-if="routeNotice" class="notice" role="status">{{ routeNotice }}</p>
         <template v-if="page === '創作工作台' && studioMode !== 'simple'"
           ><div class="studio-navigation"
@@ -686,8 +699,11 @@ async function testConnection() {
                 class="panel appearance-panel"
                 ><div class="appearance-heading"
                   ><h2><UiIcon name="palette" :size="20" />外觀與語言</h2
-                  ><span class="chip">{{ theme === 'dark' ? '目前預設' : '淺色' }}</span></div
+                  ><span class="chip">此瀏覽器</span></div
                 ><dl class="appearance-options"
+                  ><div class="appearance-option"
+                    ><dt>介面風格<small>調整全站資訊密度，保留目前的創作方式與主題。</small></dt>
+                    <dd class="appearance-value"><UiStyleSwitch /></dd></div
                   ><div class="appearance-option"
                     ><dt
                       ><label for="appearance-theme">外觀</label
@@ -720,7 +736,7 @@ async function testConnection() {
                     ></div
                   ></dl
                 ><p class="appearance-note"
-                  >深色與淺色偏好保存在此瀏覽器。介面語言目前僅提供繁體中文。</p
+                  >重設後會套用簡潔模式與深色主題，恢復預設排版並收合設定區。草稿與待確認請求會保留。</p
                 >
                 <button type="button" class="secondary" @click="resetDisplay"
                   ><UiIcon name="refresh" :size="16" />重設顯示偏好</button

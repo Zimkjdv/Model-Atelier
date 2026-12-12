@@ -434,7 +434,8 @@ test('display preferences survive reload and reset without touching drafts or pe
   const pendingKey = 'atelier-pending-submission'
   const pending =
     '{"request_id":"00000000-0000-4000-8000-000000000001","seed":"18446744073709551615"}'
-  await page.goto('/#/system')
+  // Seed the previous release's storage before this build opens its first workflow.
+  await page.goto('/qa/state')
   await page.evaluate(
     ({ legacyKey, pendingKey, pending }) => {
       localStorage.setItem(legacyKey, JSON.stringify({ advanced: true, references: false }))
@@ -444,6 +445,7 @@ test('display preferences survive reload and reset without touching drafts or pe
   )
   await page.goto('/#/studio/checkpoint')
   await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-ui', 'advanced')
   await expect(page.locator('#seed').locator('xpath=ancestor::details[1]')).toHaveAttribute(
     'open',
     '',
@@ -452,9 +454,12 @@ test('display preferences survive reload and reset without touching drafts or pe
   await nav.getByRole('button', { name: '模型庫' }).click()
   const models = page.getByRole('group', { name: '模型排版' })
   await models.getByRole('button', { name: '卡片' }).click()
+  await page.getByRole('button', { name: '簡潔模式' }).click()
+  await expect(models.getByRole('button', { name: '卡片' })).toHaveAttribute('aria-pressed', 'true')
   await nav.getByRole('button', { name: '作品庫' }).click()
   const artworks = page.getByRole('group', { name: '作品排版' })
   await artworks.getByRole('button', { name: '瀑布流' }).click()
+  await page.getByRole('button', { name: '完整模式' }).click()
   await page.reload()
   await expect(artworks.getByRole('button', { name: '瀑布流' })).toHaveAttribute(
     'aria-pressed',
@@ -462,10 +467,27 @@ test('display preferences survive reload and reset without touching drafts or pe
   )
   await nav.getByRole('button', { name: '模型庫' }).click()
   await expect(models.getByRole('button', { name: '卡片' })).toHaveAttribute('aria-pressed', 'true')
+  await nav.getByRole('button', { name: '創作工作台' }).click()
+  await page.locator('#draft-prompt').fill('keep this draft')
+  await page.locator('.studio-advanced > summary').click()
+  await expect(page.locator('#seed')).toBeVisible()
+  await page.locator('#seed').fill('18446744073709551615')
+  await page.locator('.studio-advanced summary').filter({ hasText: '參考素材' }).click()
+  const references = page.locator('details:has(> .reference-list)')
+  await page.getByRole('button', { name: '簡潔模式' }).click()
+  await expect(references).toHaveJSProperty('open', true)
+  await expect(page.locator('#seed')).toHaveValue('18446744073709551615')
+  await page.getByRole('button', { name: '完整模式' }).click()
   await nav.getByRole('button', { name: '設定' }).click()
   await page.getByRole('tab', { name: '外觀與語言' }).click()
   await page.getByRole('button', { name: '重設顯示偏好' }).click()
   await expect(page.getByText('已恢復預設排版與區塊展開狀態。')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-ui', 'essential')
+  await nav.getByRole('button', { name: '創作工作台' }).click()
+  await expect(page.locator('#draft-prompt')).toHaveValue('keep this draft')
+  await expect(page.locator('#seed')).toHaveValue('18446744073709551615')
+  await expect(references).toHaveJSProperty('open', false)
+  await expect(page.locator('details:has(> .seed-field)')).toHaveJSProperty('open', false)
   await nav.getByRole('button', { name: '模型庫' }).click()
   await expect(models.getByRole('button', { name: '清單' })).toHaveAttribute('aria-pressed', 'true')
   await nav.getByRole('button', { name: '作品庫' }).click()
@@ -582,18 +604,20 @@ test('appearance persists and resets without replacing the other display prefere
   )
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveAttribute('data-ui', 'advanced')
   await page.getByRole('button', { name: '切換至淺色' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('atelier-display-preferences-v2')!)),
-  ).toEqual({ ...original, theme: 'light' })
+  ).toEqual({ ...original, theme: 'light', uiStyle: 'advanced' })
   await page.getByRole('tab', { name: '外觀與語言' }).click()
   await expect(page.locator('#appearance-theme')).toHaveValue('light')
   await page.getByRole('button', { name: '重設顯示偏好' }).click()
   await expect(page.locator('#appearance-theme')).toHaveValue('dark')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveAttribute('data-ui', 'essential')
   expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
 })
 test('recipe choices, status cards and their disclosures remain accessible in light mode', async ({
