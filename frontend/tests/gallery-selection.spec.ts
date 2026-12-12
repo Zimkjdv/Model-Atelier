@@ -231,10 +231,12 @@ test('list preference and layout switches retain filters, page, selection and li
 }, info) => {
   await page.goto('/#/settings')
   await page.getByRole('tab', { name: '外觀與語言' }).click()
-  await page.locator('#appearance-layout').selectOption('list')
+  await page.locator('#appearance-layout').getByRole('button', { name: '清單' }).click()
   await page.reload()
   await page.getByRole('tab', { name: '外觀與語言' }).click()
-  await expect(page.locator('#appearance-layout')).toHaveValue('list')
+  await expect(
+    page.locator('#appearance-layout').getByRole('button', { name: '清單' }),
+  ).toHaveAttribute('aria-pressed', 'true')
   const records = await seed(page, request)
   const cards = page.locator('.artwork-card')
   const layout = page.getByRole('group', { name: '作品排版' })
@@ -304,7 +306,9 @@ test('list preference and layout switches retain filters, page, selection and li
   await layout.getByRole('button', { name: '瀑布流' }).click()
   await page.goto('/#/settings')
   await page.getByRole('tab', { name: '外觀與語言' }).click()
-  await expect(page.locator('#appearance-layout')).toHaveValue('masonry')
+  await expect(
+    page.locator('#appearance-layout').getByRole('button', { name: '瀑布流' }),
+  ).toHaveAttribute('aria-pressed', 'true')
 })
 for (const style of ['簡潔模式', '完整模式'])
   test(

@@ -5,7 +5,12 @@ import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { fluxImageId } from './fluxExtensions'
 import UiIcon from './UiIcon.vue'
-import UiStyleSwitch from './UiStyleSwitch.vue'
+import DialogAppearance from './DialogAppearance.vue'
+import LibraryLayout from './LibraryLayout.vue'
+import { vMasonry } from './masonry'
+import { useStudioPreferences } from './studioPreferences'
+const display = useStudioPreferences()
+const layout = computed(() => display.value.assets)
 const emit = defineEmits<{
   use: [id: string, purpose: string]
   dirty: [value: boolean]
@@ -383,6 +388,17 @@ onMounted(() => {
         >{{ purposes[value] }}</button
       >
     </div>
+    <LibraryLayout library="assets" />
+    <div class="asset-scope"
+      ><button
+        class="secondary"
+        :disabled="busy || editing !== null"
+        @click="archived = !archived"
+        >{{ archived ? '查看使用中素材' : '查看已封存' }}</button
+      ><button class="secondary" :disabled="busy || editing !== null" @click="load()"
+        >重新整理</button
+      ></div
+    >
   </div>
   <article v-if="!visible.length" class="panel placeholder"
     ><WorkspaceIllustration kind="library" /><h2>{{
@@ -412,11 +428,15 @@ onMounted(() => {
       >上傳素材</button
     ></article
   >
-  <div class="asset-grid"
+  <div
+    class="asset-grid"
+    v-masonry="layout === 'masonry'"
+    :class="{ masonry: layout === 'masonry', 'asset-list': layout === 'list' }"
     ><article v-for="item in visible" :key="item.id" class="panel asset-card"
       ><button
         class="asset-cover"
         :data-asset-cover="item.id"
+        :style="layout === 'masonry' ? { aspectRatio: item.width + '/' + item.height } : undefined"
         :aria-label="'查看素材 ' + item.title"
         :disabled="busy || editing !== null"
         @click="openAsset(item, $event)"
@@ -521,13 +541,6 @@ onMounted(() => {
             label
           }}</option></select
         ></label
-      ><button
-        class="secondary"
-        :disabled="busy || editing !== null"
-        @click="archived = !archived"
-        >{{ archived ? '查看使用中素材' : '查看已封存' }}</button
-      ><button class="secondary" :disabled="busy || editing !== null" @click="load()"
-        >重新整理</button
       ></div
     >
     <details class="panel"
@@ -564,7 +577,7 @@ onMounted(() => {
       <div class="asset-detail-heading"
         ><h2 id="asset-detail-title">{{ selected.title }}</h2
         ><div class="asset-detail-tools"
-          ><UiStyleSwitch compact /><button
+          ><DialogAppearance /><button
             class="secondary"
             :disabled="busy || checking || editing !== null"
             @click="update(selected, !selected.archived)"

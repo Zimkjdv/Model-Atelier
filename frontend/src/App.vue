@@ -19,6 +19,7 @@ import type { EngineReport } from './environmentTypes'
 import SystemWorkspace from './SystemWorkspace.vue'
 import PageTabs from './PageTabs.vue'
 import UiIcon from './UiIcon.vue'
+import LibraryLayout from './LibraryLayout.vue'
 import UiStyleSwitch from './UiStyleSwitch.vue'
 import TaskDrawer from './TaskDrawer.vue'
 import { generationFamily, generationNavigation } from './generationNavigation'
@@ -89,14 +90,14 @@ function locateJob(job: Job) {
   generationTarget.value = { job }
 }
 const artworkTarget = ref<string>()
-provide(openResultArtwork, (jobId, artworkId) => {
-  if (navigate('作品庫', studioMode.value, jobId)) artworkTarget.value = artworkId
-})
+provide(openResultArtwork, openJobGallery)
 watch(page, (value) => {
   if (value !== '作品庫') artworkTarget.value = undefined
 })
-function openJobGallery(id: string) {
-  if (navigate('作品庫', studioMode.value, id)) taskDrawer.value?.close(false)
+function openJobGallery(id: string, artworkId?: string) {
+  if (!navigate('作品庫', studioMode.value, id)) return
+  artworkTarget.value = artworkId
+  taskDrawer.value?.close(false)
 }
 const systemStale = ref(false),
   savedUrl = ref('')
@@ -910,27 +911,12 @@ async function testConnection() {
                       ></dd
                     ></div
                   ><div class="appearance-option"
-                    ><dt
-                      ><label for="appearance-layout">作品庫預設排版</label>
-                      <small>與作品庫的排版選擇同步。</small></dt
-                    >
+                    ><dt><span>作品庫預設排版</span> <small>與作品庫的排版選擇同步。</small></dt>
                     <dd class="appearance-value"
-                      ><select
+                      ><LibraryLayout
                         id="appearance-layout"
-                        :value="display.value.artworks"
-                        @change="
-                          display.set(
-                            'artworks',
-                            ($event.target as HTMLSelectElement)
-                              .value as typeof display.value.artworks,
-                          )
-                        "
-                      >
-                        <option value="fixed">固定</option
-                        ><option value="masonry">瀑布流</option
-                        ><option value="list">清單</option>
-                      </select></dd
-                    ></div
+                        tabindex="-1"
+                        library="artworks" /></dd></div
                   ><div class="appearance-option"
                     ><dt
                       ><label for="appearance-language">介面語言</label
@@ -1007,6 +993,7 @@ async function testConnection() {
           v-else-if="page === '作品庫'"
           :job-id="galleryJob"
           :artwork-id="artworkTarget"
+          @opened="artworkTarget = undefined"
           :comparing="galleryComparison"
           @compare="navigate('作品庫', studioMode, galleryJob, $event)"
           @studio="navigate('創作工作台')"

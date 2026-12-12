@@ -372,6 +372,7 @@ onUnmounted(() => {
           {{ reviewSummary.otherIssues }}
           項保留圖或資料集層級阻擋；請至「匯出資料包」查看完整缺項。</p
         >
+        <div id="review-filters"></div>
         <div class="training-review-grid">
           <TrainingReviewNavigator
             :key="current.id"

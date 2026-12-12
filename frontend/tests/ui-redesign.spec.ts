@@ -107,7 +107,9 @@ test('system tabs, real capacity, keyboard focus and retained storage actions', 
   page,
 }) => {
   await page.goto('/#/system')
-  await expect(page.getByRole('status').filter({ hasText: '整體正常' })).toBeVisible()
+  await expect(page.locator('.system-verdict')).toContainText('資料待確認')
+  await expect(page.locator('.system-verdict')).toContainText('1 項尚未檢查')
+  await expect(page.locator('.system-verdict')).not.toContainText('整體正常')
   await page.getByRole('tab', { name: '主機與引擎', exact: true }).click()
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('tab', { name: '儲存與目錄', exact: true })).toBeFocused()
@@ -613,7 +615,7 @@ test('appearance persists and resets without replacing the other display prefere
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('atelier-display-preferences-v2')!)),
-  ).toEqual({ ...original, theme: 'light', uiStyle: 'advanced' })
+  ).toEqual({ ...original, theme: 'light', uiStyle: 'advanced', assets: 'fixed' })
   await page.getByRole('tab', { name: '外觀與語言' }).click()
   await expect(page.locator('#appearance-theme')).toHaveValue('light')
   await page.getByRole('button', { name: '重設顯示偏好' }).click()

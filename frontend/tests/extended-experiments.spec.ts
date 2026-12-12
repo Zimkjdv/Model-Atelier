@@ -257,6 +257,8 @@ test('quick comparison labels A and B and keeps missing values separate from kno
   await expect(cells('提交時版本')).toHaveText(['fixture-v03', '未知／未設定'])
   await expect(region.locator('.footnote')).toContainText('Seed')
   await expect(region.locator('.footnote')).not.toContainText('CFG')
+  await expect(region.locator('.image-differences')).toHaveText([/Steps · 12/, /Steps · 16/])
+  await expect(region.locator('.image-differences span').filter({ hasText: 'CFG' })).toHaveCount(0)
   for (const [width, style] of [
     [1440, '簡潔模式'],
     [390, '完整模式'],
@@ -273,5 +275,10 @@ test('quick comparison labels A and B and keeps missing values separate from kno
   await page.getByRole('button', { name: '重新選擇作品' }).click()
   await dialog.getByRole('button', { name: '取消' }).click()
   await expect(region.locator('article img')).toHaveCount(2)
+  await region.getByRole('button', { name: '預覽及評分：' + items[1].title }).click()
+  await expect(page.locator('.artwork-dialog .preview-image img')).toHaveAttribute(
+    'src',
+    '/api/artworks/' + items[1].id + '/image',
+  )
   expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
 })

@@ -126,6 +126,53 @@ function nextIssue() {
 
 <template>
   <section class="review-navigation" aria-label="圖片與缺項導覽">
+    <Teleport defer to="#review-filters">
+      <div class="review-tools">
+        <fieldset :disabled="busy" class="filters">
+          <legend>篩選圖片</legend>
+          <label
+            >搜尋圖片<input v-model="search" placeholder="圖片 ID、檔名或原作群組" maxlength="1024"
+          /></label>
+          <label
+            >篩選圖片用途<select v-model="split" aria-label="篩選圖片用途"
+              ><option value="">全部用途</option
+              ><option value="train">訓練候選</option
+              ><option value="validation">開發評估</option
+              ><option value="test">最終評估</option
+              ><option value="excluded">排除</option></select
+            ></label
+          >
+          <label
+            >缺項篩選<select v-model="code" aria-label="缺項篩選"
+              ><option value="">全部圖片</option
+              ><option value="__blocking">有阻擋缺項</option
+              ><option value="__warnings">有提醒</option
+              ><option v-for="value in codes" :key="value" :value="value">{{
+                trainingIssue[value] || value
+              }}</option></select
+            ></label
+          >
+        </fieldset>
+        <label class="pending-filter"
+          ><input type="checkbox" v-model="onlyPending" :disabled="busy" />只顯示待補項目</label
+        >
+        <button
+          class="secondary next-blocker"
+          type="button"
+          :disabled="busy || !blockingImages.length"
+          @click="nextIssue"
+          >下一張有阻擋缺項</button
+        >
+
+        <button class="secondary" type="button" :disabled="busy" @click="clear"
+          >清除圖片篩選</button
+        >
+      </div>
+      <p role="status"
+        >篩選結果 {{ filtered.length }} / {{ images.length }} 張 · 有阻擋缺項
+        {{ blockingImages.length }} 張</p
+      >
+    </Teleport>
     <div class="image-choices"
       ><button
         v-for="row in visible"
@@ -162,21 +209,11 @@ function nextIssue() {
         ></button
       ></div
     >
-    <label class="pending-filter"
-      ><input type="checkbox" v-model="onlyPending" :disabled="busy" />只顯示待補項目</label
-    >
-    <button
-      class="secondary next-blocker"
-      type="button"
-      :disabled="busy || !blockingImages.length"
-      @click="nextIssue"
-      >下一張有阻擋缺項</button
-    >
     <p v-if="onlyPending && !filtered.length" class="footnote">{{
       report ? '目前篩選下沒有待補圖片。' : '尚未取得檢查結果。'
     }}</p>
     <details class="review-navigation-details" :open="display.value.uiStyle === 'advanced'"
-      ><summary>圖片篩選與完整缺項</summary> <h3>圖片與缺項導覽</h3
+      ><summary>篩選結果與完整缺項</summary> <h3>圖片與缺項導覽</h3
       ><div class="review-progress"
         ><span
           >已保存訓練候選 {{ candidateCount }} 張 · 待處理
@@ -187,40 +224,6 @@ function nextIssue() {
         >缺項依已保存修訂 {{ revision }} 的後端檢查；{{
           dirty ? '目前編輯尚未保存，缺項不會隨輸入消失。' : '來源變更後仍需重新檢查。'
         }}篩選與定位不更改標註。</p
-      >
-      <fieldset :disabled="busy" class="filters">
-        <legend>篩選圖片</legend>
-        <label
-          >搜尋圖片<input v-model="search" placeholder="圖片 ID、檔名或原作群組" maxlength="1024"
-        /></label>
-        <label
-          >篩選圖片用途<select v-model="split" aria-label="篩選圖片用途"
-            ><option value="">全部用途</option
-            ><option value="train">訓練候選</option
-            ><option value="validation">開發評估</option
-            ><option value="test">最終評估</option
-            ><option value="excluded">排除</option></select
-          ></label
-        >
-        <label
-          >缺項篩選<select v-model="code" aria-label="缺項篩選"
-            ><option value="">全部圖片</option
-            ><option value="__blocking">有阻擋缺項</option
-            ><option value="__warnings">有提醒</option
-            ><option v-for="value in codes" :key="value" :value="value">{{
-              trainingIssue[value] || value
-            }}</option></select
-          ></label
-        >
-      </fieldset>
-      <div class="actions"
-        ><button class="secondary" type="button" :disabled="busy" @click="clear"
-          >清除圖片篩選</button
-        ></div
-      >
-      <p role="status"
-        >篩選結果 {{ filtered.length }} / {{ images.length }} 張 · 有阻擋缺項
-        {{ blockingImages.length }} 張</p
       >
       <p v-if="!filtered.length">沒有符合條件的圖片；可清除篩選。已選圖片與未保存編輯仍保留。</p>
       <p v-if="selected && !filteredIds.has(selected)" class="footnote"
@@ -291,9 +294,41 @@ function nextIssue() {
 </template>
 
 <style scoped>
+.review-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.review-tools .filters {
+  display: flex;
+  flex: 1 1 480px;
+  min-width: 0;
+  flex-wrap: wrap;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.review-tools .filters label {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.review-tools .filters legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.review-tools .pending-filter {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+}
+.review-tools .pending-filter input {
+  width: auto;
+}
+.review-tools button {
+  font-size: 13px;
+}
 .next-blocker {
-  width: 100%;
-  margin: 6px 0 12px;
   white-space: normal;
   overflow-wrap: anywhere;
 }

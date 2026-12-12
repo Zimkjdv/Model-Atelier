@@ -353,25 +353,26 @@ onMounted(() => {
             ><h2>{{ model.name }}</h2
             ><p class="model-description"
               >{{ model.notes?.trim() || '尚無簡述' }} · {{ fileSize(model.size_bytes) }}</p
-            ><p class="footnote"
-              >{{ architectureLabel(model.architecture)
-              }}{{
-                outputPresets(model.architecture || 'unknown').length
-                  ? ' · 寬高需為 ' +
-                    (model.architecture === 'flux' ? 16 : 8) +
-                    ' 的倍數；下列為尺寸預設示例'
-                  : ' · 尚無可用的尺寸預設，請核對登記架構'
-              }}</p
-            ><div class="model-size-chips"
-              ><span v-for="(size, i) in outputPresets(model.architecture || 'unknown')" :key="i"
-                >{{ ['1:1', '3:4', '4:3', '16:9'][i] }} · {{ size[0] }}×{{ size[1] }}</span
-              ></div
-            >
+            ><p class="footnote">{{ architectureLabel(model.architecture) }}</p>
             <details
               class="model-details"
               :open="editing === model.name || validationName === model.name"
-              ><summary>來源、授權與檔案資訊</summary
-              ><p
+              ><summary><span>來源、授權與檔案資訊</span> · 尺寸建議</summary>
+              <p class="footnote"
+                >{{ architectureLabel(model.architecture)
+                }}{{
+                  outputPresets(model.architecture || 'unknown').length
+                    ? ' · 寬高需為 ' +
+                      (model.architecture === 'flux' ? 16 : 8) +
+                      ' 的倍數；下列為尺寸預設示例'
+                    : ' · 尚無可用的尺寸預設，請核對登記架構'
+                }}</p
+              ><div class="model-size-chips"
+                ><span v-for="(size, i) in outputPresets(model.architecture || 'unknown')" :key="i"
+                  >{{ ['1:1', '3:4', '4:3', '16:9'][i] }} · {{ size[0] }}×{{ size[1] }}</span
+                ></div
+              >
+              <p
                 >模型版本：{{ model.version?.trim() || '未知'
                 }}<span v-if="model.version?.trim()" class="muted">（使用者登記）</span></p
               >

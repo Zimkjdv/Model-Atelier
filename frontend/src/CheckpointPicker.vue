@@ -15,6 +15,7 @@ import type { ListedModel } from './simpleCreation'
 import { modelKey, mark } from './modelMarks'
 import { coverUrl } from './modelCoverUrl'
 import { useStudioPreferences } from './studioPreferences'
+import DialogAppearance from './DialogAppearance.vue'
 import UiIcon from './UiIcon.vue'
 
 const props = defineProps<{
@@ -118,6 +119,8 @@ function open() {
 function close() {
   readProfile.cancel()
   dialog.value?.close()
+  if (opened.value && !compact.value)
+    void nextTick(() => document.getElementById(props.inputId)?.focus())
   opened.value = false
 }
 const canSelect = computed(
@@ -132,7 +135,7 @@ function confirm(withPreset: boolean) {
   emit('select', choice.value!.name, withPreset ? profile.value?.preset?.settings : undefined)
   close()
 }
-watch([() => props.engineUrl, () => props.current, () => props.models, compact], close)
+watch([() => props.engineUrl, () => props.current, () => props.models], close)
 onDeactivated(close)
 onUnmounted(readProfile.dispose)
 </script>
@@ -194,7 +197,9 @@ onUnmounted(readProfile.dispose)
     @cancel.prevent="close"
   >
     <header
-      ><h2>選擇模型</h2><button type="button" class="secondary" @click="close">取消</button></header
+      ><h2>選擇模型</h2><DialogAppearance /><button type="button" class="secondary" @click="close"
+        >取消</button
+      ></header
     >
     <StudioArchitecture embedded @leave="close" />
     <p class="footnote"

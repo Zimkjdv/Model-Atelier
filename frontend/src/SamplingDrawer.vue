@@ -7,7 +7,7 @@ import {
   type FieldLimits,
 } from './generationPreflight'
 import { useStudioPreferences } from './studioPreferences'
-import UiStyleSwitch from './UiStyleSwitch.vue'
+import DialogAppearance from './DialogAppearance.vue'
 import UiIcon from './UiIcon.vue'
 type Sampling = {
   width: number
@@ -73,8 +73,15 @@ function open() {
   void nextTick(() => drawer.value?.showModal())
 }
 function close() {
+  const container = drawer.value?.parentElement
   drawer.value?.close()
   editing.value = false
+  if (container && display.value.uiStyle === 'advanced')
+    void nextTick(() =>
+      container
+        .querySelector<HTMLElement>('.sampling-links button, .studio-advanced > summary')
+        ?.focus(),
+    )
 }
 function preventSubmit(event: KeyboardEvent) {
   if (event.target instanceof HTMLInputElement) event.preventDefault()
@@ -136,17 +143,7 @@ onDeactivated(close)
       <h2>取樣設定</h2>
       <button type="button" class="secondary" @click="close">取消</button>
     </header>
-    <div class="appearance">
-      <UiStyleSwitch compact />
-      <button
-        type="button"
-        class="secondary"
-        :aria-label="display.value.theme === 'dark' ? '切換至淺色' : '切換至深色'"
-        @click="display.set('theme', display.value.theme === 'dark' ? 'light' : 'dark')"
-      >
-        <UiIcon :name="display.value.theme === 'dark' ? 'sun' : 'moon'" :size="16" />
-      </button>
-    </div>
+    <DialogAppearance class="appearance" />
     <label
       >步數<input
         v-model.number="draft.steps"

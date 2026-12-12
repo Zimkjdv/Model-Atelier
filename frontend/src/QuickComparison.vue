@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
+import { inject, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import type { ComparisonArtwork } from './artworkComparison'
 import ArtworkComparison from './ArtworkComparison.vue'
+import { openResultArtwork } from './resultStage'
+import DialogAppearance from './DialogAppearance.vue'
 import UiIcon from './UiIcon.vue'
 const props = defineProps<{ active?: boolean }>()
 type Option = Pick<ComparisonArtwork, 'id' | 'title' | 'checkpoint'> & {
   thumbnail_available: boolean
   archived: boolean
 }
+const openArtwork = inject(openResultArtwork, null)
 const pair = ref<ComparisonArtwork[]>([])
 const draft = ref<ComparisonArtwork[]>([])
 const picker = ref<HTMLDialogElement>()
@@ -94,9 +97,19 @@ function open() {
         }}</button
       >
     </div>
-    <ArtworkComparison v-if="pair.length" :items="pair" quick @clear="pair = []" />
+    <ArtworkComparison
+      v-if="pair.length"
+      :items="pair"
+      quick
+      @inspect="(item) => openArtwork?.(item.job_id, item.id)"
+      @clear="pair = []"
+    />
     <dialog ref="picker" aria-label="選擇兩張作品" @cancel="cancel">
-      <header><h2>選擇兩張作品</h2><button class="secondary" @click="cancel">取消</button></header>
+      <header
+        ><h2>選擇兩張作品</h2><DialogAppearance /><button class="secondary" @click="cancel"
+          >取消</button
+        ></header
+      >
       <form @submit.prevent="read()">
         <input
           autofocus

@@ -2506,12 +2506,14 @@ html {
 #app .atelier-shell .gallery-inspect:hover {
   background: var(--raised);
 }
-#app .atelier-shell .artwork-grid.masonry {
+#app .atelier-shell .artwork-grid.masonry,
+#app .atelier-shell .asset-grid.masonry {
   grid-auto-rows: 8px;
   grid-auto-flow: row;
   gap: 16px;
 }
-#app .atelier-shell .artwork-grid.masonry .artwork-card {
+#app .atelier-shell .artwork-grid.masonry .artwork-card,
+#app .atelier-shell .asset-grid.masonry .asset-card {
   height: max-content;
   align-self: start;
 }
@@ -2832,7 +2834,10 @@ html {
   :is(.asset-browser-tools, .gallery-browser-tools, .model-browser-tools)
   .purpose-tabs,
 #app .atelier-shell .model-browser-tools .page-tabs,
-#app .atelier-shell :is(.gallery-browser-tools, .model-browser-tools) .view-switch {
+#app
+  .atelier-shell
+  :is(.gallery-browser-tools, .model-browser-tools, .asset-browser-tools, .appearance-value)
+  .view-switch {
   margin: 0;
 }
 #app .atelier-shell :is(.asset-browser-tools, .gallery-browser-tools) label {
@@ -2861,7 +2866,11 @@ html {
   align-items: center;
   gap: 4px;
 }
-#app .atelier-shell :is(.gallery-browser-tools, .model-browser-tools) .view-switch button {
+#app
+  .atelier-shell
+  :is(.gallery-browser-tools, .model-browser-tools, .asset-browser-tools, .appearance-value)
+  .view-switch
+  button {
   min-height: 38px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -2871,7 +2880,7 @@ html {
 }
 #app
   .atelier-shell
-  :is(.gallery-browser-tools, .model-browser-tools)
+  :is(.gallery-browser-tools, .model-browser-tools, .asset-browser-tools, .appearance-value)
   .view-switch
   button[aria-pressed='true'] {
   background: var(--asoft);
@@ -6524,7 +6533,7 @@ html {
   #app .atelier-shell .asset-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  #app .atelier-shell .artwork-dialog .preview-top-actions .ui-icon,
+  #app .atelier-shell .artwork-dialog .preview-top-actions > button .ui-icon,
   #app .atelier-shell .artwork-dialog .artwork-detail-tabs .ui-icon {
     display: none;
   }
@@ -7229,7 +7238,7 @@ html {
 }
 #app .atelier-shell .artwork-list .artwork-card {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 96px minmax(0, 1fr) repeat(4, auto);
   gap: 12px;
   padding: 10px 14px;
   align-items: center;
@@ -7370,7 +7379,11 @@ html {
   }
   #app .atelier-shell .artwork-list .gallery-overlay.quick-download {
     top: 132px;
-    left: 30px;
+    left: 10px;
+  }
+  #app .atelier-shell .artwork-list .gallery-overlay.quick-restore {
+    top: 132px;
+    left: 48px;
   }
   #app .atelier-shell .artwork-list .artwork-card {
     grid-template-rows: 70px minmax(74px, 1fr);
@@ -7478,4 +7491,90 @@ html {
 }
 .mask-status {
   overflow-wrap: anywhere;
+}
+
+#app .atelier-shell .gallery-overlay > span {
+  display: none;
+}
+@media (min-width: 1120px) {
+  #app .atelier-shell .artwork-list .gallery-overlay:is(.quick-restore, .quick-download) {
+    display: flex;
+    width: auto;
+    gap: 6px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  #app .atelier-shell .artwork-list .gallery-overlay > span {
+    display: inline;
+  }
+}
+#app .atelier-shell .gallery-overlay.quick-restore {
+  right: 92px;
+}
+#app .atelier-shell .restore-artwork {
+  max-width: min(460px, 94vw);
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell :is(.checkpoint-picker, .quick-compare dialog, .converter-dialog) > header,
+#app .atelier-shell .asset-scope,
+#app .atelier-shell .restore-artwork footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#app .atelier-shell .restore-artwork footer {
+  justify-content: flex-end;
+}
+#app .atelier-shell .asset-grid.masonry .asset-cover img {
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+#app .atelier-shell .asset-grid.asset-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+#app .atelier-shell .asset-list .asset-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto;
+  padding: 10px;
+  align-items: center;
+  row-gap: 6px;
+}
+#app .atelier-shell .asset-list .asset-card .asset-cover {
+  grid-row: 1/3;
+  border-radius: 7px;
+}
+#app .atelier-shell .asset-list .asset-card > :is(.asset-card-heading, p, label) {
+  grid-column: 2;
+  margin-block: 0;
+  min-width: 0;
+}
+#app .atelier-shell .asset-list .asset-card :is(h2, .asset-actions, .asset-management) {
+  margin-block: 0;
+}
+#app .atelier-shell .asset-list .asset-card > .asset-actions {
+  grid-area: 1/3/3/4;
+}
+#app .atelier-shell .asset-list .asset-card > .asset-management {
+  grid-area: 1/4/3/5;
+  padding: 0;
+  border: 0;
+}
+#app .atelier-shell .asset-list .asset-card > .asset-management[open] {
+  grid-area: 3/2/4/-1;
+}
+@media (max-width: 800px) {
+  #app .atelier-shell .asset-list .asset-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  #app
+    .atelier-shell
+    .asset-list
+    .asset-card
+    > :is(.asset-actions, .asset-management, .asset-management[open]) {
+    grid-area: auto/1/auto/-1;
+  }
 }

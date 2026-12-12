@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import JobControls from './JobControls.vue'
-import UiStyleSwitch from './UiStyleSwitch.vue'
+import DialogAppearance from './DialogAppearance.vue'
 import { useStudioPreferences } from './studioPreferences'
 import { recentPreviews } from './recentPreviews'
 import { useResultStage } from './resultStage'
@@ -15,7 +15,7 @@ const props = defineProps<{ open: boolean }>()
 const emit = defineEmits<{
   'update:open': [value: boolean]
   locate: [job: Job]
-  gallery: [id: string]
+  gallery: [id: string, artworkId?: string]
 }>()
 const display = useStudioPreferences()
 const uid = useId()
@@ -29,6 +29,12 @@ const refreshButton = ref<HTMLButtonElement>()
 const pagination = ref<HTMLElement>()
 const jobs = ref<Job[]>([])
 const recent = ref<Job[]>([])
+function outputs(job: Job) {
+  return stage.manifests.get(job.id)?.items
+}
+function savedOutputs(job: Job) {
+  return outputs(job)?.filter((item) => item.saved && item.artwork_id) || []
+}
 const thumbnails = computed(() => {
   const urls = new Map<string, string>()
   for (const { job, output } of stage.entries.value) {
@@ -245,7 +251,7 @@ defineExpose({ refresh, close })
         <button type="button" class="secondary" autofocus @click="close()">關閉</button>
       </header>
       <div class="task-drawer-actions">
-        <UiStyleSwitch v-if="open" compact />
+        <DialogAppearance v-if="open" />
         <button
           ref="refreshButton"
           type="button"
@@ -366,13 +372,27 @@ defineExpose({ refresh, close })
                 <button type="button" class="secondary" @click="emit('locate', job)"
                   >前往原任務</button
                 >
-                <button
-                  v-if="job.status === 'completed'"
-                  type="button"
-                  class="secondary"
-                  @click="emit('gallery', job.id)"
-                  >到作品庫匯入</button
-                >
+                <template v-if="job.status === 'completed'">
+                  <button
+                    v-for="output in savedOutputs(job)"
+                    :key="output.index"
+                    type="button"
+                    class="secondary"
+                    :title="output.filename"
+                    @click="emit('gallery', job.id, output.artwork_id!)"
+                  >
+                    開啟已保存作品{{
+                      (outputs(job)?.length || 0) > 1 ? ' · 第 ' + (output.index + 1) + ' 張' : ''
+                    }}{{ output.local_available ? '' : '（原圖遺失）' }}</button
+                  >
+                  <button
+                    v-if="!outputs(job) || outputs(job)?.some((item) => !item.saved)"
+                    type="button"
+                    class="secondary"
+                    @click="emit('gallery', job.id)"
+                    >到作品庫匯入</button
+                  >
+                </template>
               </div>
               <details :open="display.value.uiStyle === 'advanced'">
                 <summary>任務詳情與恢復</summary>
@@ -395,7 +415,15 @@ defineExpose({ refresh, close })
                   >請在工作台核對原提交請求及引擎歷史。更新清單不會重新派送。</p
                 >
                 <p v-else-if="job.status === 'completed'"
-                  >可到作品庫匯入或補齊圖片。缺少縮圖時仍可查閱原任務。</p
+                  >{{
+                    outputs(job)
+                      ? '已保存 ' +
+                        savedOutputs(job).length +
+                        ' / ' +
+                        outputs(job)?.length +
+                        ' 張。'
+                      : '尚未確認作品儲存狀態。'
+                  }}缺少縮圖時仍可查閱原任務。</p
                 >
                 <a :href="'/api/jobs/' + job.id" target="_blank" rel="noopener">任務／歷史 JSON</a>
               </details>

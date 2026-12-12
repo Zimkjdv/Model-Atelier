@@ -50,7 +50,7 @@ const items = [
 function categoryLabel(category: StorageCategory) {
   const report = categories.value
   const current = report?.scan?.scope.version === report?.scope.version ? report?.scan : null
-  const status = current?.categories?.[category].status
+  const status = current?.categories?.[category]?.status
   const known = report?.known[category]
   if (known) {
     if (known.stale_reason || categoryError.value) return categoryGb(known.bytes) + ' · 已過期'
@@ -93,6 +93,7 @@ const issues = computed(() => {
     description: string
     action: string
     tab?: string
+    target?: string
     settings?: boolean
     warning: boolean
   }[] = []
@@ -102,6 +103,7 @@ const issues = computed(() => {
       description: props.error || props.system?.gpu_error || '保留上次快照，不影響其他本機資訊。',
       action: '查看主機',
       tab: 'host',
+      target: 'system-host',
       warning: true,
     })
   if (engineState.value !== '已連線' && (props.engine || !props.busy))
@@ -124,6 +126,7 @@ const issues = computed(() => {
       title: categoryError.value ? '分類容量讀取失敗' : '分類容量已過期',
       description: '請在儲存與目錄確認統計範圍，必要時重新掃描。',
       action: '查看分類',
+      target: 'storage-categories',
       tab: 'storage',
       warning: true,
     })
@@ -133,6 +136,7 @@ const issues = computed(() => {
       title: '儲存資訊更新失敗',
       description: storageState.value.error,
       action: '更新容量',
+      target: 'storage-overview',
       tab: 'storage',
       warning: true,
     })
@@ -142,6 +146,7 @@ const issues = computed(() => {
         title: volume.path + ' 容量不足',
         description: '可用空間 ' + gb(volume.free) + '；請先整理此磁碟。',
         action: '管理目錄',
+        target: 'storage-paths',
         tab: 'storage',
         warning: true,
       })
@@ -178,7 +183,27 @@ const pending = computed(
     !props.system ||
     !props.engine ||
     !storage.value ||
-    (props.system.runtime_kind !== 'container' && !localStatus.value),
+    storage.value.totals.partial ||
+    percent.value == null ||
+    !categories.value ||
+    Object.keys(storageCategoryNames).some((key) => {
+      const category = key as StorageCategory
+      const report = categories.value
+      const status = report?.scan?.categories?.[category]?.status
+      return (
+        report?.known[category]?.bytes == null ||
+        report.scope.unavailable.includes(category) ||
+        status === 'partial' ||
+        status === 'unavailable'
+      )
+    }) ||
+    !props.system.ram ||
+    usedPercent(props.system.ram) == null ||
+    !props.system.gpus[0] ||
+    usedPercent(props.system.gpus[0]) == null ||
+    !environment.value?.comfyui ||
+    !environment.value.pytorch ||
+    (props.system.runtime_kind !== 'container' && localStatus.value !== 'available'),
 )
 const sources = computed(() => [
   { name: '平台主機', time: props.system?.updated_at, stale: props.stale },
@@ -197,14 +222,12 @@ const sources = computed(() => [
     : [{ name: '本機安裝', time: localTime.value, stale: localStatus.value === 'error' }]),
 ])
 const warnings = computed(() => issues.value.filter((item) => item.warning).length)
-async function select(value: string, focus = false) {
+async function select(value: string, target?: string) {
   tab.value = value
   await nextTick()
-  if (focus) {
-    const el = document.getElementById('system-panel-' + value)
-    el?.scrollIntoView({ block: 'start' })
-    el?.focus({ preventScroll: true })
-  }
+  const el = document.getElementById(target || 'system-panel-' + value)
+  el?.scrollIntoView({ block: 'start' })
+  el?.focus({ preventScroll: true })
 }
 </script>
 <template>
@@ -231,7 +254,7 @@ async function select(value: string, focus = false) {
           warnings ? warnings + ' 項需要處理' : pending ? '資料待確認' : '整體正常'
         }}</strong>
         · {{ issues.length - warnings }} 項尚未檢查</div
-      ><button class="text-button" @click="select('overview', true)"
+      ><button class="text-button" @click="select('overview')"
         >查看項目<UiIcon name="arrow" :size="15" /></button
     ></div>
     <div class="system-summary-cards">
@@ -269,7 +292,9 @@ async function select(value: string, focus = false) {
               ><span
                 :style="{ width: (metric.value ? (usedPercent(metric.value) ?? 0) : 0) + '%' }"
               ></span></div></div></template
-        ><button class="summary-link" @click="select('host', true)">查看主機詳情 →</button></section
+        ><button class="summary-link" @click="select('host', 'system-host')"
+          >查看主機詳情 →</button
+        ></section
       >
       <section class="system-card" aria-label="引擎"
         ><div class="summary-title"
@@ -285,7 +310,9 @@ async function select(value: string, focus = false) {
             ><dt>PyTorch</dt><dd>{{ environment?.pytorch || '未知' }}</dd></div
           ></dl
         ><p class="muted endpoint">{{ selectedUrl || '尚未取得引擎位址' }}</p
-        ><button class="summary-link" @click="select('host', true)">查看引擎詳情 →</button></section
+        ><button class="summary-link" @click="select('host', 'system-engine')"
+          >查看引擎詳情 →</button
+        ></section
       >
       <section class="system-card" aria-label="儲存空間"
         ><div class="summary-title"
@@ -318,7 +345,7 @@ async function select(value: string, focus = false) {
             ><strong>{{ categoryLabel(category) }}</strong></div
           ><div><span>其他</span><strong>未知</strong></div></div
         ><p class="footnote">模型與作品按檔案邏輯大小統計。</p
-        ><button class="summary-link" @click="select('storage', true)"
+        ><button class="summary-link" @click="select('storage', 'storage-overview')"
           >查看容量與分類掃描 →</button
         ></section
       >
@@ -344,7 +371,7 @@ async function select(value: string, focus = false) {
             ><p>{{ item.description }}</p></div
           ><button
             class="secondary"
-            @click="item.settings ? emit('settings') : select(item.tab || 'overview', true)"
+            @click="item.settings ? emit('settings') : select(item.tab || 'overview', item.target)"
             >{{ item.action }}</button
           ></div
         ></section
@@ -375,7 +402,7 @@ async function select(value: string, focus = false) {
       role="tabpanel"
       aria-labelledby="system-tab-host"
       tabindex="-1"
-      ><section class="panel host-panel" aria-label="平台主機"
+      ><section id="system-host" tabindex="-1" class="panel host-panel" aria-label="平台主機"
         ><div class="host-heading"
           ><h2><UiIcon name="system" :size="22" />平台主機</h2
           ><span class="chip" :class="{ warning: stale }">{{
@@ -437,6 +464,8 @@ async function select(value: string, focus = false) {
           }}主機顯存／RAM 已用與總量集中於上方摘要。</p
         ></section
       ><EngineEnvironment
+        id="system-engine"
+        tabindex="-1"
         :hide-summary-versions="display.value.uiStyle === 'essential'"
         :engine="engine"
         :selected-url="selectedUrl"
@@ -449,15 +478,21 @@ async function select(value: string, focus = false) {
       aria-labelledby="system-tab-storage"
       tabindex="-1"
       ><StorageOverview
+        id="storage-overview"
+        tabindex="-1"
         :refresh-key="system?.updated_at"
         @report="storage = $event"
         @state="storageState = $event"
       /><StorageCategories
+        id="storage-categories"
+        tabindex="-1"
         :visible="tab === 'storage'"
         :engine-url="selectedUrl"
         @report="categories = $event"
         @error="categoryError = $event"
-      /><button class="secondary" @click="emit('paths')">管理額外模型目錄</button></div
+      /><button id="storage-paths" class="secondary" @click="emit('paths')"
+        >管理額外模型目錄</button
+      ></div
     >
     <div
       v-show="tab === 'installation'"

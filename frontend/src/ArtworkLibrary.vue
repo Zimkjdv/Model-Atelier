@@ -3,6 +3,8 @@ import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import ArtworkSourcesPanel from './ArtworkSourcesPanel.vue'
 import type { Artwork } from './artworkRecord'
 import { useStudioPreferences } from './studioPreferences'
+import LibraryLayout from './LibraryLayout.vue'
+import DialogAppearance from './DialogAppearance.vue'
 import UiIcon from './UiIcon.vue'
 import OverflowText from './OverflowText.vue'
 import { vMasonry } from './masonry'
@@ -70,6 +72,14 @@ function workflowLabel(id?: string | null) {
     return '文字生圖'
   return '其他工作流程'
 }
+function restoreLabel(id?: string | null) {
+  if (id === fluxLoraId) return 'FLUX LoRA'
+  if (id === fluxImageId) return 'FLUX VAE 圖生圖'
+  if (id === fluxWorkflowId) return 'FLUX 文字生圖'
+  if (!id || id === 'checkpoint-text2image-v1' || id === imageWorkflowId)
+    return 'Checkpoint ' + workflowLabel(id)
+  return workflowLabel(id)
+}
 function selectCollection(value: 'active' | 'archived', favorites = false) {
   scope.value = value
   favoritesOnly.value = favorites
@@ -94,6 +104,7 @@ import { fluxImageId, fluxLoraId } from './fluxExtensions'
 const props = defineProps<{ jobId?: string; artworkId?: string; comparing?: boolean }>()
 const emit = defineEmits<{
   studio: []
+  opened: []
   restore: [artworkId: string, workflowId?: string | null]
   dirty: [value: boolean]
   compare: [show: boolean]
@@ -557,6 +568,19 @@ async function open(value: Artwork | string, delta = 0) {
     if (request.isCurrent()) switching.value = false
   }
 }
+const requested = ref<Artwork>()
+const restoreDialog = ref<HTMLDialogElement>()
+async function askRestore(item: Artwork) {
+  requested.value = item
+  await nextTick()
+  restoreDialog.value?.showModal()
+}
+function confirmRestore() {
+  const item = requested.value
+  if (!item || !restoreDialog.value?.open) return
+  restoreDialog.value.close()
+  restore(item)
+}
 function restore(item: Artwork) {
   if (!closePreview()) return
   emit('restore', item.id, item.workflow_id)
@@ -659,10 +683,29 @@ watch(
 )
 const imageUrl = (item: Artwork, thumbnail = false) =>
   `/api/artworks/${item.id}/image${thumbnail ? '?thumbnail=true' : ''}`
+function openTarget(id: string) {
+  emit('opened')
+  void open(id)
+}
+watch(
+  () => props.jobId,
+  (id) => {
+    if (id) {
+      selectedJob.value = id
+      void refresh()
+    }
+  },
+)
+watch(
+  () => props.artworkId,
+  (id) => {
+    if (id) openTarget(id)
+  },
+)
 onMounted(() => {
   window.addEventListener('beforeunload', beforeUnload)
   void refresh()
-  if (props.artworkId) void open(props.artworkId)
+  if (props.artworkId) openTarget(props.artworkId)
 })
 onBeforeUnmount(() => {
   disposed = true
@@ -784,26 +827,7 @@ onBeforeUnmount(() => {
           placeholder="全部模型" /><datalist id="artwork-model-options"
           ><option v-for="name in modelChoices" :key="name" :value="name" /></datalist
       ></label>
-      <div class="view-switch" role="group" aria-label="作品排版"
-        ><span>排版</span
-        ><button
-          class="secondary"
-          :aria-pressed="layout === 'masonry'"
-          @click="display.set('artworks', 'masonry')"
-          ><UiIcon name="mosaic" :size="16" />瀑布流</button
-        ><button
-          class="secondary"
-          :aria-pressed="layout === 'fixed'"
-          @click="display.set('artworks', 'fixed')"
-          ><UiIcon name="grid" :size="16" />固定</button
-        >
-        <button
-          class="secondary"
-          :aria-pressed="layout === 'list'"
-          @click="display.set('artworks', 'list')"
-          ><UiIcon name="list" :size="16" />清單</button
-        ></div
-      >
+      <LibraryLayout library="artworks" />
     </div>
     <article v-if="!visible.length" class="panel placeholder"
       ><WorkspaceIllustration kind="library" /><h2>{{
@@ -866,13 +890,23 @@ onBeforeUnmount(() => {
           @click="toggleComparison(item.id)"
           ><UiIcon name="check" :size="20" /></button
         ><a
-          v-if="item.image_available && display.value.uiStyle === 'essential'"
+          v-if="item.image_available"
           class="gallery-overlay quick-download"
           :href="imageUrl(item) + '?download=true'"
           :aria-label="'下載原圖：' + item.title"
           title="下載原圖"
-          ><UiIcon name="download" :size="17"
-        /></a>
+          ><UiIcon name="download" :size="17" /><span>下載原圖</span></a
+        >
+        <button
+          type="button"
+          class="gallery-overlay quick-restore"
+          :aria-label="'載入創作設定：' + item.title"
+          title="載入創作設定"
+          aria-haspopup="dialog"
+          :disabled="busy || saving || switching"
+          @click="askRestore(item)"
+          ><UiIcon name="sliders" :size="17" /><span>載入設定</span></button
+        >
         <div class="gallery-card-meta"
           ><div class="card-title"
             ><h2><OverflowText :text="item.title" /></h2
@@ -996,6 +1030,28 @@ onBeforeUnmount(() => {
     >
   </div>
   <dialog
+    ref="restoreDialog"
+    class="studio-dialog restore-artwork"
+    aria-label="載入創作設定"
+    @close="!restoreDialog?.open && (requested = undefined)"
+  >
+    <template v-if="requested">
+      <h2>載入創作設定</h2>
+      <p>{{ requested.title }} · {{ requested.checkpoint }}</p>
+      <p
+        >前往{{
+          restoreLabel(requested.workflow_id)
+        }}工作台，使用這張作品的設定取代該流程的表單。已保存的草稿會保留，不會自動生成。</p
+      >
+      <footer
+        ><button type="button" class="secondary" autofocus @click="restoreDialog?.close()"
+          >取消</button
+        >
+        <button type="button" class="primary" @click="confirmRestore">確認載入</button></footer
+      >
+    </template>
+  </dialog>
+  <dialog
     ref="preview"
     class="artwork-dialog"
     aria-labelledby="artwork-preview-title"
@@ -1011,7 +1067,8 @@ onBeforeUnmount(() => {
           >
           <h2 id="artwork-preview-title"><OverflowText :text="selected.title" /></h2>
         </div>
-        <div class="preview-top-actions">
+        <div class="preview-top-actions"
+          ><DialogAppearance />
           <button
             class="secondary artwork-favorite"
             :aria-pressed="!!selected.favorite"

@@ -13,6 +13,7 @@ import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
 import { useUnsavedChanges } from './unsavedChanges'
 import { useStudioPreferences } from './studioPreferences'
+import DialogAppearance from './DialogAppearance.vue'
 import UiIcon from './UiIcon.vue'
 
 type Settings = { base_url: string; model: string }
@@ -315,6 +316,7 @@ const compact = computed(() => display.value.uiStyle === 'essential')
           <h2 :id="uid + '-title'"><UiIcon name="studio" :size="18" />提示詞助手</h2>
           <p :id="uid + '-intro'">轉成英文、確認內容，再套用到生成提示詞。</p>
         </div>
+        <DialogAppearance />
         <button
           type="button"
           class="secondary converter-close"

@@ -16,6 +16,7 @@ type DisplayPreferences = {
   references: boolean
   models: 'list' | 'cards'
   artworks: 'fixed' | 'masonry' | 'list'
+  assets: 'fixed' | 'masonry' | 'list'
 }
 
 const defaults: DisplayPreferences = {
@@ -25,6 +26,7 @@ const defaults: DisplayPreferences = {
   references: false,
   models: 'list',
   artworks: 'fixed',
+  assets: 'fixed',
 }
 const value = reactive({ ...defaults })
 const preferredMode = ref<Mode | null>(null)
@@ -95,6 +97,7 @@ function readPreferences() {
       references: saved.references,
       models: saved.models,
       artworks: saved.artworks,
+      assets: ['fixed', 'masonry', 'list'].includes(saved.assets) ? saved.assets : defaults.assets,
     })
   } catch {
     error.value = '無法讀取顯示偏好，已使用預設排版。'

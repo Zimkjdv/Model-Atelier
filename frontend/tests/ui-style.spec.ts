@@ -204,6 +204,7 @@ test('corrupt data is reported without a write on load and a bad style keeps val
   await expect(page.locator('.preference-error')).toHaveCount(0)
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), displayKey)).toEqual({
     ...saved,
+    assets: 'fixed',
     uiStyle: 'advanced',
   })
 })
