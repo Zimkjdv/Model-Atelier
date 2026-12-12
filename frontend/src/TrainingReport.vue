@@ -160,7 +160,7 @@ onUnmounted(() => {
 .training-report {
   min-width: 0;
   margin: 20px 0;
-  border-top: 1px solid var(--line, #36413b);
+  border-top: 1px solid var(--line, var(--line));
   padding-top: 20px;
 }
 label {
@@ -192,9 +192,9 @@ pre {
   overflow-wrap: anywhere;
   font-size: 11px;
   padding: 16px;
-  background: #101517;
-  color: #d7e7cf;
-  border: 1px solid #3a4440;
+  background: var(--stage);
+  color: var(--accent);
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 </style>

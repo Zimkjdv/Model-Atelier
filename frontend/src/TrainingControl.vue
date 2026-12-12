@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -495,7 +496,7 @@ onUnmounted(() => {
       ><p v-if="!listing.exports.length">尚無完成的資料包，先到資料審查完成標註並匯出。</p></form
     >
     <details class="panel training-runtime-check"
-      ><summary>訓練環境與資料清單</summary><h2>本機訓練執行</h2
+      ><summary><UiIcon name="server" :size="18" />訓練環境與資料清單</summary><h2>本機訓練執行</h2
       ><p>準備 run、啟動訓練與續訓是分開的操作；離開頁面不會停止已啟動的 worker。</p>
       <p v-if="listing && !listing.available"
         >僅支援 Windows 原生訓練環境；容器與其他 OS 不提供啟動操作。</p
@@ -521,8 +522,8 @@ onUnmounted(() => {
     </details>
     <template v-if="listing?.available">
       <details class="panel training-request-management" :open="props.stage !== 3 && !!requestId"
-        ><summary>原訓練請求與 UUID 恢復</summary><h2>原訓練請求</h2
-        ><p class="footnote">回應不明時只查回原 UUID，不自動重做準備或啟動。</p
+        ><summary><UiIcon name="history" :size="18" />原訓練請求與 UUID 恢復</summary
+        ><h2>原訓練請求</h2><p class="footnote">回應不明時只查回原 UUID，不自動重做準備或啟動。</p
         ><p>請求 UUID：{{ requestId || '尚未建立' }}</p
         ><div class="training-actions"
           ><button
@@ -569,7 +570,8 @@ onUnmounted(() => {
         >
       </details>
       <details class="panel training-run-management" :open="props.stage !== 3 && !!current"
-        ><summary>原 run、停止續訓與產物管理</summary><h2>原 run 與狀態</h2
+        ><summary><UiIcon name="training" :size="18" />原 run、停止續訓與產物管理</summary
+        ><h2>原 run 與狀態</h2
         ><form class="training-actions" @submit.prevent="importExisting"
           ><label>既有 CLI run UUID<input v-model="imported" required maxlength="36" /></label
           ><button class="secondary" type="submit" :disabled="busy"
@@ -741,7 +743,7 @@ onUnmounted(() => {
 }
 .training-control fieldset {
   min-width: 0;
-  border: 1px solid #3a443e;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 16px;
 }

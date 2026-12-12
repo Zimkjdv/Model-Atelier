@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import type { ComparisonPlan, ExperimentSummary, SavedExperiment } from './experimentSettings'
 const props = defineProps<{ plan: ComparisonPlan | null; document?: string; disabled?: boolean }>()
@@ -236,7 +237,7 @@ function adopt() {
   >
   <p v-if="error" class="notice warning" role="alert">{{ error }}</p>
   <details class="saved-experiments"
-    ><summary>保存方案與 JSON 匯入</summary>
+    ><summary><UiIcon name="document" :size="18" />保存方案與 JSON 匯入</summary>
     <p class="footnote"
       >保存完整方案供下次繼續。原方案不可覆寫，修改後請保存新方案；封存可還原。保存不生成，也不保存創作草稿。</p
     >

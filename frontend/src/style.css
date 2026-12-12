@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
-  color: #e9ecef;
-  background: #101214;
+  color: var(--ink);
+  background: var(--stage);
   font-synthesis: none;
   color-scheme: dark;
 }
@@ -30,7 +30,7 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 2px solid #adceb0;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
 .layout {
@@ -41,8 +41,8 @@ aside {
   width: 244px;
   flex-shrink: 0;
   padding: 32px 20px;
-  background: #151719;
-  border-right: 1px solid #292c2f;
+  background: var(--stage);
+  border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -53,14 +53,14 @@ aside {
   display: flex;
   gap: 12px;
   align-items: center;
-  color: #f1f4f0;
+  color: var(--ink);
   text-decoration: none;
   font-weight: 650;
   letter-spacing: -0.5px;
 }
 .brand-icon {
-  background: #c4d9b8;
-  color: #263227;
+  background: var(--accent);
+  color: var(--aink);
   border-radius: 11px;
   padding: 10px 12px;
   font-family: Georgia;
@@ -71,7 +71,7 @@ aside {
   font-size: 10px;
   font-weight: 400;
   letter-spacing: 1px;
-  color: #989e99;
+  color: var(--ink3);
   margin-top: 7px;
 }
 .nav-label {
@@ -90,17 +90,17 @@ nav button {
   gap: 12px;
   text-align: left;
   background: none;
-  color: #a3aaae;
+  color: var(--ink3);
   padding: 14px 12px;
   border-radius: 8px;
   font-size: 13px;
 }
 nav button:hover {
-  background: #22262a;
+  background: var(--raised);
 }
 nav button.active {
-  background: #29332c;
-  color: #d5e6cd;
+  background: var(--asoft);
+  color: var(--accent);
 }
 .nav-icon {
   font-size: 19px;
@@ -108,14 +108,14 @@ nav button.active {
 }
 .soon {
   font-size: 9px;
-  color: #8a9194;
+  color: var(--ink3);
   margin-left: auto;
 }
 .sidebar-footer {
   margin-top: auto;
   padding: 20px 10px 0;
   font-size: 12px;
-  color: #abb1ac;
+  color: var(--ink3);
 }
 .sidebar-footer small {
   display: block;
@@ -128,12 +128,12 @@ nav button.active {
   display: inline-block;
   width: 7px;
   height: 7px;
-  background: #929086;
+  background: var(--ink3);
   border-radius: 50%;
   margin-right: 8px;
 }
 .dot.online {
-  background: #b7d99e;
+  background: var(--ok);
 }
 main {
   min-width: 0;
@@ -141,23 +141,23 @@ main {
 }
 header {
   height: 76px;
-  border-bottom: 1px solid #292c2f;
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 42px;
   font-size: 12px;
-  color: #a6acaf;
+  color: var(--ink3);
 }
 .slash {
   padding: 0 14px;
-  color: #62696b;
+  color: var(--line2);
 }
 .badge {
-  border: 1px solid #373d3a;
+  border: 1px solid var(--line);
   padding: 6px 11px;
   border-radius: 6px;
-  color: #c0c9c2;
+  color: var(--ink2);
   font-size: 10px;
 }
 .content {
@@ -175,7 +175,7 @@ header {
 .eyebrow {
   font-size: 9px;
   letter-spacing: 2px;
-  color: #a3b69d;
+  color: var(--ink2);
 }
 h1 {
   font-size: 30px;
@@ -186,7 +186,7 @@ h1 {
 p {
   font-size: 13px;
   line-height: 1.8;
-  color: #a0a8ac;
+  color: var(--ink3);
 }
 h2 {
   font-size: 18px;
@@ -198,22 +198,22 @@ h2 {
 }
 .secondary {
   padding: 10px 16px;
-  border: 1px solid #3a4042;
-  background: #1c2022;
+  border: 1px solid var(--line);
+  background: var(--panel);
   border-radius: 7px;
-  color: #d1d7d9;
+  color: var(--ink2);
   font-size: 12px;
 }
 .primary {
   padding: 12px 18px;
-  background: #c0d4b4;
-  color: #20291e;
+  background: var(--accent);
+  color: var(--panel);
   border-radius: 7px;
   font-size: 12px;
   font-weight: 650;
 }
 .primary:hover {
-  background: #d4e5ca;
+  background: var(--accent);
 }
 .host-bar {
   display: flex;
@@ -228,14 +228,14 @@ h2 {
 }
 .chip {
   font-size: 10px;
-  border: 1px solid #39433a;
-  background: #1f2921;
-  color: #b8cdb1;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--accent);
   padding: 5px 8px;
   border-radius: 5px;
 }
 .muted {
-  color: #969fa4;
+  color: var(--ink3);
 }
 .cards {
   display: grid;
@@ -245,19 +245,19 @@ h2 {
 }
 .card,
 .panel {
-  background: #191d20;
-  border: 1px solid #30363a;
+  background: var(--stage);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 23px;
 }
 .gpu {
-  background: linear-gradient(130deg, #253029, #1a2020);
-  border-color: #405044;
+  background: linear-gradient(130deg, var(--raised), var(--panel));
+  border-color: var(--line2);
 }
 .card-label {
   font-size: 9px;
   letter-spacing: 1.5px;
-  color: #b0b8b7;
+  color: var(--ink2);
   display: flex;
   justify-content: space-between;
 }
@@ -278,31 +278,31 @@ h2 {
 }
 .amount small {
   font-size: 10px;
-  color: #a0aaad;
+  color: var(--ink3);
 }
 .meter {
   height: 5px;
-  background: #333b39;
+  background: var(--line);
   border-radius: 5px;
   margin: 17px 0;
   overflow: hidden;
 }
 .meter > div {
   height: 100%;
-  background: #b8d4aa;
+  background: var(--accent);
 }
 .violet > div {
-  background: #b1a4ca;
+  background: var(--accent);
 }
 .blue > div {
-  background: #9abaca;
+  background: var(--ink2);
 }
 .card footer {
   display: flex;
   justify-content: space-between;
   gap: 5px;
   font-size: 9px;
-  color: #9da6aa;
+  color: var(--ink3);
 }
 .panel {
   margin-bottom: 22px;
@@ -322,16 +322,16 @@ h2 {
 }
 .status {
   font-size: 10px;
-  background: #342f24;
-  color: #d4be8e;
-  border: 1px solid #534733;
+  background: var(--wsoft);
+  color: var(--warm);
+  border: 1px solid var(--border-warning);
   padding: 6px 10px;
   border-radius: 20px;
 }
 .status.connected {
-  background: #25392b;
-  color: #bfd8b8;
-  border-color: #476347;
+  background: var(--asoft);
+  color: var(--accent);
+  border-color: var(--line2);
 }
 .empty-engine {
   display: flex;
@@ -341,10 +341,10 @@ h2 {
 }
 .outline-icon {
   font-size: 30px;
-  color: #a8b5a6;
+  color: var(--ink2);
   display: inline-grid;
   place-items: center;
-  border: 1px solid #414b42;
+  border: 1px solid var(--line2);
   border-radius: 12px;
   width: 54px;
   height: 54px;
@@ -361,11 +361,11 @@ h2 {
   flex-shrink: 0;
 }
 .endpoint {
-  border-top: 1px solid #303639;
+  border-top: 1px solid var(--line);
   padding-top: 15px;
   font-size: 11px;
   font-family: monospace;
-  color: #909e9b;
+  color: var(--ink3);
 }
 .details dl {
   display: grid;
@@ -375,23 +375,23 @@ h2 {
   margin-bottom: 0;
 }
 .details dt {
-  color: #909b9f;
+  color: var(--ink3);
 }
 .details dd {
   margin: 0;
   overflow-wrap: anywhere;
-  color: #c4cbce;
+  color: var(--ink2);
 }
 .footnote {
   font-size: 10px;
-  color: #85918e;
+  color: var(--ink3);
 }
 .notice {
   padding: 12px 18px;
-  border: 1px solid #79613d;
+  border: 1px solid var(--border-warning);
   border-radius: 8px;
-  background: #30291e;
-  color: #e0cda7;
+  background: var(--wsoft);
+  color: var(--warm);
 }
 .settings {
   max-width: 700px;
@@ -403,11 +403,11 @@ h2 {
 }
 input {
   width: 100%;
-  background: #101517;
-  border: 1px solid #4c5855;
+  background: var(--stage);
+  border: 1px solid var(--line2);
   border-radius: 7px;
   padding: 13px;
-  color: #e5ebe7;
+  color: var(--ink);
 }
 .placeholder {
   text-align: center;
@@ -516,7 +516,7 @@ input {
 /* Shared keyboard and narrow viewport affordances. */
 .getting-started summary {
   cursor: pointer;
-  color: #d4e4cc;
+  color: var(--accent);
   font-size: 14px;
 }
 .getting-started ol {
@@ -534,10 +534,10 @@ input {
   font-size: 12px;
 }
 .submission-state {
-  border-left: 3px solid #aec9a2;
+  border-left: 3px solid var(--accent);
   padding: 8px 12px;
-  color: #d4e4cc;
-  background: #222b25;
+  color: var(--accent);
+  background: var(--raised);
 }
 main:focus {
   outline: none;
@@ -557,7 +557,7 @@ main:focus {
   }
 }
 :where(button, a, input, select, textarea, summary):focus-visible {
-  outline: 2px solid #d0edbf;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
 .skip-link {
@@ -567,8 +567,8 @@ main:focus {
   z-index: 1000;
   transform: translateY(-180%);
   padding: 12px 18px;
-  background: #c4dab6;
-  color: #152019;
+  background: var(--accent);
+  color: var(--aink);
   border-radius: 8px;
   font-size: 14px;
 }
@@ -594,7 +594,7 @@ main {
   }
   .footnote,
   .muted {
-    color: #aebbb4;
+    color: var(--ink2);
   }
   .content {
     min-width: 0;
@@ -606,7 +606,7 @@ main {
     position: sticky;
     top: 0;
     z-index: 5;
-    background: #151a1c;
+    background: var(--stage);
     padding: 10px 0;
   }
   .size-fields {

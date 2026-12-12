@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { apiJson } from './apiClient'
 type Readiness = { checked_at: string; service: { status: string }; data: { status: string }; engine: { status: string; checked_at: string | null } }
@@ -41,7 +42,7 @@ onUnmounted(() => { alive = false; if (downloadUrl) URL.revokeObjectURL(download
 </script>
 <template>
   <section class="panel diagnostics" aria-labelledby="diagnostics-title">
-    <h2 id="diagnostics-title">故障診斷</h2>
+    <h2 id="diagnostics-title"><UiIcon name="monitor" :size="20" />故障診斷</h2>
     <p>分開確認平台、資料與引擎。引擎離線時，已保存作品仍可讀取；資料可讀不代表可寫入或所有圖片完整。</p>
     <dl v-if="status" aria-label="服務與資料狀態">
       <dt>平台服務</dt><dd>{{ labels[status.service.status] || '未知' }}</dd>
@@ -63,5 +64,5 @@ onUnmounted(() => { alive = false; if (downloadUrl) URL.revokeObjectURL(download
   </section>
 </template>
 <style scoped>
-.diagnostics{max-width:900px}.diagnostics dl{display:grid;grid-template-columns:100px 1fr;gap:12px;font-size:12px}.diagnostics dd{margin:0;overflow-wrap:anywhere}.diagnostics label{display:block;margin:16px 0 8px;font-size:12px}.diagnostics input{margin-bottom:12px}.diagnostics pre{overflow:auto;max-height:380px;max-width:100%;font-size:11px;padding:16px;background:#101517;color:#d7e7cf;border:1px solid #3a4440;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.diagnostics button{margin:8px 8px 8px 0}@media(max-width:700px){.diagnostics dl{grid-template-columns:1fr;gap:8px}.diagnostics dd{margin-bottom:8px}}
+.diagnostics{max-width:900px}.diagnostics dl{display:grid;grid-template-columns:100px 1fr;gap:12px;font-size:12px}.diagnostics dd{margin:0;overflow-wrap:anywhere}.diagnostics label{display:block;margin:16px 0 8px;font-size:12px}.diagnostics input{margin-bottom:12px}.diagnostics pre{overflow:auto;max-height:380px;max-width:100%;font-size:11px;padding:16px;background:var(--stage);color:var(--accent);border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.diagnostics button{margin:8px 8px 8px 0}@media(max-width:700px){.diagnostics dl{grid-template-columns:1fr;gap:8px}.diagnostics dd{margin-bottom:8px}}
 </style>

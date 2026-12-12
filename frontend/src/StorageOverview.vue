@@ -284,8 +284,8 @@ svg {
   gap: 16px;
   margin: 22px 0 12px;
   padding: 18px 20px;
-  background: #13191b;
-  border: 1px solid #303b3e;
+  background: var(--stage);
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 .storage-summary > div {
@@ -304,7 +304,7 @@ svg {
   font-variant-numeric: tabular-nums;
 }
 .storage-summary .storage-free {
-  color: #b6dba9;
+  color: var(--accent);
 }
 .storage-summary dd span {
   margin-left: 6px;
@@ -330,10 +330,10 @@ svg {
 }
 .storage-volume {
   min-width: 0;
-  border: 1px solid #354047;
+  border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
-  background: #161d20;
+  background: var(--stage);
 }
 .storage-volume-heading {
   display: flex;
@@ -348,8 +348,8 @@ svg {
   width: 38px;
   height: 38px;
   border-radius: 9px;
-  color: #b1c2c9;
-  background: #253036;
+  color: var(--ink2);
+  background: var(--raised);
 }
 .storage-volume-title {
   min-width: 0;
@@ -377,17 +377,17 @@ svg {
   height: 6px;
   margin: 0 18px;
   border-radius: 8px;
-  background: #303a3e;
+  background: var(--line);
   overflow: hidden;
 }
 .storage-meter > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #83b8c4;
+  background: var(--ok);
 }
 .storage-meter.storage-low > span {
-  background: #e7b978;
+  background: var(--warm);
 }
 .storage-volume-capacity {
   display: flex;
@@ -399,14 +399,14 @@ svg {
   color: var(--text-muted);
 }
 .storage-volume-capacity strong {
-  color: #d7e4df;
+  color: var(--ink);
   font-weight: 500;
 }
 .storage-directories {
   list-style: none;
   padding: 0;
   margin: 0;
-  border-top: 1px solid #303c41;
+  border-top: 1px solid var(--line);
 }
 .storage-directory {
   display: flex;
@@ -415,7 +415,7 @@ svg {
   padding: 14px 18px;
 }
 .storage-directory + .storage-directory {
-  border-top: 1px solid #2b363b;
+  border-top: 1px solid var(--line);
 }
 .storage-directory-info {
   flex: 1;
@@ -427,7 +427,7 @@ svg {
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  color: #dfe8e5;
+  color: var(--ink);
   font-size: 13px;
   font-weight: 550;
   line-height: 1.5;
@@ -436,7 +436,7 @@ svg {
   display: block;
   overflow-wrap: anywhere;
   word-break: break-word;
-  color: #aebfc7;
+  color: var(--ink2);
   font:
     11px/1.65 'Cascadia Code',
     Consolas,
@@ -452,7 +452,7 @@ svg {
 .storage-entry-status {
   padding: 2px 6px;
   border-radius: 4px;
-  background: #30291e;
+  background: var(--wsoft);
   color: var(--text-warning);
   font-size: 10px;
   font-weight: 400;
@@ -470,19 +470,19 @@ svg {
   width: 44px;
   min-height: 44px;
   flex-shrink: 0;
-  border: 1px solid #365b69;
+  border: 1px solid var(--line2);
   border-radius: 10px;
-  background: #172f39;
-  color: #8fcbdc;
+  background: var(--asoft);
+  color: var(--ok);
 }
 .storage-folder svg {
   width: 22px;
   height: 22px;
 }
 .storage-folder:hover:not(:disabled) {
-  background: #244551;
-  border-color: #74b4c9;
-  color: #c4edf6;
+  background: var(--asoft);
+  border-color: var(--ok);
+  color: var(--accent);
 }
 .storage-folder:disabled {
   cursor: not-allowed;

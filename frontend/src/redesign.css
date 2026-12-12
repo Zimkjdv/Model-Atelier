@@ -1,186 +1,401 @@
-/* Approved desktop UI: docs/ui-redesign/preview.html. Existing workflow contracts stay in their components. */
+/* Desktop design reference: docs/ui-redesign/atelier-preview.html */
 :root {
-  --bg: #0f1412;
-  --rail: #121a17;
-  --panel: #182019;
-  --raised: #212c25;
-  --stage: #0a0e0c;
-  --line: #2c3a32;
-  --line2: #4a5e51;
-  --ink: #e8efe9;
-  --ink2: #bccabf;
-  --ink3: #93a69a;
-  --accent: #b9d3a4;
-  --aink: #13200f;
-  --asoft: #2a3b2c;
-  --warm: #e0b98a;
-  --wsoft: #3a2f22;
+  --top: 66px;
+  --rail-width: 78px;
+  --editor-width: clamp(352px, 26.5vw, 420px);
+  --bg: #111216;
+  /* Opaque gradient stops keep text contrast measurable in either theme. */
+  --bg-glow: #1d1c26;
+  --panel-glow: #272735;
+  --canvas-dot: #2e2f37;
+  --rail: #191a20;
+  --panel: #1c1d24;
+  --stage: #14151b;
+  --soft: #22232c;
+  --edge: #393a46;
+  --raised: #25262f;
+  --hover: #30313c;
+  --line: #30313b;
+  --line2: #414250;
+  --ink: #f1f1f6;
+  --ink2: #bcbeca;
+  --ink3: #a4a6b6;
+  --accent: #b9a5ff;
+  --aink: #1c1538;
+  --asoft: #322d49;
+  --ok: #69dcac;
+  --warm: #f4c07b;
+  --wsoft: #372d24;
+  --danger: #ffa99e;
+  --grid-dot: #2b2c36;
+  --aqua: #70cfdd;
+  --lift: 0 6px 20px #05071221;
+  --panel-edge: inset 0 1px 0 #ffffff06;
+  --halo: color-mix(in srgb, var(--accent) 7%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 36%, var(--line));
+  --fill-accent: linear-gradient(116deg, #cebcff 0%, #b9a5ff 45%, #a597ff 100%);
+  --focus-ring: #d7cdff;
   --surface-input: var(--stage);
   --text-primary: var(--ink);
   --text-secondary: var(--ink2);
   --text-muted: var(--ink3);
   --border-control: var(--line2);
-  --focus-ring: #f2d58a;
   --surface-notice: var(--raised);
   --border-notice: var(--line);
   --text-notice: var(--ink2);
   --surface-warning: var(--wsoft);
-  --border-warning: #6b5638;
+  --border-warning: color-mix(in srgb, var(--warm) 35%, var(--wsoft));
   --text-warning: var(--warm);
-  --radius-control: 10px;
+  --ok-soft: color-mix(in srgb, var(--ok) 10%, var(--panel));
+  --ok-line: color-mix(in srgb, var(--ok) 35%, var(--panel));
+  --radius-control: 8px;
   color: var(--ink);
   background: var(--bg);
-  font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.65;
+  color-scheme: dark;
+  font-family:
+    'Segoe UI Variable Text', 'Segoe UI', Arial, 'Microsoft JhengHei UI', 'Microsoft JhengHei',
+    'PingFang TC', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1.55;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eceef3;
+  --bg-glow: #e3e2f0;
+  --panel-glow: #f0edf9;
+  --canvas-dot: #e6e6eb;
+  --rail: #fff;
+  --panel: #fafafd;
+  --stage: #fff;
+  --soft: #f2f1f8;
+  --edge: #cccddc;
+  --raised: #fff;
+  --hover: #e5e5f0;
+  --line: #d9dae5;
+  --line2: #c4c5d5;
+  --grid-dot: #d1d4e0;
+  --aqua: #146577;
+  --lift: 0 5px 16px #2528440b;
+  --panel-edge: inset 0 1px 0 #ffffffba;
+  --fill-accent: linear-gradient(116deg, #704bbe, #6546c8 45%, #5b43b6);
+  --ink: #1f1e2a;
+  --ink2: #515266;
+  --ink3: #5d5f74;
+  --accent: #6546c8;
+  --aink: #fff;
+  --asoft: #eee9ff;
+  --ok: #116e4b;
+  --warm: #845005;
+  --wsoft: #fff3dd;
+  --danger: #a93129;
+  --focus-ring: #694be0;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line2) transparent;
+}
+html {
+  scroll-padding-top: calc(var(--top) + 12px);
 }
 #app .atelier-shell {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  background: var(--bg);
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background:
+    radial-gradient(ellipse 1060px 480px at 34% 0%, var(--bg-glow), var(--bg) 92%), var(--bg);
   color: var(--ink);
-  min-height: 100vh;
+  min-height: 100dvh;
+}
+#app .atelier-shell .app-topbar {
+  grid-column: 1/-1;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--top);
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 22px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 3px 12px #08091408;
+  background: var(--rail);
+  color: var(--ink);
+}
+#app .atelier-shell .brand {
+  flex: none;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 700;
+}
+#app .atelier-shell .brand-icon {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+#app .atelier-shell .app-topbar h1 {
+  padding-left: 22px;
+  border-left: 1px solid var(--line2);
+  font-size: 18px;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: normal;
+}
+#app .atelier-shell .top-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  min-width: 0;
+  color: var(--ink2);
+  font-size: 13px;
+}
+#app .atelier-shell .top-tools > button {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#app .atelier-shell .top-tools .task-drawer-trigger {
+  color: var(--ink2);
+  background: none;
+  border-color: transparent;
+}
+#app .atelier-shell .task-drawer-trigger .task-count {
+  color: var(--ink2);
+  background: var(--hover);
+  border-radius: 5px;
+  min-width: 20px;
+}
+#app .atelier-shell .connection-status {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.device-name {
+  min-width: 0;
+  max-width: 18vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink3);
+  font-size: 12px;
+}
+#app .atelier-shell .dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0;
+  background: var(--ink3);
+}
+#app .atelier-shell .dot.online {
+  background: var(--ok);
+  box-shadow: 0 0 0 4px var(--ok-soft);
 }
 #app .atelier-shell .rail {
-  width: 72px;
-  padding: 14px 0;
-  gap: 4px;
+  width: var(--rail-width);
+  height: calc(100dvh - var(--top));
+  position: sticky;
+  top: var(--top);
+  padding: 18px 0 12px;
   background: var(--rail);
   border-right: 1px solid var(--line);
   display: flex;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  height: 100vh;
   overflow-y: auto;
-}
-#app .atelier-shell .brand {
-  margin: 0 0 14px;
-  justify-content: center;
-  flex: none;
-}
-#app .atelier-shell .brand-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  padding: 0;
-  background: var(--accent);
-  color: var(--aink);
-  font:
-    700 22px 'Noto Serif TC',
-    'Songti TC',
-    Georgia,
-    serif;
-  letter-spacing: normal;
 }
 #app .atelier-shell .rail nav {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  gap: 7px;
   flex: 1;
   width: 100%;
+  margin: 0;
 }
 #app .atelier-shell .rail nav button {
-  width: 54px;
-  min-height: 0;
+  width: 58px;
+  position: relative;
+  flex: none;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 3px;
+  flex-direction: column;
+  gap: 4px;
   padding: 8px 0 6px;
   font: inherit;
   font-size: 12px;
-  line-height: 1.65;
-  font-weight: 400;
+  line-height: 1.6;
   color: var(--ink3);
   background: transparent;
   border: 0;
-  border-radius: 10px;
-  text-align: center;
-}
-#app .atelier-shell .rail nav button.active {
-  background: var(--asoft);
-  color: var(--accent);
+  border-radius: 12px;
+  min-height: 60px;
 }
 #app .atelier-shell .rail nav button:hover {
   background: var(--raised);
   color: var(--ink);
 }
+#app .atelier-shell .rail nav button.active {
+  background: linear-gradient(145deg, var(--asoft), var(--halo));
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  font-weight: 600;
+  color: var(--accent);
+}
+#app .atelier-shell .rail nav button.active::before {
+  content: '';
+  position: absolute;
+  left: calc((100% - var(--rail-width)) / 2);
+  width: 4px;
+  height: 28px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+#app .atelier-shell .rail nav button:nth-child(4) {
+  margin-top: 22px;
+}
+#app .atelier-shell .rail nav button:nth-child(4)::after {
+  content: '';
+  position: absolute;
+  top: -15px;
+  width: 32px;
+  border-top: 1px solid var(--line);
+}
 #app .atelier-shell .rail .nav-management {
   margin-top: auto;
 }
-#app .atelier-shell .app-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 62px;
-  padding: 12px 32px;
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  background: var(--bg);
-  z-index: 20;
+#app .atelier-shell .icon-action {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  min-height: 34px;
+  background: transparent;
+  color: var(--ink2);
+  border-radius: 8px;
+  padding: 0;
+}
+#app .atelier-shell .icon-action:enabled:hover,
+#app .atelier-shell a.icon-action:hover {
+  background: var(--hover);
   color: var(--ink);
 }
-#app .atelier-shell .app-topbar h1 {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-  margin: 0;
-  letter-spacing: normal;
+@media (max-width: 1260px) {
+  :root {
+    --rail-width: 72px;
+    --editor-width: 340px;
+  }
+  #app .atelier-shell .app-topbar {
+    padding: 0 16px;
+    gap: 12px;
+  }
+  #app .atelier-shell .app-topbar h1 {
+    padding-left: 12px;
+  }
+  #app .atelier-shell .top-tools {
+    gap: 6px;
+  }
+  #app .atelier-shell .brand {
+    font-size: 17px;
+  }
 }
-#app .atelier-shell.system-page .app-topbar {
-  height: 57px;
+@media (max-width: 1000px) {
+  #app .atelier-shell .app-topbar {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  #app .atelier-shell .brand span {
+    display: none;
+  }
+  #app .atelier-shell .top-tools {
+    flex-wrap: wrap;
+  }
+  .device-name {
+    max-width: 14vw;
+  }
 }
-#app .atelier-shell.system-page .app-topbar h1 {
-  font-size: 18px;
+@media (max-width: 700px) {
+  :root {
+    --rail-width: 58px;
+  }
+  #app .atelier-shell .app-topbar {
+    position: relative;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  #app .atelier-shell .rail nav button {
+    width: 48px;
+    min-height: 52px;
+  }
+  #app .atelier-shell .top-tools {
+    justify-content: flex-start;
+    row-gap: 6px;
+    width: 100%;
+  }
+  #app .atelier-shell .top-tools > button {
+    padding-inline: 6px;
+  }
+  #app .atelier-shell .connection-status {
+    font-size: 12px;
+    margin-right: auto;
+  }
+  #app .atelier-shell .device-name:not(:empty) {
+    max-width: 20vw;
+  }
+  #app .atelier-shell .rail {
+    top: 0;
+    height: 100dvh;
+  }
 }
-#app .atelier-shell .top-tools {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: 13px;
-  color: var(--ink2);
+@media (max-width: 350px) {
+  #app .atelier-shell .top-tools .connection-status {
+    flex-basis: 100%;
+  }
+  #app .atelier-shell .top-tools .device-name:not(:empty) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
-#app .atelier-shell .top-tools button {
-  min-height: 34px;
-  padding: 4px 10px;
-  font-size: 13px;
-}
-#app .atelier-shell .connection-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--raised);
-}
-#app .atelier-shell .dot {
-  width: 8px;
-  height: 8px;
-  background: var(--ink3);
-}
-#app .atelier-shell .dot.online {
-  background: #7fc17a;
-  box-shadow: 0 0 0 3px #7fc17a33;
+@media (min-width: 351px) and (max-width: 520px) {
+  #app .atelier-shell .top-tools .connection-status:has(.device-name:not(:empty)) {
+    display: grid;
+    grid-template-columns: 7px minmax(0, 1fr);
+    flex: 1 0 94px;
+    gap: 0 8px;
+    white-space: normal;
+  }
+  #app .atelier-shell .top-tools .device-name:not(:empty) {
+    grid-column: 1/-1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 }
 #app .atelier-shell .content {
-  max-width: 1500px;
+  max-width: 1680px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 32px 56px;
+  padding: 30px clamp(24px, 3vw, 56px) 56px;
 }
-#app .atelier-shell .content.system-content {
-  max-width: 1120px;
-  padding: 24px 32px 64px;
+#app
+  .atelier-shell
+  .content:is(
+    .system-content,
+    :has(> .settings-workspace, > .training-tabs, > .studio > .experiments-workspace):not(
+      .studio-content
+    )
+  ) {
+  max-width: 1220px;
 }
 #app .atelier-shell p {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--ink2);
 }
@@ -214,9 +429,9 @@
   border: 1px solid var(--line2);
   border-radius: 10px;
   color: var(--ink);
-  font-size: 15px;
-  min-height: 44px;
-  padding: 9px 12px;
+  font-size: 14px;
+  min-height: 40px;
+  padding: 8px 12px 8px var(--input-inset, 12px);
   max-width: 100%;
 }
 #app .atelier-shell textarea {
@@ -235,7 +450,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 20px;
-  box-shadow: none;
+  box-shadow: var(--panel-edge), var(--lift);
   min-width: 0;
 }
 #app .atelier-shell :is(.primary, .secondary) {
@@ -243,23 +458,26 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 9px 16px;
-  border-radius: 10px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 8px;
   border: 1px solid var(--line2);
   background: var(--raised);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 14px;
   white-space: normal;
 }
 #app .atelier-shell .primary {
-  background: var(--accent);
+  background: var(--fill-accent);
+  box-shadow:
+    inset 0 1px 0 #ffffff2b,
+    0 2px 8px #11092c14;
   border-color: var(--accent);
   color: var(--aink);
   font-weight: 700;
 }
 #app .atelier-shell .primary:hover:not(:disabled) {
-  background: #cde3ba;
+  filter: brightness(1.05);
 }
 #app .atelier-shell .secondary:hover:not(:disabled) {
   border-color: var(--accent);
@@ -273,7 +491,7 @@
 #app .atelier-shell .chip {
   display: inline-block;
   border-radius: 99px;
-  border: 1px solid #456347;
+  border: 1px solid var(--line2);
   background: var(--asoft);
   color: var(--accent);
   font-size: 12px;
@@ -282,7 +500,7 @@
 }
 #app .atelier-shell :is(.chip.warning, .status:not(.connected)) {
   background: var(--wsoft);
-  border-color: #6b5638;
+  border-color: var(--border-warning);
   color: var(--warm);
 }
 #app .atelier-shell .status {
@@ -299,7 +517,7 @@
 }
 #app .atelier-shell .notice.warning {
   background: var(--wsoft);
-  border-color: #6b5638;
+  border-color: var(--border-warning);
   color: var(--warm);
 }
 #app .atelier-shell summary {
@@ -373,7 +591,7 @@
 }
 #app .atelier-shell .page-tabs.vertical button[aria-selected='true'] {
   background: var(--asoft);
-  border-color: #456347;
+  border-color: var(--line2);
 }
 #app .atelier-shell [role='tabpanel'] {
   scroll-margin-top: 126px;
@@ -387,20 +605,37 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+#app .atelier-shell .page-intro h2 {
+  font-size: 24px;
+  line-height: 36px;
+  margin: 0 0 5px;
+  letter-spacing: 0.025em;
+  font-weight: 700;
 }
 #app .atelier-shell .page-intro p {
   margin: 0;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 1.5;
 }
-#app .atelier-shell .page-intro > div {
+#app .atelier-shell .page-intro > div:not(:first-child) {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 #app .atelier-shell .system-workspace > .page-tabs {
   position: sticky;
-  top: 57px;
+  top: var(--top);
   z-index: 10;
+}
+#app .atelier-shell .system-verdict:not(.warning),
+#app .atelier-shell .system-card .chip:not(.warning) {
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+  color: var(--ok);
 }
 #app .atelier-shell .system-verdict {
   display: flex;
@@ -408,7 +643,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 18px;
-  border: 1px solid #456347;
+  border: 1px solid var(--line2);
   background: var(--asoft);
   border-radius: 12px;
   margin-bottom: 16px;
@@ -416,7 +651,7 @@
 }
 #app .atelier-shell .system-verdict.warning {
   background: var(--wsoft);
-  border-color: #6b5638;
+  border-color: var(--border-warning);
 }
 #app .atelier-shell .system-summary-cards {
   display: grid;
@@ -441,6 +676,9 @@
   gap: 8px;
 }
 #app .atelier-shell .summary-title h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
   font-size: 15px;
   color: var(--ink2);
   margin: 0;
@@ -529,10 +767,10 @@
   color: var(--accent);
 }
 #app .atelier-shell .storage-legend > div:nth-child(2) span {
-  color: #90cbd2;
+  color: var(--ink2);
 }
 #app .atelier-shell .storage-legend > div:nth-child(3) span {
-  color: #c3b1d4;
+  color: var(--accent);
 }
 #app .atelier-shell .storage-legend strong {
   display: block;
@@ -664,7 +902,7 @@
 }
 #app .atelier-shell .host-path-display .ui-icon {
   margin-top: 2px;
-  color: #b5d0d9;
+  color: var(--ink2);
 }
 #app .atelier-shell .host-data-path code {
   display: block;
@@ -672,7 +910,7 @@
   font:
     12px/1.8 Consolas,
     monospace;
-  color: #b5d0d9;
+  color: var(--ink2);
   white-space: normal;
   user-select: all;
 }
@@ -780,7 +1018,7 @@
   font:
     12px/1.8 Consolas,
     monospace;
-  color: #b5d0d9;
+  color: var(--ink2);
 }
 #app .atelier-shell .environment-endpoint span {
   font-size: 12px;
@@ -863,7 +1101,7 @@
   font:
     12px/1.8 Consolas,
     monospace;
-  color: #b5d0d9;
+  color: var(--ink2);
 }
 #app .atelier-shell .engine-environment .environment-devices {
   grid-template-columns: minmax(0, 1fr);
@@ -933,7 +1171,7 @@
 }
 #app .atelier-shell .system-path-display .ui-icon {
   margin-top: 2px;
-  color: #b5d0d9;
+  color: var(--ink2);
 }
 #app .atelier-shell .system-path-display code,
 #app .atelier-shell .deployment-engine-url {
@@ -941,7 +1179,7 @@
   font:
     12px/1.8 Consolas,
     monospace;
-  color: #b5d0d9;
+  color: var(--ink2);
   user-select: all;
 }
 #app .atelier-shell .local-check-actions {
@@ -1124,7 +1362,7 @@
   font:
     12px/1.8 Consolas,
     monospace;
-  color: #b5d0d9;
+  color: var(--ink2);
 }
 #app .atelier-shell .storage-folder {
   width: 36px;
@@ -1149,8 +1387,8 @@
 }
 #app .atelier-shell .settings-workspace {
   display: grid;
-  grid-template-columns: 190px minmax(0, 680px);
-  gap: 28px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
 }
 #app .atelier-shell .settings {
   max-width: none;
@@ -1176,7 +1414,7 @@
   font:
     12px/1.8 Consolas,
     monospace;
-  color: #b5d0d9;
+  color: var(--ink2);
 }
 #app .atelier-shell .appearance-heading {
   display: flex;
@@ -1232,32 +1470,27 @@
 #app .atelier-shell .appearance-theme select {
   padding-left: 44px;
 }
-#app .atelier-shell .appearance-swatch {
+#app .atelier-shell .theme-symbol {
   position: absolute;
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--line2);
-  border-radius: 5px;
-  background: var(--raised);
-  box-shadow: inset -6px 0 var(--accent);
+  color: var(--accent);
   pointer-events: none;
 }
 #app .atelier-shell .appearance-note {
-  margin: 16px 0 0;
+  margin: 16px 0;
   font-size: 13px;
   color: var(--ink3);
   line-height: 1.75;
 }
 #app .atelier-shell .studio-content {
-  --studio-settings-top: 125px;
+  --studio-settings-top: 119px;
   --studio-image-hint-space: 0px;
   position: relative;
   max-width: none;
   padding: 0;
-  height: calc(100vh - 62px);
+  height: calc(100dvh - var(--top));
   overflow: hidden;
 }
 #app .atelier-shell .studio-content.studio-image-purpose {
@@ -1267,7 +1500,7 @@
   position: absolute;
   left: 24px;
   top: 22px;
-  width: 362px;
+  width: calc(var(--editor-width) - 48px);
   z-index: 8;
   display: grid;
   gap: 4px;
@@ -1311,14 +1544,14 @@
 }
 #app .atelier-shell .architecture-switch {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1.3fr 1.15fr 1fr;
   gap: 4px;
 }
 #app .atelier-shell .architecture-switch button {
   min-width: 0;
   font-size: 12px;
   min-height: 28px;
-  padding: 3px 4px;
+  padding: 3px 1px;
   border-radius: 7px;
 }
 #app .atelier-shell .architecture-switch button[aria-pressed='true'] {
@@ -1334,19 +1567,22 @@
 }
 @media (min-width: 1001px) {
   #app .atelier-shell .studio-content.krea-content {
+    background: var(--panel);
     display: flex;
     flex-direction: column;
   }
   #app .atelier-shell .krea-content > .krea-workspace {
     flex: 1;
     min-height: 0;
-    max-height: 65rem;
+    grid-template-columns: var(--editor-width) minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
   }
 }
 #app .atelier-shell .studio-workbench {
   display: grid;
-  grid-template-columns: 410px minmax(0, 1fr);
-  height: calc(100vh - 62px);
+  grid-template-columns: var(--editor-width) minmax(0, 1fr);
+  height: calc(100dvh - var(--top));
   min-height: 0;
   background: var(--bg);
 }
@@ -1531,8 +1767,15 @@
 #app .atelier-shell .studio-tools .panel {
   padding: 12px;
 }
-#app .atelier-shell .studio-tools .studio-layout-controls {
-  display: none;
+#app .atelier-shell .studio-fields-scroll .studio-layout-controls {
+  position: static;
+  margin: 6px 0;
+  padding: 0;
+  background: none;
+}
+#app .atelier-shell .studio-layout-controls button {
+  width: 100%;
+  font-size: 13px;
 }
 #app .atelier-shell .studio-preview {
   display: flex;
@@ -1564,8 +1807,23 @@
 #app .atelier-shell .empty-canvas p {
   font-size: 13px;
 }
-#app .atelier-shell .canvas-panel {
-  display: none;
+#app .atelier-shell .canvas-panel > summary {
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#app .atelier-shell .canvas-panel summary h2 {
+  font-size: 14px;
+  margin: 0;
+}
+#app .atelier-shell .canvas-panel summary::after {
+  content: '⌄';
+  margin-left: auto;
+}
+#app .atelier-shell .canvas-panel[open] summary::after {
+  transform: rotate(180deg);
 }
 #app .atelier-shell .size-presets {
   display: flex;
@@ -1628,7 +1886,7 @@
   display: flex;
   gap: 4px;
   background: var(--bg);
-  width: min(362px, calc(100% - 48px));
+  width: min(calc(var(--editor-width) - 48px), calc(100% - 48px));
 }
 #app .atelier-shell .flux-mode-switch button {
   min-height: 28px;
@@ -1684,18 +1942,19 @@
 }
 #app .atelier-shell :is(.artwork-grid, .asset-grid, .model-grid) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr));
+  gap: 24px 18px;
   align-items: start;
 }
-#app .atelier-shell .asset-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
+
 #app .atelier-shell :is(.artwork-card, .asset-card) {
   padding: 0;
   overflow: hidden;
 }
-#app .atelier-shell :is(.artwork-card, .asset-card) > :not(.artwork-cover):not(a:first-child) {
+#app
+  .atelier-shell
+  :is(.artwork-card, .asset-card)
+  > :not(.artwork-cover, .asset-cover, .gallery-overlay, .gallery-card-meta):not(a:first-child) {
   margin-left: 14px;
   margin-right: 14px;
 }
@@ -1761,7 +2020,8 @@
   flex-direction: column;
 }
 #app .atelier-shell .artwork-dialog::backdrop {
-  background: #000a;
+  background: #070815b3;
+  backdrop-filter: blur(5px);
 }
 #app .atelier-shell .preview-grid {
   display: grid;
@@ -1947,9 +2207,6 @@
   #app .atelier-shell .top-tools {
     gap: 6px;
   }
-  #app .atelier-shell .top-tools .connection-status {
-    display: none;
-  }
   #app .atelier-shell .page-intro {
     flex-wrap: wrap;
   }
@@ -1986,7 +2243,7 @@
 }
 #app .atelier-shell .view-switch button[aria-pressed='true'] {
   background: var(--asoft);
-  border-color: #456347;
+  border-color: var(--line2);
   color: var(--accent);
 }
 #app .atelier-shell .purpose-tabs {
@@ -2005,7 +2262,7 @@
   font-size: 15px;
 }
 #app .atelier-shell .purpose-tabs button[aria-pressed='true'] {
-  border-color: #456347;
+  border-color: var(--line2);
   background: var(--asoft);
   color: var(--accent);
 }
@@ -2039,34 +2296,50 @@
 }
 #app .atelier-shell .gallery-overlay {
   position: absolute;
-  top: 8px;
-  width: 40px;
-  height: 40px;
+  top: 12px;
+  width: 32px;
+  height: 32px;
   min-height: 0;
   padding: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
   border: 1px solid var(--line2);
-  background: #0a0e0ccc;
-  color: var(--ink);
+  background: #111216bf;
+  color: #fff;
   font-size: 18px;
   z-index: 2;
 }
 #app .atelier-shell .gallery-overlay.select {
-  left: 8px;
+  left: 12px;
+  border-radius: 7px;
+  height: 26px;
+  width: 26px;
+  border-color: #fffb;
+}
+#app .atelier-shell .gallery-overlay.select[aria-pressed='false'] {
+  background: #11121670;
+}
+#app .atelier-shell .gallery-overlay.select[aria-pressed='false']:not(:hover) svg {
+  opacity: 0;
 }
 #app .atelier-shell .gallery-overlay.favorite {
-  right: 8px;
+  right: 12px;
 }
-#app .atelier-shell .gallery-overlay[aria-pressed='true'] {
+#app .atelier-shell .gallery-overlay.favorite[aria-pressed='true'] {
+  color: #ffca70;
+}
+#app .atelier-shell .gallery-overlay.favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#app .atelier-shell .gallery-overlay.select[aria-pressed='true'] {
   background: var(--accent);
   color: var(--aink);
   border-color: var(--accent);
 }
 #app .atelier-shell .gallery-card-meta {
-  padding: 16px 16px 10px;
-  margin: 0 !important;
+  padding: 12px 16px 8px;
+  margin: 0;
 }
 #app .atelier-shell .gallery-card-meta .card-title {
   display: flex;
@@ -2089,10 +2362,11 @@
 }
 #app .atelier-shell .gallery-card-meta .gallery-model-name {
   color: var(--ink2);
-  margin: 6px 0 10px;
+  margin: 4px 0;
   font-size: 12px;
 }
 #app .atelier-shell .gallery-file-meta {
+  margin: 0;
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -2105,8 +2379,8 @@
 #app .atelier-shell .gallery-card-footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding-top: 8px;
-  margin-top: 10px;
+  padding-top: 4px;
+  margin-top: 6px;
   border-top: 1px solid var(--line);
 }
 #app .atelier-shell .gallery-card-footer > p {
@@ -2413,7 +2687,7 @@
 }
 #app .atelier-shell .library > .page-tabs button[aria-selected='true'] {
   background: var(--asoft);
-  border-color: #416445;
+  border-color: var(--line2);
 }
 
 #app .atelier-shell .comparison-grid {
@@ -2444,9 +2718,10 @@
 #app .atelier-shell :is(.asset-browser-tools, .gallery-browser-tools, .model-browser-tools) {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 22px 0;
-  min-height: 44px;
+  gap: 16px;
+  margin: 0 0 24px;
+  min-height: 40px;
+  flex-wrap: wrap;
 }
 #app .atelier-shell .gallery-browser-tools,
 #app .atelier-shell .gallery-browser-tools .purpose-tabs {
@@ -2464,15 +2739,14 @@
   margin: 0;
 }
 #app .atelier-shell .asset-search {
-  margin-left: auto;
-  width: 280px;
+  width: clamp(200px, 23vw, 340px);
   flex: none;
 }
 #app .atelier-shell .asset-search input {
   width: 100%;
 }
 #app .atelier-shell .gallery-search {
-  width: 280px;
+  width: clamp(200px, 23vw, 340px);
   max-width: 100%;
   flex: none;
 }
@@ -2480,7 +2754,7 @@
   width: 170px;
   max-width: 100%;
 }
-#app .atelier-shell .gallery-browser-tools .view-switch {
+#app .atelier-shell .gallery-browser-tools .gallery-sort {
   margin-left: auto;
 }
 #app .atelier-shell .view-switch {
@@ -2501,30 +2775,16 @@
   .view-switch
   button[aria-pressed='true'] {
   background: var(--asoft);
-  border-color: #456347;
+  border-color: var(--line2);
   color: var(--accent);
 }
-#app .atelier-shell .gallery-list-meta {
+.gallery-description {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: 0 12px;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: -8px 0 14px;
-  min-height: 34px;
 }
-#app .atelier-shell .gallery-list-meta label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 0;
-  color: var(--ink3);
-}
-#app .atelier-shell .gallery-list-meta select {
-  min-height: 30px;
-  height: 30px;
-  padding: 2px 8px;
-  font-size: 13px;
+#app .atelier-shell .gallery-list-meta .footnote {
+  line-height: 1.5;
 }
 #app .atelier-shell .asset-card > a:first-child {
   aspect-ratio: 4 / 3;
@@ -2594,7 +2854,7 @@
 }
 #app .atelier-shell .model-browser-tools {
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 #app .atelier-shell .model-browser-tools .page-tabs {
   border: 0;
@@ -2608,7 +2868,7 @@
 }
 #app .atelier-shell .model-browser-tools .page-tabs button[aria-selected='true'] {
   background: var(--asoft);
-  border-color: #456347;
+  border-color: var(--line2);
   font-weight: 400;
 }
 #app .atelier-shell .model-browser-tools .view-switch > span {
@@ -2763,8 +3023,8 @@
 }
 #app .atelier-shell .training-review-grid {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 200px minmax(0, 1fr) 320px;
+  gap: 18px;
   align-items: start;
 }
 #app .atelier-shell .training-review-grid .review-navigation {
@@ -2854,9 +3114,6 @@
   font-size: 13px;
   line-height: 1.4;
   margin: 0;
-}
-#app .atelier-shell .studio-settings .editor > h2 {
-  display: none;
 }
 #app .atelier-shell .studio-settings textarea {
   height: 110px;
@@ -3151,7 +3408,7 @@
   clip-path: inset(50%);
 }
 #app .atelier-shell .asset-browser-tools .asset-search {
-  margin-left: auto;
+  margin-left: 0;
 }
 #app .atelier-shell .studio-preview {
   height: calc(100vh - 157px);
@@ -3251,11 +3508,11 @@
   max-height: 440px;
   overflow-y: auto;
 }
-#app .atelier-shell:not(.system-page) :is(h2, h3, h4) {
+#app .atelier-shell:not(.system-page) :is(h2, h3, h4):where(:not(.page-intro h2)) {
   line-height: 1.35;
 }
 #app .atelier-shell .experiment-workspace > .page-intro {
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 #app .atelier-shell .comparison-summary h2 {
   margin-bottom: 10px;
@@ -3304,7 +3561,7 @@
 }
 
 #app .atelier-shell .model-grid:not(.model-list) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
 }
 
 /* Completed results and shared model collection layouts. */
@@ -3354,9 +3611,10 @@
   max-width: 220px;
   padding: 5px 8px;
 }
-#app .atelier-shell .model-collection {
+#app .atelier-shell :is(.model-grid:not(.model-list), .collection-cards) {
   min-width: 0;
-  gap: 16px;
+  max-width: 1400px;
+  column-gap: 18px;
 }
 #app .atelier-shell .collection-list {
   display: block;
@@ -3378,7 +3636,7 @@
 }
 #app .atelier-shell .collection-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
 }
 #app .atelier-shell .collection-cards > article {
   margin: 0;
@@ -3425,11 +3683,11 @@
   font-size: 13px;
 }
 #app .atelier-shell .model-entry-info > details > summary {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 550;
   min-height: 0;
   cursor: pointer;
-  color: var(--ink2);
+  color: var(--ink);
 }
 #app .atelier-shell .model-entry-info > details[open] {
   padding-bottom: 4px;
@@ -3444,13 +3702,13 @@
   margin: 0;
 }
 #app .atelier-shell :is(.model-list, .collection-list) .model-entry-status:has(.connected) {
-  flex: 1;
+  flex: none;
 }
 #app .atelier-shell .model-entry-status > .status {
-  display: block;
-  width: 100%;
+  display: inline-block;
+  width: fit-content;
   padding: 2px 10px;
-  border: 1px solid #6b5638;
+  border: 1px solid var(--border-warning);
   border-radius: 99px;
   background: var(--wsoft);
   color: var(--warm);
@@ -3459,9 +3717,9 @@
   white-space: nowrap;
 }
 #app .atelier-shell .model-entry-status > .status.connected {
-  background: var(--asoft);
-  border-color: #456347;
-  color: var(--accent);
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+  color: var(--ok);
 }
 #app .atelier-shell .model-entry-status > .status::before {
   content: none;
@@ -3481,12 +3739,14 @@
 }
 #app .atelier-shell :is(.model-grid:not(.model-list), .collection-cards) > .model-entry {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 6px;
 }
 #app .atelier-shell :is(.model-grid:not(.model-list), .collection-cards) .model-entry-info {
-  flex: initial;
+  flex: 1 0 100%;
+  order: 1;
   width: 100%;
 }
 #app
@@ -3497,7 +3757,7 @@
   font-size: 16px;
 }
 #app .atelier-shell :is(.model-grid:not(.model-list), .collection-cards) .model-entry-action {
-  margin-top: auto;
+  margin-left: auto;
 }
 @media (max-width: 600px) {
   #app .atelier-shell :is(.model-list, .collection-list) > .model-entry {
@@ -3506,6 +3766,7 @@
   }
   #app .atelier-shell :is(.model-list, .collection-list) .model-entry-info {
     flex-basis: 100%;
+    order: 1;
   }
   #app .atelier-shell :is(.model-grid:not(.model-list), .collection-cards) {
     grid-template-columns: minmax(0, 1fr);
@@ -3518,8 +3779,8 @@
   margin-top: 16px;
 }
 #app .atelier-shell .library .placeholder {
-  background: #18211c;
-  border: 1px dashed #9aaa9a;
+  background: var(--panel);
+  border: 1px dashed var(--ink3);
   padding: 65px 25px;
 }
 #app .atelier-shell .library .placeholder > :is(h2, h3) {
@@ -3543,6 +3804,7 @@
   border-top: 0;
 }
 #app .atelier-shell .asset-cover {
+  aspect-ratio: 1.23;
   width: 100%;
   display: block;
   padding: 0;
@@ -3551,6 +3813,9 @@
   overflow: hidden;
 }
 #app .atelier-shell .asset-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 #app .atelier-shell .asset-dialog {
@@ -3651,7 +3916,7 @@
 }
 #app .atelier-shell .asset-original-link:hover {
   background: var(--asoft);
-  border-color: #456347;
+  border-color: var(--line2);
   color: var(--accent);
 }
 #app .atelier-shell .asset-detail-info {
@@ -3757,7 +4022,7 @@
 }
 /* The supplied icons have different internal whitespace; compensate only in these actions. */
 #app .atelier-shell .asset-action-create > .ui-icon {
-  transform: translateY(2px);
+  transform: translateY(0.375px);
 }
 #app .atelier-shell .asset-action-edit > .ui-icon {
   transform: translateY(0.5px);
@@ -3825,7 +4090,7 @@
 }
 #app .atelier-shell .field-error {
   display: block;
-  color: #edb5aa;
+  color: var(--danger);
   font-size: 12px;
   line-height: 1.6;
   margin: 5px 0 9px;
@@ -3834,7 +4099,7 @@
   display: none;
 }
 #app .atelier-shell [aria-invalid='true'] {
-  border-color: #edb5aa;
+  border-color: var(--danger);
 }
 #app .atelier-shell .preflight-fields {
   font-size: 12px;
@@ -3845,8 +4110,6 @@
 }
 #app .atelier-shell .preflight-fields ul,
 #app .atelier-shell .preflight-blockers ul {
-  max-height: 110px;
-  overflow: auto;
   margin: 4px 0;
   padding-left: 18px;
 }
@@ -4012,6 +4275,8 @@
   margin-right: -16px;
   scrollbar-gutter: stable;
 }
+#app .atelier-shell .studio-fields-scroll > .editor-disclosure,
+#app .atelier-shell .editor-disclosure > .panel,
 #app .atelier-shell .studio-fields-scroll > .panel {
   padding: 0;
   border: 0;
@@ -4027,7 +4292,7 @@
 }
 
 #app .atelier-shell .studio-content.simple-content {
-  height: calc(100vh - 62px);
+  height: calc(100dvh - var(--top));
   overflow: auto;
 }
 #app .atelier-shell .simple-content .simple-stage .studio-preview {
@@ -4142,7 +4407,8 @@
   overflow-wrap: anywhere;
 }
 #app .atelier-shell .app-topbar > .page-tabs {
-  margin: 0 auto 0 24px;
+  margin: 0;
+  flex: none;
 }
 @media (max-width: 900px) {
   #app .atelier-shell .studio-stage .generation-statusbar {
@@ -4188,5 +4454,1939 @@
   }
   #app .atelier-shell .simple-content .generation-statusbar {
     padding: 0 16px 16px;
+  }
+}
+/* Shared segmented choices and workspace status */
+#app
+  .atelier-shell
+  :is(
+    .page-tabs:not(.vertical),
+    .purpose-tabs,
+    .gallery-browser-tools .view-switch,
+    .model-browser-tools .view-switch,
+    .training-tabs
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: var(--stage);
+  border-radius: 10px;
+  padding: 4px;
+}
+#app
+  .atelier-shell
+  :is(
+    .page-tabs:not(.vertical),
+    .purpose-tabs,
+    .gallery-browser-tools .view-switch,
+    .model-browser-tools .view-switch,
+    .training-tabs
+  )
+  button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ink2);
+  min-height: 30px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+#app
+  .atelier-shell
+  :is(
+    .page-tabs:not(.vertical),
+    .purpose-tabs,
+    .gallery-browser-tools .view-switch,
+    .model-browser-tools .view-switch,
+    .training-tabs
+  )
+  button:is([aria-selected='true'], [aria-pressed='true'], [aria-pressed='true']:hover) {
+  background: linear-gradient(165deg, var(--asoft), var(--hover));
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px var(--accent-line),
+    0 1px 3px #0001;
+}
+#app .atelier-shell :is(.page-tabs, .purpose-tabs, .view-switch, .training-tabs) button:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+#app .atelier-shell .training-tabs button[aria-pressed] {
+  min-height: 46px;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 4px 14px;
+}
+#app .atelier-shell .training-tabs small {
+  font-weight: 400;
+}
+#app .atelier-shell .training-tabs button[aria-pressed='true'] small {
+  color: var(--ink2);
+}
+#app .atelier-shell .system-card .endpoint {
+  border: 0;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: var(--stage);
+  color: var(--ink);
+  font:
+    12px/1.6 Consolas,
+    monospace;
+}
+#app .atelier-shell .system-card .usage-track > span {
+  border-radius: inherit;
+}
+#app .atelier-shell .summary-resource + .summary-resource .usage-track:not(.warning) > span {
+  background: var(--ok);
+}
+#app .atelier-shell .system-card > .usage-track > span {
+  background: var(--warm);
+}
+#app .atelier-shell .system-card .chip {
+  border: none;
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+#app .atelier-shell .summary-title {
+  margin-bottom: 14px;
+}
+#app .atelier-shell .summary-title h2 {
+  color: var(--ink);
+}
+#app .atelier-shell .system-verdict {
+  padding-block: 8px;
+}
+#app .atelier-shell .settings-workspace .page-tabs.vertical {
+  background: transparent;
+}
+#app .atelier-shell .settings-workspace .page-tabs.vertical button[aria-selected='true'] {
+  background: var(--asoft);
+  border-color: transparent;
+}
+#app .atelier-shell .app-topbar > .page-tabs {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+#app .atelier-shell .app-topbar > .page-tabs button {
+  padding-inline: 16px;
+}
+#app .atelier-shell .simple-content .simple-intro .secondary {
+  min-height: 28px;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-color: transparent;
+  background: none;
+  color: var(--ink2);
+}
+#app .atelier-shell .simple-steps li {
+  font-size: 12px;
+}
+#app .atelier-shell .simple-steps li > span:first-child {
+  width: 20px;
+  height: 20px;
+  flex-basis: 20px;
+  font-size: 11px;
+}
+#app .atelier-shell .simple-content .simple-variant.secondary {
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--panel);
+  min-height: 32px;
+  padding: 4px 9px;
+}
+#app .atelier-shell .simple-content .simple-style-option {
+  flex-direction: column;
+  align-items: start;
+  gap: 0;
+  padding: 4px 11px;
+}
+#app .atelier-shell .simple-content .simple-style-option small {
+  font-size: 11px;
+}
+#app .atelier-shell .simple-content .simple-editor {
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0;
+}
+#app .atelier-shell .simple-content .simple-editor .recipe-fields > p {
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .simple-content .recipe-intro {
+  padding: 0;
+  border: 0;
+  margin: 4px 0;
+}
+#app .atelier-shell .recipe-intro summary {
+  color: var(--ink3);
+  font-size: 12px;
+  min-height: 24px;
+}
+#app .atelier-shell .simple-content .recipe-feedback {
+  font-size: 12px;
+  padding: 6px 24px;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink2);
+}
+#app .atelier-shell .simple-content .simple-load-actions button {
+  flex: 1;
+  min-height: 34px;
+  font-size: 13px;
+  background: var(--raised);
+  border-color: var(--line2);
+  color: var(--ink);
+  padding: 5px;
+}
+#app .atelier-shell .simple-content .simple-load-actions .primary:only-child {
+  color: var(--accent);
+}
+#app .atelier-shell .simple-load-actions button:enabled:hover {
+  border-color: var(--accent);
+}
+#app .atelier-shell .simple-editor fieldset {
+  margin-top: 12px;
+}
+#app .atelier-shell .simple-actions > .secondary {
+  color: var(--accent);
+  background: transparent;
+  border-color: transparent;
+}
+#app .atelier-shell .simple-actions > .secondary:enabled:hover {
+  background: var(--raised);
+}
+#app .atelier-shell .simple-size .simple-ratios {
+  order: 3;
+  width: 100%;
+}
+#app .atelier-shell .simple-content .simple-ratios button.secondary {
+  flex: 1;
+  gap: 8px;
+  border-radius: 8px;
+}
+.simple-ratios i {
+  height: 14px;
+  border: 1.6px solid currentColor;
+  border-radius: 3px;
+}
+#app .atelier-shell .simple-content .simple-editor .prompt-editor textarea {
+  min-height: 116px;
+  height: clamp(116px, 14dvh, 160px);
+  line-height: 1.55;
+}
+#app .atelier-shell .simple-content .simple-editor .prompt-editor.expanded textarea {
+  min-height: clamp(250px, 42dvh, 540px);
+}
+#app .atelier-shell .simple-content .simple-editor .prompt-editor-title {
+  margin: 0;
+}
+#app .atelier-shell .simple-content .simple-editor .prompt-editor {
+  margin-bottom: 10px;
+}
+#app .atelier-shell .simple-content .simple-submit .primary,
+#app .atelier-shell .studio-submit .generation-submit .primary {
+  min-height: 50px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+#app .atelier-shell .simple-content .generation-statusbar {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  background: var(--rail);
+}
+#app .atelier-shell .simple-content .simple-stage > .notice {
+  margin: 6px 24px 0;
+  padding: 5px 12px;
+  font-size: 12px;
+}
+#app .atelier-shell .studio-preview .stage-heading {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: start;
+  min-height: 34px;
+}
+#app .atelier-shell .stage-heading .stage-dimensions {
+  align-self: center;
+  font-size: 12px;
+}
+#app .atelier-shell .stage-heading .comparison-chips {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .stage-heading .comparison-chips > span {
+  border-radius: 5px;
+  background: var(--raised);
+  border: 0;
+}
+#app .atelier-shell .stage-heading strong {
+  font-size: 16px;
+  border-right: 1px solid var(--line2);
+  padding-right: 16px;
+}
+#app .atelier-shell .studio-stage,
+#app .atelier-shell .simple-stage {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--grid-dot) 0.75px, transparent 0.8px);
+  background-size: 17px 17px;
+}
+#app .atelier-shell .studio-preview .empty-canvas {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px dashed var(--line2);
+  border-radius: 12px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin: auto;
+  justify-content: safe center;
+}
+#app .atelier-shell .studio-preview .empty-canvas .ui-icon {
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+#app .atelier-shell .studio-preview .empty-canvas p {
+  margin: 5px 0;
+  color: var(--ink3);
+}
+#app .atelier-shell .studio-settings,
+#app .atelier-shell .studio-submit,
+#app .atelier-shell .studio-navigation,
+#app .atelier-shell .studio-content .flux-mode-switch {
+  background: var(--panel);
+}
+#app .atelier-shell .studio-settings .size-presets[role='group'] button {
+  flex: 1;
+  background: var(--raised);
+  border-radius: 8px;
+}
+#app .atelier-shell .studio-settings .size-presets[role='group'] button[aria-pressed='true'] {
+  background: var(--asoft);
+}
+#app .atelier-shell .studio-settings .size-presets[role='group'] i {
+  border-radius: 3px;
+}
+#app .atelier-shell .studio-settings .size-presets button:enabled:hover {
+  border-color: var(--accent);
+}
+#app .atelier-shell .studio-settings .studio-advanced {
+  border-width: 1px 0;
+  border-radius: 0;
+  padding: 12px 0;
+  background: none;
+}
+#app .atelier-shell .studio-utility-bar > button {
+  background: var(--raised);
+}
+#app .atelier-shell .studio-settings .studio-field-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+#app .atelier-shell .studio-settings #draft-model {
+  background: var(--raised);
+  border-color: var(--line2);
+  margin-bottom: 12px;
+}
+#app .atelier-shell .studio-settings .studio-field-label:first-child {
+  margin-top: 0;
+}
+#app .atelier-shell .workflow-switch button[aria-pressed='true'] {
+  background: var(--asoft);
+  color: var(--accent);
+}
+@media (min-width: 1001px) {
+  #app .atelier-shell .simple-content .simple-stage {
+    container-type: size;
+  }
+  #app .atelier-shell .simple-content .simple-stage .studio-preview {
+    flex: 1 0 auto;
+    --simple-canvas-height: clamp(210px, calc(100cqh - 180px), min(60dvh, 680px));
+    padding: 12px 24px;
+    gap: 8px;
+  }
+  #app .atelier-shell .simple-content .simple-stage:has(> .notice) .studio-preview {
+    --simple-canvas-height: clamp(210px, calc(100cqh - 222px), min(60dvh, 680px));
+  }
+  #app .atelier-shell .simple-content .studio-preview .result-canvas {
+    width: 100%;
+  }
+  #app .atelier-shell .studio-stage {
+    padding: 14px 24px 0;
+  }
+  #app .atelier-shell .studio-navigation {
+    top: 12px;
+  }
+  #app .atelier-shell .studio-content .flux-mode-switch {
+    top: calc(120px + var(--studio-image-hint-space));
+  }
+  #app .atelier-shell .krea-content > .studio-navigation {
+    background: none;
+    top: auto;
+    margin-top: 12px;
+  }
+  #app .atelier-shell .studio-content .studio-settings {
+    padding-inline: 24px;
+  }
+  #app .atelier-shell .studio-fields-scroll {
+    margin-right: -18px;
+    padding-right: 8px;
+  }
+  #app .atelier-shell .studio-stage .studio-preview {
+    gap: 10px;
+  }
+}
+@media (max-width: 1000px) {
+  #app .atelier-shell .studio-page .app-topbar {
+    height: auto;
+    position: relative;
+  }
+  #app .atelier-shell .studio-content.simple-content {
+    height: auto;
+    overflow: visible;
+  }
+  #app .atelier-shell .studio-content .studio-settings {
+    overflow: visible;
+  }
+  #app .atelier-shell .studio-navigation {
+    background: none;
+  }
+  #app .atelier-shell .studio-preview .empty-canvas {
+    max-height: 55dvh;
+    min-height: 200px;
+  }
+  #app .atelier-shell .studio-preview {
+    height: auto;
+    min-height: 360px;
+  }
+  #app .atelier-shell .app-topbar > .page-tabs {
+    flex-basis: auto;
+  }
+  #app .atelier-shell .app-topbar {
+    height: auto;
+    position: relative;
+  }
+}
+@media (max-width: 700px) {
+  #app .atelier-shell .app-topbar > .page-tabs {
+    order: 0;
+  }
+  #app .atelier-shell .app-topbar > .page-tabs button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  #app .atelier-shell .app-topbar h1 {
+    font-size: 15px;
+  }
+  #app .atelier-shell .content:not(.studio-content) {
+    padding: 18px 12px 48px;
+  }
+  #app .atelier-shell .studio-settings {
+    padding-inline: 12px;
+  }
+  #app .atelier-shell .studio-fields-scroll {
+    margin: 0;
+    padding-right: 0;
+    overflow: visible;
+  }
+  #app .atelier-shell .workflow-switch button {
+    font-size: 11px;
+  }
+  #app .atelier-shell .studio-navigation,
+  #app .atelier-shell .krea-content > .studio-navigation {
+    margin: 10px;
+  }
+  #app .atelier-shell .studio-stage {
+    padding: 12px;
+  }
+  #app .atelier-shell .studio-stage .generation-statusbar {
+    margin: 0;
+    padding: 12px;
+  }
+  #app .atelier-shell .simple-content .simple-stage .studio-preview {
+    padding: 12px;
+  }
+  #app .atelier-shell .simple-content .generation-statusbar {
+    padding: 12px;
+  }
+}
+#app .atelier-shell .studio-settings .studio-option {
+  margin: 8px 0 0;
+  background: none;
+  padding: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+#app .atelier-shell .studio-option summary,
+#app .atelier-shell .sampling-links button {
+  background: transparent;
+  min-height: 40px;
+  text-align: left;
+  color: var(--ink);
+  font-size: 13px;
+  padding: 8px 0;
+  font-weight: 500;
+}
+#app .atelier-shell .studio-option summary::marker {
+  color: var(--ink3);
+}
+#app .atelier-shell .studio-option small,
+#app .atelier-shell .sampling-links small {
+  float: right;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink3);
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .sampling-links button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+#app .atelier-shell .sampling-links .ui-icon {
+  color: var(--ink2);
+}
+#app .atelier-shell .sampling-links button:enabled:hover,
+#app .atelier-shell .studio-option summary:hover {
+  color: var(--accent);
+}
+#app .atelier-shell .sampling-links + .studio-advanced {
+  margin-top: 0;
+}
+@media (min-width: 1001px) {
+  #app .atelier-shell .text-settings-scroll .prompt-editor {
+    margin-bottom: 8px;
+  }
+  #app .atelier-shell .studio-option + .size-presets-label {
+    margin-top: 6px;
+  }
+  #app .atelier-shell .text-settings-scroll .size-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    font-size: 12px;
+  }
+  #app .atelier-shell .text-settings-scroll .size-summary small {
+    margin-top: 0;
+  }
+  #app .atelier-shell .sampling-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #app .atelier-shell .sampling-links button {
+    flex-wrap: wrap;
+    padding-block: 4px;
+    gap: 0 6px;
+  }
+  #app .atelier-shell .sampling-links small {
+    width: 100%;
+    line-height: 1.4;
+  }
+}
+#app .atelier-shell .download-result {
+  margin-left: auto;
+  color: var(--ink2);
+}
+#app .atelier-shell .result-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 170px;
+}
+#app .atelier-shell .result-viewport {
+  min-height: 0;
+  width: 100%;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#app .atelier-shell .result-viewport img {
+  object-fit: contain;
+  width: calc(100% * var(--zoom));
+  height: calc(100% * var(--zoom));
+  max-width: none;
+  max-height: none;
+  border-radius: 10px;
+}
+#app .atelier-shell .result-canvas:fullscreen {
+  background: var(--bg);
+  padding: 20px;
+  width: 100%;
+  height: 100%;
+}
+#app .atelier-shell .result-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 1px 5px;
+  background: var(--rail);
+  border: 1px solid var(--line2);
+  box-shadow: 0 3px 12px #0002;
+}
+#app .atelier-shell .result-tools span {
+  font-size: 12px;
+  text-align: center;
+  font-weight: 600;
+  min-width: 42px;
+}
+#app .atelier-shell .recent-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#app .atelier-shell .generation-statusbar:has(.recent-results) {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  padding-block: 10px 18px;
+}
+#app .atelier-shell .recent-results {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 12px;
+}
+#app .atelier-shell .recent-results button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: min(92px, calc((100% - 96px) / 9));
+  height: 64px;
+  border-radius: 9px;
+  padding: 0;
+  background: var(--raised);
+  color: var(--ink2);
+  font-size: 11px;
+}
+#app .atelier-shell .recent-results button img {
+  height: 64px;
+  width: 100%;
+  object-fit: cover;
+  min-width: 0;
+  border-radius: inherit;
+}
+#app .atelier-shell .recent-results button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#app .atelier-shell .recent-results button:hover {
+  background: var(--hover);
+}
+@media (min-width: 1001px) {
+  #app .atelier-shell .studio-stage:has(.recent-results) > .studio-preview {
+    height: calc(100dvh - var(--top) - 167px);
+  }
+  #app .atelier-shell .studio-stage:has(.recent-results) .empty-canvas {
+    width: min(100%, calc((100dvh - 365px) * var(--canvas-ratio)));
+  }
+}
+@media (max-width: 1150px) {
+  #app .atelier-shell .recent-results {
+    overflow-x: auto;
+    padding: 5px;
+  }
+  #app .atelier-shell .recent-results button {
+    flex: none;
+    width: 72px;
+  }
+}
+@media (max-width: 1000px) {
+  #app .atelier-shell .generation-statusbar:has(.recent-results) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #app .atelier-shell .recent-results {
+    width: 100%;
+    min-width: 0;
+  }
+  #app .atelier-shell .studio-stage .result-canvas {
+    flex: none;
+    height: 50dvh;
+  }
+}
+#app .atelier-shell .model-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0;
+}
+#app .atelier-shell .model-filter label {
+  display: block;
+  min-width: 0;
+  flex: none;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+#app .atelier-shell .model-filter input[type='search'] {
+  width: clamp(200px, 23vw, 340px);
+  max-width: 100%;
+}
+#app .atelier-shell .model-filter :is(input, select),
+#app .atelier-shell :is(.gallery-browser-tools, .asset-browser-tools) :is(input, select) {
+  height: 41px;
+  margin: 0;
+}
+#app .atelier-shell .model-filter [role='status'] {
+  font-size: 12px;
+  color: var(--ink3);
+  padding: 0;
+  margin-right: auto;
+}
+#app .atelier-shell .model-filter button {
+  margin: 0;
+}
+#app .atelier-shell .library .model-entry-info > :is(h2, h3) {
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+#app .atelier-shell .library .model-entry-action > button {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+}
+#app .atelier-shell .library .model-entry-action > button:enabled:hover {
+  border-color: var(--accent);
+}
+#app .atelier-shell .model-browser-tools .view-switch > span,
+#app .atelier-shell .gallery-browser-tools .view-switch > span {
+  padding-inline: 8px;
+}
+@media (max-height: 870px) and (min-width: 1001px) {
+  :root {
+    --top: 60px;
+  }
+  #app .atelier-shell .studio-content .studio-settings {
+    padding-inline: 21px;
+  }
+  #app .atelier-shell .studio-navigation,
+  #app .atelier-shell .studio-content .flux-mode-switch {
+    left: 21px;
+    width: calc(var(--editor-width) - 42px);
+  }
+  #app .atelier-shell .krea-content > .studio-navigation {
+    left: auto;
+    margin-inline: 21px;
+  }
+  #app .atelier-shell .studio-preview {
+    height: calc(100dvh - 151px);
+  }
+  #app .atelier-shell .studio-stage > .stage-view-switch + .studio-preview {
+    height: calc(100dvh - 211px);
+  }
+  #app .atelier-shell .studio-fields-scroll .prompt-editor {
+    margin-bottom: 10px;
+  }
+}
+@media (max-width: 1260px) and (min-width: 1001px) {
+  #app .atelier-shell .training-review-grid {
+    grid-template-columns: 170px minmax(0, 1fr) 260px;
+  }
+}
+@media (max-width: 1000px) {
+  #app .atelier-shell .mask-drawing-area {
+    min-height: clamp(180px, 40dvh, 440px);
+  }
+  /* A new stroke changes the save reminder. Keep the canvas stationary under the pointer. */
+  #app .atelier-shell .studio-settings:has(#inpaint-source) .preflight-feedback:not(:empty) {
+    min-height: min(160px, 22vh);
+  }
+  #app .atelier-shell .gallery-browser-tools .gallery-sort {
+    margin: 0;
+  }
+}
+
+/* Page navigation and common controls. */
+#app .atelier-shell .page-intro > div:has(.page-mark) {
+  position: relative;
+  padding-inline-start: 66px;
+}
+#app .atelier-shell .page-mark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  color: var(--accent);
+  border-radius: 15px;
+  box-sizing: content-box;
+  padding: 12px;
+  background: linear-gradient(150deg, var(--asoft), var(--halo));
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--panel-edge);
+}
+#app .atelier-shell .brand-icon {
+  filter: drop-shadow(0 3px 7px var(--halo));
+}
+#app .atelier-shell .top-tools .connection-status {
+  padding-inline-end: 4px;
+}
+#app .atelier-shell .top-tools .task-drawer-trigger {
+  border-left-color: var(--line);
+  border-radius: 0;
+  padding-left: 16px;
+}
+#app .atelier-shell .task-drawer-trigger[aria-expanded='true'],
+#app .atelier-shell .task-drawer-trigger:hover {
+  color: var(--accent);
+}
+#app .atelier-shell .task-drawer-trigger .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .page-tabs button .ui-icon {
+  color: var(--ink3);
+}
+#app .atelier-shell .page-tabs button[aria-selected='true'] .ui-icon,
+#app .atelier-shell :is(.view-switch, .purpose-tabs) button[aria-pressed='true'] .ui-icon {
+  color: var(--accent);
+}
+#app
+  .atelier-shell
+  :is(
+    .primary,
+    .secondary,
+    .icon-action,
+    nav button,
+    .view-switch button,
+    summary,
+    .simple-card,
+    .purpose-tabs button,
+    .asset-card,
+    .artwork-card
+  ) {
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease,
+    filter 0.16s ease;
+}
+#app .atelier-shell :is(.secondary, .icon-action):enabled:active {
+  background-color: var(--hover);
+}
+#app .atelier-shell .primary:enabled:active {
+  filter: brightness(0.96);
+}
+#app .atelier-shell :is(input, textarea, select):not([aria-invalid='true']):enabled:hover {
+  border-color: var(--ink3);
+}
+#app .atelier-shell :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+#app .atelier-shell input[type='file']::file-selector-button {
+  cursor: pointer;
+  border: 1px solid var(--accent-line);
+  border-radius: 7px;
+  color: var(--accent);
+  background: var(--asoft);
+  padding: 6px 11px;
+  margin-inline-end: 12px;
+  font: inherit;
+  font-weight: 600;
+}
+#app .atelier-shell summary::marker {
+  color: var(--ink3);
+}
+#app .atelier-shell details[open] > summary::marker {
+  color: var(--accent);
+}
+#app .atelier-shell details > summary .ui-icon {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 8px;
+  color: var(--ink3);
+}
+#app .atelier-shell details[open] > summary .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell details:is(.panel, .saved-experiments) > summary {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+  gap: 2px;
+}
+#app .atelier-shell details:is(.panel, .saved-experiments) > summary::-webkit-details-marker {
+  display: none;
+}
+#app .atelier-shell details:is(.panel, .saved-experiments) > summary .ui-icon {
+  flex: none;
+  color: var(--accent);
+}
+#app .atelier-shell details:is(.panel, .saved-experiments) > summary::after,
+#app .atelier-shell .studio-option > summary::after {
+  content: '';
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  margin: 0 6px 3px auto;
+  border: solid var(--ink3);
+  border-width: 0 1.6px 1.6px 0;
+}
+#app .atelier-shell details[open]:is(.panel, .saved-experiments, .studio-option) > summary::after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+  border-color: var(--accent);
+}
+#app .atelier-shell details:is(.panel, .saved-experiments) > summary:hover {
+  color: var(--accent);
+}
+#app .atelier-shell details[open]:is(.panel, .saved-experiments) > summary {
+  margin-bottom: 18px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  #app .atelier-shell .top-tools .task-drawer-trigger {
+    padding-inline: 4px;
+    border-left-color: transparent;
+  }
+  #app .atelier-shell .top-tools .connection-status {
+    padding-inline-end: 0;
+  }
+  #app .atelier-shell .page-intro > div:has(.page-mark) {
+    padding-inline-start: 48px;
+  }
+  #app .atelier-shell .page-mark {
+    padding: 7px;
+    width: 20px;
+    height: 20px;
+    top: 18px;
+    border-radius: 10px;
+  }
+  #app .atelier-shell .page-intro h2 {
+    font-size: 21px;
+  }
+}
+
+/* Libraries share the same search field, card edge and hover state. */
+#app .atelier-shell .search-control {
+  display: block;
+  position: relative;
+  max-width: 100%;
+  --input-inset: 40px;
+}
+#app .atelier-shell .search-control > .ui-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink3);
+  pointer-events: none;
+}
+#app .atelier-shell .search-control:focus-within .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .search-control input[type='search']::placeholder {
+  color: var(--ink3);
+  font-size: 13px;
+}
+#app .atelier-shell .gallery-browser-tools .view-switch button,
+#app .atelier-shell .gallery-browser-tools .purpose-tabs button {
+  padding-inline: 11px;
+}
+#app .atelier-shell .gallery-description {
+  align-items: center;
+}
+#app .atelier-shell .gallery-list-meta .footnote {
+  font-size: 12px;
+  display: block;
+}
+#app .atelier-shell .gallery-list-meta {
+  border-left: 1px solid var(--line2);
+  padding-left: 12px;
+}
+#app .atelier-shell .gallery-card-meta :is(.gallery-model-name, .gallery-rating, .gallery-date) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#app .atelier-shell .gallery-card-meta .gallery-model-name {
+  min-width: 0;
+  color: var(--ink2);
+}
+#app .atelier-shell .gallery-card-meta .ui-icon {
+  color: var(--ink3);
+}
+#app .atelier-shell .gallery-card-meta .gallery-inspect .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .gallery-inspect .ui-icon {
+  transition: transform 0.18s ease;
+}
+#app .atelier-shell .gallery-inspect:hover .ui-icon {
+  transform: translateX(3px);
+}
+#app .atelier-shell .gallery-card-meta .gallery-file-meta {
+  font-size: 12px;
+  margin: 8px 0;
+}
+#app .atelier-shell .gallery-card-meta .gallery-inspect {
+  font-weight: 600;
+  min-height: 32px;
+  padding-right: 4px;
+}
+#app .atelier-shell .gallery-card-footer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 6px;
+}
+#app .atelier-shell .gallery-card-footer .gallery-inspect {
+  gap: 6px;
+  width: auto;
+  margin: 0;
+  padding-inline: 0;
+}
+#app .atelier-shell .gallery-card-footer .gallery-rating {
+  grid-column: 1/-1;
+  font-variant-numeric: tabular-nums;
+}
+#app .atelier-shell .gallery-card-footer .gallery-date {
+  margin: 0;
+}
+#app .atelier-shell .gallery-card-footer > p {
+  max-width: 100%;
+  margin-block: 4px 0;
+}
+#app .atelier-shell .gallery-overlay {
+  backdrop-filter: blur(9px);
+  box-shadow: 0 2px 6px #04041222;
+}
+#app .atelier-shell .gallery-overlay:hover {
+  border-color: #fff;
+}
+#app .atelier-shell .artwork-card:has(.select[aria-pressed='true']) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#app
+  .atelier-shell
+  :is(
+    .artwork-card,
+    .asset-card,
+    .model-grid:not(.model-list) .model-entry,
+    .collection-cards .model-entry
+  ):is(:focus-within, :hover) {
+  border-color: var(--accent-line);
+  box-shadow:
+    var(--panel-edge),
+    0 8px 24px #1210201c;
+}
+#app .atelier-shell .gallery-overlay.favorite:enabled:hover {
+  color: #ffca70;
+  background-color: #111216de;
+}
+#app .atelier-shell .asset-grid .asset-cover {
+  background-color: var(--stage);
+  background-image: radial-gradient(var(--grid-dot) 0.8px, transparent 0.9px);
+  background-size: 10px 10px;
+}
+#app .atelier-shell .asset-card .asset-purpose.unspecified {
+  background: var(--hover);
+  color: var(--ink2);
+}
+#app .atelier-shell .asset-card .asset-purpose {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+#app .atelier-shell .asset-purpose.style {
+  color: var(--accent);
+  background: var(--asoft);
+}
+#app .atelier-shell .asset-purpose.composition {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+#app .atelier-shell .asset-purpose.character {
+  color: var(--warm);
+  background: var(--wsoft);
+}
+#app .atelier-shell .asset-card > p {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 6px;
+}
+#app .atelier-shell .asset-card > .asset-actions:has(+ .asset-management) {
+  margin-top: 14px;
+  padding-bottom: 14px;
+}
+#app .atelier-shell .asset-card > .asset-actions:has(+ .asset-management) button {
+  width: 100%;
+  font-weight: 600;
+  gap: 7px;
+  background-color: var(--soft);
+  border-color: var(--edge);
+}
+#app .atelier-shell .asset-card > .asset-actions button .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .asset-card > .asset-actions button:enabled:hover {
+  border-color: var(--accent);
+  background: var(--asoft);
+}
+#app .atelier-shell .asset-card .asset-management {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding-top: 8px;
+}
+#app .atelier-shell .asset-card .asset-management > summary {
+  display: flex;
+  align-items: center;
+  color: var(--ink2);
+  font-size: 13px;
+  min-height: 26px;
+}
+#app .atelier-shell .asset-management > summary::after {
+  content: '+';
+  margin-left: auto;
+  font:
+    17px/1 'Segoe UI',
+    sans-serif;
+}
+#app .atelier-shell .asset-management[open] > summary::after {
+  content: '−';
+}
+#app .atelier-shell .upload-panel .upload-label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px dashed var(--accent-line);
+  padding: 18px 20px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: var(--halo);
+}
+#app .atelier-shell .upload-label input[type='file'] {
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  flex: 1 1 270px;
+}
+#app .atelier-shell .library .model-emblem,
+#app .atelier-shell .library .empty-icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--accent);
+  border: 1px solid var(--accent-line);
+  background: var(--halo);
+}
+#app .atelier-shell .library .empty-icon {
+  margin: 0 auto 16px;
+}
+#app .atelier-shell :is(.model-list, .collection-list) > .model-entry .model-emblem {
+  align-self: flex-start;
+  margin-inline-start: 6px;
+}
+#app
+  .atelier-shell
+  .library
+  :is(.model-list, .collection-list)
+  > .model-entry:is(:hover, :focus-within) {
+  box-shadow: inset 3px 0 var(--accent);
+  background: linear-gradient(to right, var(--panel-glow), var(--panel) 88%);
+}
+#app .atelier-shell .library .model-entry-info > details[open] {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--stage);
+  padding: 12px;
+}
+#app .atelier-shell .library .model-entry-info > details[open] summary {
+  color: var(--accent);
+}
+#app .atelier-shell .library .model-entry .status::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+}
+#app .atelier-shell .model-entry-status {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#app .atelier-shell .library .model-entry-info :is(h2, h3) {
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .model-filter [role='status'] {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink2);
+}
+@media (max-width: 1300px) {
+  #app .atelier-shell .gallery-browser-tools {
+    gap: 10px;
+  }
+  #app .atelier-shell .gallery-browser-tools .gallery-search {
+    width: clamp(200px, 20vw, 260px);
+  }
+}
+@media (max-width: 1000px) {
+  #app .atelier-shell .gallery-list-meta {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+@media (max-width: 700px) {
+  #app
+    .atelier-shell
+    :is(.asset-browser-tools, .gallery-browser-tools)
+    :is(.asset-search, .gallery-search) {
+    width: 100%;
+  }
+  #app .atelier-shell .library .model-emblem {
+    padding: 7px;
+    width: 18px;
+    height: 18px;
+  }
+  #app .atelier-shell .gallery-browser-tools .gallery-model {
+    flex: 1 1 112px;
+    min-width: 0;
+  }
+  #app .atelier-shell .gallery-browser-tools .purpose-tabs button {
+    padding-inline: 7px;
+  }
+}
+
+/* Monitoring and application preferences */
+#app
+  .atelier-shell
+  :is(
+    .system-verdict .text-button,
+    .verdict-label,
+    .connection-result,
+    .task-drawer h2,
+    .settings-workspace h2:has(.ui-icon),
+    #system-panel-overview h2,
+    .stage-heading strong,
+    .krea-preview-header h2,
+    .recipe-feedback,
+    .preflight-blockers strong
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#app .atelier-shell .verdict-label {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+#app .atelier-shell .system-verdict .text-button {
+  color: inherit;
+  font-weight: 600;
+  flex: none;
+}
+#app .atelier-shell .system-verdict.warning {
+  color: var(--warm);
+}
+#app .atelier-shell .system-card {
+  --metric-color: var(--accent);
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--metric-color) 5%, var(--panel)),
+    var(--panel) 60%
+  );
+  box-shadow: var(--panel-edge), var(--lift);
+}
+#app .atelier-shell .system-card:nth-child(2) {
+  --metric-color: var(--ok);
+}
+#app .atelier-shell .system-card:nth-child(3) {
+  --metric-color: var(--warm);
+}
+#app .atelier-shell .summary-title h2 .ui-icon {
+  box-sizing: content-box;
+  padding: 7px;
+  color: var(--metric-color);
+  background-color: color-mix(in srgb, var(--metric-color) 12%, transparent);
+  border-radius: 9px;
+}
+#app .atelier-shell .system-card .summary-title {
+  margin-bottom: 16px;
+}
+#app .atelier-shell .system-card .summary-kpi {
+  letter-spacing: -0.015em;
+  font-size: 27px;
+  font-weight: 650;
+}
+#app .atelier-shell .system-card .summary-link {
+  width: 100%;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 0 0;
+}
+#app .atelier-shell .system-card .summary-link:hover {
+  color: var(--ink);
+}
+#app .atelier-shell .system-card .endpoint {
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .usage-track {
+  border-radius: 8px;
+}
+#app .atelier-shell .usage-track > span {
+  border-radius: inherit;
+}
+#app .atelier-shell .system-workspace .attention-row .chip:not(.warning) {
+  background: var(--hover);
+  color: var(--ink2);
+}
+#app .atelier-shell .system-workspace .attention-row strong {
+  font-size: 15px;
+}
+#app
+  .atelier-shell
+  :is(
+    .settings-workspace h2,
+    #system-panel-overview h2,
+    .stage-heading strong,
+    .krea-preview-header h2,
+    .task-drawer h2
+  )
+  .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .settings-workspace > .page-tabs.vertical {
+  align-self: start;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 8px;
+}
+#app .atelier-shell .settings-workspace .page-tabs.vertical button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 14px;
+  border-radius: 9px;
+  min-height: 44px;
+}
+#app .atelier-shell .settings-workspace .page-tabs.vertical button[aria-selected='true'] {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+#app .atelier-shell .settings-workspace .page-tabs.vertical button[aria-selected='false']:hover {
+  background: var(--raised);
+}
+#app .atelier-shell .settings-workspace .panel {
+  padding: clamp(18px, 2vw, 32px);
+}
+#app .atelier-shell .settings-workspace .panel > h2 {
+  margin: 0 0 14px;
+}
+#app .atelier-shell .settings-workspace .diagnostics dl {
+  border: 1px solid var(--line);
+  background: var(--stage);
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#app .atelier-shell .diagnostics dd {
+  color: var(--ink2);
+}
+#app .atelier-shell .settings-workspace .diagnostics dt {
+  font-weight: 600;
+}
+#app
+  .atelier-shell
+  .settings-workspace
+  .settings
+  :where(p[role='status']:not(:empty), .connection-result) {
+  border-radius: 9px;
+  padding: 11px 14px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-warning);
+  background: var(--wsoft);
+  color: var(--warm);
+}
+#app .atelier-shell .settings-workspace .settings p[role='status']:not(:empty) {
+  color: var(--ink);
+  background: var(--soft);
+  border-color: var(--line);
+}
+#app .atelier-shell .settings-workspace .settings .connection-result.connected {
+  color: var(--ok);
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+}
+#app .atelier-shell .settings > .footnote {
+  margin: 16px 0 22px;
+}
+#app .atelier-shell .settings .actions {
+  margin-bottom: 20px;
+}
+#app .atelier-shell .settings-workspace #url {
+  font-family: Consolas, monospace;
+  padding: 12px 14px;
+  letter-spacing: 0.01em;
+}
+#app .atelier-shell .settings-workspace .settings-export-links button {
+  gap: 10px;
+}
+#app .atelier-shell .task-drawer {
+  box-shadow: -8px 0 60px #05051026;
+}
+#app .atelier-shell .task-drawer-content > header {
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+#app .atelier-shell .task-drawer-content > header p {
+  color: var(--ink3);
+  font-size: 13px;
+}
+#app .atelier-shell .task-drawer-content > h3 {
+  font-size: 15px;
+  margin-top: 24px;
+}
+#app .atelier-shell .task-list .job-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 13px;
+  margin-block-end: 6px;
+}
+#app .atelier-shell .job-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#app .atelier-shell .task-list .job-state[data-status='completed'] {
+  color: var(--ok);
+}
+#app .atelier-shell .task-list .job-state[data-status='failed'],
+#app .atelier-shell .task-list .task-error {
+  color: var(--danger);
+}
+#app .atelier-shell .task-list .job-state[data-status='queued'] {
+  color: var(--warm);
+}
+#app .atelier-shell .task-list .job-endpoint {
+  font-size: 12px;
+  color: var(--ink3);
+}
+#app .atelier-shell .task-list .task-drawer-actions {
+  margin: 12px 0 0;
+}
+#app .atelier-shell .task-list .task-drawer-actions .secondary {
+  font-size: 13px;
+  flex: 1 0 auto;
+}
+#app .atelier-shell .task-drawer .no-tasks {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 52px 12px;
+  color: var(--ink3);
+}
+@media (max-width: 650px) {
+  #app .atelier-shell .settings-workspace .page-tabs.vertical {
+    padding: 4px;
+  }
+  #app .atelier-shell .settings-workspace .page-tabs.vertical button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+
+/* Guided starts and data preparation */
+#app .atelier-shell :is(.empty-state, .placeholder):has(.workspace-art) {
+  background:
+    radial-gradient(ellipse 42% 110% at 50% 0%, var(--halo), transparent),
+    linear-gradient(var(--rail), var(--bg));
+  border: 1px dashed var(--accent-line);
+  border-radius: 15px;
+  box-shadow: var(--panel-edge);
+  padding: 26px 20px 34px;
+}
+#app .atelier-shell :is(.empty-state, .placeholder) .workspace-art {
+  width: 186px;
+  margin: 0 auto 10px;
+}
+#app .atelier-shell :is(.empty-state, .placeholder):has(.workspace-art) h2 {
+  font-size: 20px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+#app .atelier-shell :is(.empty-state, .placeholder):has(.workspace-art) p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+#app .atelier-shell :is(.empty-state, .placeholder):has(.workspace-art) button {
+  margin-top: 18px;
+}
+#app .atelier-shell .experiment-workspace .saved-plan-picker {
+  max-width: none;
+}
+#app .atelier-shell .experiment-workspace .saved-plan-picker label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-weight: 600;
+}
+#app .atelier-shell .experiment-workspace .saved-plan-picker select {
+  flex: auto;
+  width: auto;
+  max-width: 100%;
+  font-weight: 400;
+}
+#app .atelier-shell .comparison-waiting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--stage);
+  font-size: 13px;
+}
+#app .atelier-shell .comparison-summary {
+  background: linear-gradient(120deg, var(--asoft), var(--panel) 55%);
+}
+#app .atelier-shell .experiment-basics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+#app .atelier-shell .experiment-basics :is(input, select) {
+  width: 100%;
+}
+#app .atelier-shell .experiment-planner > .footnote:first-of-type,
+#app .atelier-shell .training-prepare-form > .footnote:first-of-type {
+  padding: 12px 16px;
+  background: var(--soft);
+  border-radius: 9px;
+  color: var(--ink2);
+}
+#app .atelier-shell :is(.experiment-planner, .training-review, .training-prepare-form) fieldset {
+  border-color: var(--line2);
+  background: var(--halo);
+  border-radius: 12px;
+}
+#app .atelier-shell :is(.experiment-planner, .training-review, .training-prepare-form) legend {
+  padding-inline: 8px;
+}
+#app .atelier-shell .training-review .training-progress {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  gap: 12px;
+}
+#app .atelier-shell .training-review .training-progress progress {
+  border-radius: 8px;
+  overflow: hidden;
+  height: 7px;
+}
+#app .atelier-shell .training-progress progress::-webkit-progress-bar {
+  background-color: var(--line);
+}
+#app .atelier-shell .training-progress progress::-webkit-progress-value {
+  background: var(--fill-accent);
+}
+#app .atelier-shell .training-review .review-split-counts > span {
+  background: var(--soft);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+#app .atelier-shell .training-review-grid .review-extra-fields > summary {
+  color: var(--accent);
+}
+#app .atelier-shell :is(.training-review, .training-prepare-form) input[readonly] {
+  color: var(--ink2);
+  background: var(--soft);
+}
+@media (min-width: 1001px) {
+  #app .atelier-shell .training-tabs[role='group'] {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #app .atelier-shell .training-tabs[role='group'] button {
+    padding-inline: 20px;
+  }
+  #app .atelier-shell .training-tabs[role='group'] .step-number {
+    height: 28px;
+    width: 28px;
+    flex: none;
+    font-size: 13px;
+  }
+  #app .atelier-shell .training-dataset-management fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px 20px;
+    padding: 18px;
+  }
+  #app .atelier-shell .training-dataset-management fieldset label:first-of-type {
+    grid-column: 1/-1;
+  }
+  #app .atelier-shell .training-dataset-management fieldset button {
+    width: fit-content;
+  }
+}
+@media (max-width: 700px) {
+  #app .atelier-shell .experiment-basics {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #app .atelier-shell .training-tabs[role='group'] {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #app .atelier-shell .training-tabs[role='group'] button {
+    height: 100%;
+    padding-inline: 6px;
+    gap: 6px;
+  }
+  #app .atelier-shell .training-tabs[role='group'] .step-number {
+    flex: none;
+  }
+  #app .atelier-shell .training-tabs[role='group'] small {
+    font-size: 11px;
+  }
+}
+
+/* Studio controls and canvas */
+#app .atelier-shell .simple-content .simple-card {
+  position: relative;
+  box-shadow: var(--panel-edge);
+}
+#app .atelier-shell .simple-card[aria-pressed='true'] {
+  background: linear-gradient(110deg, var(--asoft), var(--panel));
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+#app .atelier-shell .simple-card .recipe-selected {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  color: var(--accent);
+}
+#app .atelier-shell .simple-card[aria-pressed='true'] .simple-card-model {
+  padding-right: 20px;
+  color: var(--accent);
+}
+#app .atelier-shell .simple-content .recipe-feedback {
+  background: var(--halo);
+}
+#app .atelier-shell .recipe-feedback .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .studio-option > summary,
+#app .atelier-shell .studio-option > summary > span {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  gap: 8px;
+}
+#app .atelier-shell .studio-option > summary small {
+  float: none;
+}
+#app .atelier-shell .studio-option > summary::after {
+  margin-left: 6px;
+}
+#app .atelier-shell .studio-option > summary .ui-icon,
+#app .atelier-shell .sampling-links .ui-icon {
+  color: var(--ink3);
+  margin-right: 0;
+}
+#app .atelier-shell .studio-option[open] > summary .ui-icon,
+#app .atelier-shell .sampling-links button:hover .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .studio-settings .size-presets[role='group'] button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+#app .atelier-shell .studio-preview .result-origin.saved {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok-line);
+}
+#app .atelier-shell .stage-result-meta .result-identifier {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell :is(.stage-dimensions, .generation-statusbar) {
+  font-variant-numeric: tabular-nums;
+}
+#app
+  .atelier-shell
+  :is(
+    .studio-preview .empty-canvas,
+    .mask-empty-stage,
+    .control-source-empty,
+    .krea-canvas:has(.workspace-art)
+  ) {
+  background:
+    radial-gradient(var(--canvas-dot) 0.8px, transparent 0.9px) center / 18px 18px,
+    radial-gradient(ellipse at center, var(--panel-glow), var(--panel) 72%),
+    var(--panel);
+  border-color: var(--line2);
+  border-radius: 12px;
+  box-shadow: var(--panel-edge);
+}
+#app .atelier-shell .workspace-art.art-canvas {
+  width: 146px;
+  max-height: 34%;
+  margin: 0 auto 12px;
+}
+#app .atelier-shell .krea-canvas .muted {
+  text-align: center;
+  font-size: 14px;
+}
+#app .atelier-shell :is(.control-source-empty, .mask-empty-stage) p {
+  font-size: 13px;
+  margin: 6px 0;
+  color: var(--ink3);
+}
+#app .atelier-shell .stage-view-switch > button[aria-pressed='true'] {
+  background: var(--asoft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+#app .atelier-shell .preflight-feedback {
+  padding-right: 4px;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .preflight-feedback ul {
+  margin: 4px 0 0;
+}
+#app .atelier-shell .preflight-feedback .preflight-blockers strong {
+  font-size: 13px;
+}
+#app .atelier-shell .preflight-feedback .preflight-blockers a {
+  display: inline-block;
+  margin-inline-start: 4px;
+  font-weight: 600;
+}
+#app .atelier-shell .preflight-feedback .preflight-fields {
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+#app .atelier-shell .preflight-feedback .preflight-fields > p {
+  margin: 0;
+  color: var(--ink2);
+}
+#app .atelier-shell .preflight-feedback .preflight-fields ul {
+  list-style: none;
+  padding-left: 0;
+}
+#app .atelier-shell .preflight-feedback .preflight-fields button {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-line);
+}
+#app .atelier-shell .preflight-feedback .preflight-fields button:hover {
+  text-decoration-color: currentColor;
+}
+#app .atelier-shell .krea-submit .primary {
+  min-height: 50px;
+}
+#app .atelier-shell .krea-preview-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+#app .atelier-shell .krea-content .krea-details summary {
+  color: var(--ink2);
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (min-width: 1001px) {
+  #app .atelier-shell .krea-content .krea-settings {
+    border: 0;
+    border-radius: 0;
+    border-right: 1px solid var(--line);
+  }
+  #app .atelier-shell .krea-content :is(.krea-settings-scroll, .krea-submit) {
+    padding-inline: 24px;
+  }
+  #app .atelier-shell .krea-content .krea-preview {
+    position: absolute;
+    inset: 0 0 0 var(--editor-width);
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg);
+    padding: 10px 12px 12px;
+  }
+  #app .atelier-shell .krea-content .krea-preview-header {
+    padding-bottom: 20px;
+  }
+  #app .atelier-shell .krea-content .krea-canvas {
+    min-height: 240px;
+  }
+}
+
+/* Artwork detail and compact library layouts */
+#app .atelier-shell .artwork-dialog .artwork-context > span,
+#app .atelier-shell .artwork-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#app .atelier-shell .artwork-facts dt .ui-icon {
+  color: var(--accent);
+}
+#app .atelier-shell .artwork-facts dd {
+  font-variant-numeric: tabular-nums;
+}
+#app
+  .atelier-shell
+  .artwork-dialog
+  .artwork-detail-tabs
+  > button:not([aria-selected='true']):hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+#app .atelier-shell .artwork-dialog .preview-image {
+  background: radial-gradient(ellipse at center, var(--panel-glow), var(--stage) 75%), var(--stage);
+}
+#app .atelier-shell .artwork-dialog .preview-top-actions .secondary {
+  gap: 6px;
+}
+#app .atelier-shell .artwork-dialog .preview-top-actions .artwork-favorite[aria-pressed='true'] {
+  background: var(--wsoft);
+  border-color: var(--border-warning);
+  color: var(--warm);
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+  #app .atelier-shell .gallery-browser-tools {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  #app .atelier-shell .gallery-browser-tools :is(.gallery-search, .gallery-model) {
+    width: 100%;
+    min-width: 0;
+  }
+  #app .atelier-shell .gallery-browser-tools .gallery-search {
+    grid-column: 1/3;
+  }
+  #app .atelier-shell .gallery-browser-tools :is(.purpose-tabs, .view-switch) {
+    justify-self: end;
+  }
+}
+@media (max-width: 700px) {
+  #app
+    .atelier-shell
+    .model-filter
+    :is(label:has(.search-control), .search-control, .search-control input[type='search']) {
+    width: 100%;
+  }
+  #app .atelier-shell .model-filter {
+    gap: 10px;
+  }
+  #app
+    .atelier-shell
+    :is(.gallery-browser-tools, .asset-browser-tools)
+    :is(.purpose-tabs, .view-switch) {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #app
+    .atelier-shell
+    :is(.gallery-browser-tools, .asset-browser-tools)
+    :is(.purpose-tabs, .view-switch)
+    button {
+    flex: auto;
+    justify-content: center;
+  }
+  #app .atelier-shell .model-browser-tools .page-tabs {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  #app .atelier-shell .model-browser-tools .page-tabs button {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  #app .atelier-shell .settings-workspace > .page-tabs.vertical {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-bottom: 0;
+  }
+  #app .atelier-shell .settings-workspace .page-tabs.vertical button {
+    gap: 7px;
+    min-height: 40px;
+    padding-inline: 6px;
+  }
+  #app .atelier-shell .settings-workspace .page-tabs.vertical button:last-child {
+    grid-column: 1/-1;
+  }
+  #app .atelier-shell .settings-workspace {
+    gap: 16px;
+  }
+}
+@media (max-width: 520px) {
+  #app .atelier-shell .asset-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app .atelier-shell .artwork-dialog .preview-top-actions .ui-icon,
+  #app .atelier-shell .artwork-dialog .artwork-detail-tabs .ui-icon {
+    display: none;
+  }
+  #app .atelier-shell .artwork-dialog .artwork-detail-tabs button {
+    font-size: 12px;
+    padding-inline: 2px;
   }
 }

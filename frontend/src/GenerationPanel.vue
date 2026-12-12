@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { recentPreviews } from './recentPreviews'
 import UiIcon from './UiIcon.vue'
 import {
   fieldLabels,
@@ -141,6 +142,7 @@ const historyOpen = ref(false)
 const jobs = ref<Job[]>([]),
   busy = ref(false),
   error = ref('')
+const recent = computed(() => jobs.value.filter((job) => job.status === 'completed').slice(0, 9))
 watch(previewJob, (value) => emit('preview', value), { immediate: true, deep: true })
 const cancelChoice = ref<string | null>(null)
 const stopChoice = ref<string | null>(null)
@@ -430,7 +432,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
               class="notice warning preflight-blockers"
               role="group"
               aria-label="流程與環境阻擋"
-              ><strong>需先處理</strong
+              ><strong><UiIcon name="warning" :size="15" />需先處理</strong
               ><ul
                 ><li v-for="(item, index) in displayBlockers" :key="index"
                   >{{ item.message }}
@@ -493,6 +495,8 @@ onBeforeUnmount(() => window.clearInterval(timer))
       ></Teleport
     >
     <div class="generation-statusbar"
+      ><strong v-if="textWorkbench && recent.length" class="recent-title"
+        ><UiIcon name="history" :size="16" />近期生成</strong
       ><slot name="actions" /><div v-if="!$slots.actions && !textWorkbench"
         ><strong>{{ jobs[0] ? labels[jobs[0].status] || jobs[0].status : '尚未開始' }}</strong
         ><p>{{
@@ -513,9 +517,32 @@ onBeforeUnmount(() => window.clearInterval(timer))
             >{{ job.id.slice(0, 8) }} · {{ labels[job.status] || job.status }}</option
           ></select
         ></label
-      ><button class="secondary" type="button" @click="historyOpen = !historyOpen"
-        >任務與歷史資訊</button
-      ></div
+      ><button
+        class="secondary"
+        type="button"
+        :aria-expanded="historyOpen"
+        @click="historyOpen = !historyOpen"
+        ><UiIcon name="queue" :size="16" />任務與歷史資訊</button
+      >
+      <div
+        v-if="textWorkbench && recent.length"
+        class="recent-results"
+        role="group"
+        aria-label="近期生成"
+      >
+        <button
+          v-for="job in recent"
+          :key="job.id"
+          type="button"
+          :title="job.checkpoint + ' · ' + new Date(job.created_at).toLocaleString()"
+          :aria-label="'預覽任務 ' + job.id"
+          :aria-pressed="job.id === previewJob?.id"
+          @click="previewId = job.id"
+        >
+          <img v-if="recentPreviews.has(job.id)" :src="recentPreviews.get(job.id)" alt="" />
+          <template v-else><UiIcon name="gallery" :size="16" />{{ job.id.slice(0, 8) }}</template>
+        </button>
+      </div></div
     >
     <details
       class="generation-records"
@@ -827,13 +854,13 @@ button {
   margin: 4px 8px 10px 0;
 }
 .job {
-  border-top: 1px solid #35403a;
+  border-top: 1px solid var(--line);
   padding: 15px 0;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 .job a {
-  color: #c5dfba;
+  color: var(--accent);
 }
 .node-progress {
   margin: 12px 0;
@@ -841,11 +868,11 @@ button {
 progress {
   width: 100%;
   height: 8px;
-  accent-color: #c5dfba;
+  accent-color: var(--accent);
 }
 .failure-info {
-  background: #2c2720;
-  border: 1px solid #625342;
+  background: var(--wsoft);
+  border: 1px solid var(--border-warning);
   border-radius: 8px;
   padding: 14px;
   margin: 12px 0;
@@ -853,7 +880,7 @@ progress {
 .failure-info h3 {
   font-size: 13px;
   margin: 0;
-  color: #ebc4a1;
+  color: var(--warm);
 }
 .failure-info p {
   line-height: 1.7;
@@ -867,7 +894,7 @@ progress {
 }
 .failure-info summary {
   cursor: pointer;
-  color: #c8bba9;
+  color: var(--warm);
 }
 .failure-info dl {
   display: grid;
@@ -876,7 +903,7 @@ progress {
   font-size: 11px;
 }
 .failure-info dt {
-  color: #b6a48d;
+  color: var(--warm);
 }
 .failure-info dd {
   margin: 0;

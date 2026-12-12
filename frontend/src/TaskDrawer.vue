@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -159,7 +160,7 @@ defineExpose({ refresh, close })
     :aria-controls="open ? uid : undefined"
     :aria-expanded="open"
     @click="emit('update:open', true)"
-    >任務抽屜<span
+    ><UiIcon name="queue" :size="17" />任務抽屜<span
       v-if="badgeTotal !== null"
       class="task-count"
       :aria-label="badgeTotal + ' 個未完成任務'"
@@ -177,7 +178,7 @@ defineExpose({ refresh, close })
     <div class="task-drawer-content">
       <header>
         <div>
-          <h2 :id="uid + '-title'">生成任務</h2>
+          <h2 :id="uid + '-title'"><UiIcon name="queue" :size="21" />生成任務</h2>
           <p v-if="count !== null">{{ count }} 個未完成</p>
         </div>
         <button type="button" class="secondary" autofocus @click="close()">關閉</button>
@@ -189,7 +190,7 @@ defineExpose({ refresh, close })
           class="secondary"
           :aria-disabled="loading"
           @click="refresh"
-          >更新任務清單</button
+          ><UiIcon name="refresh" :size="16" />更新任務清單</button
         >
         <button
           v-if="jobs.some((job) => connections[job.id]?.state === 'offline')"
@@ -201,7 +202,9 @@ defineExpose({ refresh, close })
       </div>
       <p v-if="error" class="notice warning" role="alert">{{ error }} 已顯示的資料可能已過期。</p>
       <p v-if="total === null && !error" role="status">正在讀取任務…</p>
-      <p v-if="total === 0 && !recent.length">尚無生成任務。</p>
+      <p class="no-tasks" v-if="total === 0 && !recent.length"
+        ><UiIcon name="queue" :size="28" />尚無生成任務。</p
+      >
       <nav v-if="lastPage > 1" ref="pagination" aria-label="未完成任務分頁">
         <p role="status">未完成任務第 {{ page }}／{{ lastPage }} 頁</p>
         <div class="task-drawer-actions">
@@ -233,10 +236,13 @@ defineExpose({ refresh, close })
           <h3>{{ group.label }}</h3>
           <ul class="task-list" :aria-label="group.label">
             <li v-for="job in group.items" :key="job.id" :data-task-id="job.id">
-              <strong>{{ jobStatusLabels[job.status] || job.status }}</strong> ·
+              <strong class="job-state" :data-status="job.status">{{
+                jobStatusLabels[job.status] || job.status
+              }}</strong>
+              ·
               {{ familyLabels[generationFamily(job)] }}
               <p>{{ job.checkpoint }} · {{ job.id.slice(0, 8) }}</p>
-              <p>原引擎 {{ job.engine_url || '未知' }}</p>
+              <p class="job-endpoint">原引擎 {{ job.engine_url || '未知' }}</p>
               <p v-if="job.error" class="task-error">{{ job.error }}</p>
               <template v-if="!terminal(job)">
                 <p v-if="job.progress"
@@ -308,7 +314,8 @@ defineExpose({ refresh, close })
   overflow-y: auto;
 }
 .task-drawer::backdrop {
-  background: rgb(0 0 0 / 55%);
+  background: rgb(9 10 20 / 52%);
+  backdrop-filter: blur(4px);
 }
 .task-drawer-content {
   padding: 20px;
@@ -340,8 +347,11 @@ defineExpose({ refresh, close })
   padding: 0;
 }
 .task-list li {
-  border-block-start: 1px solid var(--line);
-  padding-block: 14px;
+  border: 1px solid var(--line);
+  background: var(--rail);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
 }
 .task-error {
   color: var(--text-notice);

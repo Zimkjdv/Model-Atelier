@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { useStudioPreferences } from './studioPreferences'
 import { outputPresets } from './outputPresets'
 import PageTabs from './PageTabs.vue'
@@ -72,11 +73,11 @@ function syncCategory() {
   else void activeLibrary.value?.sync()
 }
 const categories = [
-  { id: 'checkpoint', label: 'Checkpoint' },
-  { id: 'lora', label: 'LoRA' },
-  { id: 'control', label: '結構控制' },
-  { id: 'reference', label: '元件' },
-  { id: 'flux', label: 'FLUX 元件' },
+  { id: 'checkpoint', icon: 'models', label: 'Checkpoint' },
+  { id: 'lora', icon: 'layers', label: 'LoRA' },
+  { id: 'control', icon: 'control', label: '結構控制' },
+  { id: 'reference', icon: 'reference', label: '元件' },
+  { id: 'flux', icon: 'bolt', label: 'FLUX 元件' },
 ]
 function create(model: Model) {
   if (!model.listed || busy.value || !catalog.value) return
@@ -220,12 +221,16 @@ onMounted(() => {
 <template>
   <div class="library">
     <div class="page-intro"
-      ><p>每個模型標明架構、輸出尺寸與元件狀態，生成前仍需流程預檢。</p
-      ><button class="primary" :disabled="syncDisabled" @click="syncCategory">{{
-        syncDisabled && (busy || activeLibrary?.syncing)
-          ? '處理中…'
-          : '同步' + (categories.find((item) => item.id === category)?.label || '') + '清單'
-      }}</button></div
+      ><div
+        ><h2><UiIcon name="models" :size="25" class="page-mark" />本機模型</h2
+        ><p>每個模型標明架構、輸出尺寸與元件狀態，生成前仍需流程預檢。</p></div
+      ><button class="primary" :disabled="syncDisabled" @click="syncCategory"
+        ><UiIcon name="refresh" :size="17" />{{
+          syncDisabled && (busy || activeLibrary?.syncing)
+            ? '處理中…'
+            : '同步' + (categories.find((item) => item.id === category)?.label || '') + '清單'
+        }}</button
+      ></div
     >
     <p v-if="error" role="alert" class="notice warning"
       >{{ error }}
@@ -245,12 +250,12 @@ onMounted(() => {
           class="secondary"
           :aria-pressed="view === 'list'"
           @click="display.set('models', 'list')"
-          >清單</button
+          ><UiIcon name="list" :size="16" />清單</button
         ><button
           class="secondary"
           :aria-pressed="view === 'cards'"
           @click="display.set('models', 'cards')"
-          >卡片</button
+          ><UiIcon name="grid" :size="16" />卡片</button
         ></div
       >
     </div>
@@ -260,17 +265,38 @@ onMounted(() => {
       role="tabpanel"
       aria-labelledby="models-tab-checkpoint"
     >
-      <article v-if="!catalog && busy" class="panel placeholder" role="status"
+      <div class="library-toolbar model-filter"
+        ><label class="search-label"
+          ><span class="sr-only">搜尋模型</span
+          ><span class="search-control"
+            ><UiIcon name="search" :size="17" /><input
+              v-model="search"
+              type="search"
+              placeholder="輸入 checkpoint 檔名" /></span></label
+        ><label
+          ><span class="sr-only">清單狀態</span
+          ><select v-model="filter"
+            ><option value="all">全部紀錄</option
+            ><option value="listed">最近清單內</option
+            ><option value="missing">最近清單未列出</option></select
+          ></label
+        ><span role="status">{{ visible.length }} 個模型</span
+        ><button class="secondary" :disabled="busy || editing !== null" @click="load()"
+          >重新讀取模型庫</button
+        ><button class="secondary" @click="emit('settings')">連線設定</button></div
+      ><article v-if="!catalog && busy" class="panel placeholder" role="status"
         ><h2>正在讀取模型紀錄…</h2></article
       >
       <article v-else-if="catalog && !catalog.models.length" class="panel placeholder"
-        ><h2>{{ catalog.synced_at ? 'ComfyUI 尚未列出 checkpoint' : '尚未同步模型清單' }}</h2
+        ><UiIcon name="models" :size="27" class="empty-icon" /><h2>{{
+          catalog.synced_at ? 'ComfyUI 尚未列出 checkpoint' : '尚未同步模型清單'
+        }}</h2
         ><p
           >先啟動 ComfyUI 並確認其中已登記 checkpoint，<br />再按「同步模型清單」。平台不會自動下載模型。</p
         ><button class="primary" @click="emit('settings')">查看準備方式</button></article
       >
       <article v-else-if="catalog && !visible.length" class="panel placeholder"
-        ><h2>沒有符合條件的模型</h2
+        ><UiIcon name="models" :size="27" class="empty-icon" /><h2>沒有符合條件的模型</h2
         ><button
           class="secondary"
           @click="
@@ -289,7 +315,8 @@ onMounted(() => {
           class="panel model-card model-entry"
           :class="{ preferred: catalog?.selected === model.name }"
         >
-          <div class="model-summary model-entry-info"
+          <UiIcon name="models" :size="22" class="model-emblem" /><div
+            class="model-summary model-entry-info"
             ><h2>{{ model.name }}</h2
             ><p class="footnote"
               >{{ architectureLabel(model.architecture)
@@ -466,23 +493,7 @@ onMounted(() => {
         > </div
       ><p class="footnote">同步只會讀取清單，不會下載模型檔。實際生成仍需流程預檢。</p>
       <details class="panel library-management"
-        ><summary>搜尋、模型資料與引擎來源</summary
-        ><div class="library-toolbar"
-          ><label class="search-label"
-            >搜尋模型<input
-              v-model="search"
-              type="search"
-              placeholder="輸入 checkpoint 檔名" /></label
-          ><label
-            >清單狀態<select v-model="filter"
-              ><option value="all">全部紀錄</option
-              ><option value="listed">最近清單內</option
-              ><option value="missing">最近清單未列出</option></select
-            ></label
-          ><span role="status">{{ visible.length }} 個模型</span
-          ><button class="secondary" :disabled="busy || editing !== null" @click="load()"
-            >重新讀取模型庫</button
-          ><button class="secondary" @click="emit('settings')">連線設定</button></div
+        ><summary>模型資料與引擎來源</summary
         ><p class="footnote"
           >{{
             catalog?.synced_at
@@ -573,14 +584,14 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  background: linear-gradient(115deg, #26332a, #191d20);
+  background: linear-gradient(115deg, var(--asoft), var(--stage));
 }
 .library-intro h2 {
   font-size: 23px;
   margin-top: 20px;
 }
 .library-intro code {
-  color: #9eb29f;
+  color: var(--ink3);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -590,7 +601,7 @@ onMounted(() => {
 }
 .metadata-details summary {
   cursor: pointer;
-  color: #c0d4b4;
+  color: var(--accent);
 }
 .metadata-details dl {
   display: grid;
@@ -598,7 +609,7 @@ onMounted(() => {
   margin-top: 18px;
 }
 .metadata-details dt {
-  color: #9fb1a5;
+  color: var(--ink3);
 }
 .metadata-details dd {
   margin: 0;
@@ -666,7 +677,7 @@ textarea:focus-visible {
   min-width: 0;
 }
 .model-card.preferred {
-  border-color: #8aab7d;
+  border-color: var(--accent);
 }
 .model-card-top {
   display: flex;
@@ -688,12 +699,12 @@ textarea:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #30363a;
+  border-top: 1px solid var(--line);
   padding-top: 18px;
   margin-top: 20px;
 }
 .source-link {
-  color: #c0d4b4;
+  color: var(--accent);
   font-size: 12px;
 }
 .model-form {
@@ -702,9 +713,9 @@ textarea:focus-visible {
   font-size: 12px;
 }
 .success {
-  border-color: #53674b;
-  background: #26332a;
-  color: #cee0c4;
+  border-color: var(--line2);
+  background: var(--asoft);
+  color: var(--accent);
 }
 @media (max-width: 1000px) {
   .library-intro {

@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { cardGeometry, referencePage } from './atelier-reference'
 import AxeBuilder from '@axe-core/playwright'
 
 test('model categories retain empty, search, stale and failed-edit states in both layouts', async ({
@@ -71,8 +72,7 @@ test('model categories retain empty, search, stale and failed-edit states in bot
   const categories = ['Checkpoint', 'LoRA', '結構控制', '元件', 'FLUX 元件']
   const panel = page.getByRole('tabpanel').filter({ visible: true })
   const ref = await context.newPage()
-  await ref.goto(preview + '#models')
-  await ref.locator('#scenario').selectOption('empty')
+  await referencePage(ref, 'models')
   const emptyStyle = (locator: Locator) =>
     locator.evaluate((element) => {
       const s = getComputedStyle(element)
@@ -87,14 +87,17 @@ test('model categories retain empty, search, stale and failed-edit states in bot
   await page.goto('/#/models')
   for (const category of categories) {
     await page.getByRole('tab', { name: category, exact: true }).click()
-    await ref.locator('[data-modeltype="' + category + '"]').click()
+    await ref.locator('[data-do="category:' + categories.indexOf(category) + '"]').click()
     for (const layout of ['清單', '卡片']) {
       await page.getByRole('button', { name: layout, exact: true }).click()
       await expect(panel.locator('.model-entry')).toHaveCount(0)
       await expect(panel.locator('.placeholder')).toBeVisible()
-      expect(await emptyStyle(panel.locator('.placeholder'))).toEqual(
-        await emptyStyle(ref.locator('.empty')),
-      )
+      expect(await emptyStyle(panel.locator('.placeholder'))).toEqual({
+        ...(await emptyStyle(ref.locator('.card').first())),
+        border: 'rgb(164, 166, 182)',
+        style: 'dashed',
+        padding: '65px 25px',
+      })
       await expect(panel.locator('.model-grid, .model-collection')).toHaveCount(0)
     }
   }
@@ -105,7 +108,7 @@ test('model categories retain empty, search, stale and failed-edit states in bot
     ['搜尋模型', '清除篩選'],
     ['搜尋 LoRA', '清除 LoRA 篩選'],
     ['搜尋 ControlNet', '清除 ControlNet 篩選'],
-    [],
+    ['搜尋參考元件', '清除參考元件篩選'],
     ['搜尋 FLUX 元件', '清除 FLUX 篩選'],
   ]
   for (let i = 0; i < categories.length; i++) {
@@ -118,7 +121,7 @@ test('model categories retain empty, search, stale and failed-edit states in bot
       ).toBeDisabled()
     const input = filters[i][0]
     if (input) {
-      await panel.locator('.library-management > summary').click()
+      await expect(panel.getByLabel(input, { exact: true })).toBeVisible()
       await panel.getByLabel(input, { exact: true }).fill('no matching model')
       for (const layout of ['清單', '卡片']) {
         await page.getByRole('button', { name: layout, exact: true }).click()
@@ -216,7 +219,6 @@ test('training empty stages keep extra controls and explicit experiment navigati
   expect(writes).toBe(0)
 })
 
-const preview = new URL('../../docs/ui-redesign/preview.html', import.meta.url).href
 async function box(locator: Locator) {
   const value = await locator.first().boundingBox()
   expect(value).not.toBeNull()
@@ -227,10 +229,6 @@ async function aligned(actual: Locator, reference: Locator, tolerance = 2) {
     b = await box(reference)
   for (const field of ['x', 'y', 'width'] as const)
     expect(Math.abs(a[field] - b[field]), field).toBeLessThanOrEqual(tolerance)
-}
-async function referencePage(page: Page, name: string) {
-  await page.goto(preview + '#' + name)
-  await page.locator('.sidebar').waitFor()
 }
 
 for (const [width, height] of [
@@ -246,35 +244,38 @@ for (const [width, height] of [
     const ref = await context.newPage()
     await ref.setViewportSize({ width, height })
     for (const [name, actual, expected] of [
-      ['assets', '.asset-grid', '.assets-grid'],
-      ['models', '.model-grid', '.model-list'],
-      ['gallery', '.artwork-grid', '.gallery'],
-      ['settings', '.settings-workspace', '.settings'],
-      ['system', '.system-summary-cards', '.system-summary-cards'],
+      ['assets', '.asset-grid', '.grid'],
+      ['models', '.model-grid', '.grid.list'],
+      ['gallery', '.artwork-grid', '.grid'],
+      ['settings', '.settings-workspace', '.split'],
+      ['system', '.system-summary-cards', '.system-cards'],
     ]) {
       await referencePage(ref, name!)
       await page.goto('/#/' + name)
       await expect(page.locator(actual!).first()).toBeVisible()
-      const expectedSelector = name === 'system' ? '.sys-cards' : expected!
+      if (name === 'models') await ref.locator('[data-do="layout:1"]').click()
+      const expectedSelector = expected!
       await aligned(
         page.locator(actual!),
         ref.locator(expectedSelector),
         name === 'gallery' ? 3 : 2,
       )
       const bg = await page.locator('.rail').evaluate((e) => getComputedStyle(e).backgroundColor)
-      expect(bg).toBe(
-        await ref.locator('.sidebar').evaluate((e) => getComputedStyle(e).backgroundColor),
-      )
+      expect(bg).toBe(await ref.locator('nav').evaluate((e) => getComputedStyle(e).backgroundColor))
       const first = page.locator('.rail svg').first(),
-        icon = ref.locator('.sidebar svg').first()
+        icon = ref.locator('nav svg').first()
       expect(Math.abs((await box(first)).width - (await box(icon)).width)).toBeLessThanOrEqual(2)
       if (name === 'assets') {
-        await aligned(page.locator('.asset-search input'), ref.locator('.assets-toolbar input'))
+        await aligned(page.locator('.asset-search input'), ref.locator('.search input'))
         expect(
           await page
             .locator('.asset-grid')
             .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length),
-        ).toBe(3)
+        ).toBe(
+          await ref
+            .locator('.grid')
+            .evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length),
+        )
         await expect(page.locator('.asset-management[open]')).toHaveCount(0)
       }
       if (name === 'models') {
@@ -283,12 +284,9 @@ for (const [width, height] of [
           'true',
         )
         await page.getByRole('button', { name: '卡片', exact: true }).click()
-        await ref.getByRole('button', { name: '卡片', exact: true }).click()
-        await aligned(page.locator('.model-grid'), ref.locator('.model-cards'))
-        expect((await box(page.locator('.model-card'))).width).toBeCloseTo(
-          (await box(ref.locator('.model-entry'))).width,
-          0,
-        )
+        await ref.locator('[data-do="layout:0"]').click()
+        await aligned(page.locator('.model-grid'), ref.locator('.model-grid'))
+        await cardGeometry(page.locator('.model-grid'), ref.locator('.model-grid'))
         await page.getByRole('button', { name: '清單', exact: true }).click()
       }
       if (name === 'gallery')
@@ -304,14 +302,28 @@ for (const [width, height] of [
       route.fulfill({ json: { items: [], next_cursor: null } }),
     )
     await page.goto('/#/studio/checkpoint')
-    await aligned(page.locator('.studio-settings'), ref.locator('.controls'))
-    await aligned(page.locator('#draft-prompt'), ref.locator('#vprompt'), 3)
+    await aligned(page.locator('.studio-settings'), ref.locator('.config'))
+    // Production keeps five workflow buttons and a dedicated prompt toolbar.
+    const prompt = await box(page.locator('#draft-prompt'))
+    const editor = await box(ref.locator('.editor'))
+    expect(prompt.x).toBeCloseTo(editor.x, 0)
+    expect(prompt.width).toBeCloseTo(editor.width, 0)
+    expect(prompt.y).toBeGreaterThanOrEqual((await box(page.locator('#draft-model'))).y + 40)
+    expect(prompt.height).toBe(144)
     // The larger prompt editor shifts the size controls down within the same column.
     const sizeControls = await box(page.locator('.size-presets'))
-    const referenceSizes = await box(ref.locator('.size-buttons'))
+    const referenceSizes = await box(ref.locator('.sizes'))
     expect(Math.abs(sizeControls.x - referenceSizes.x)).toBeLessThanOrEqual(3)
     expect(Math.abs(sizeControls.width - referenceSizes.width)).toBeLessThanOrEqual(3)
-    await aligned(page.locator('.empty-canvas'), ref.locator('.image-frame'), 3)
+    // The empty stage follows the real form ratio. The HTML contains a wide sample output.
+    const frame = await box(page.locator('.empty-canvas'))
+    const stage = await box(ref.locator('.viewspace'))
+    expect(frame.x + frame.width / 2).toBeCloseTo(stage.x + stage.width / 2, 0)
+    expect(frame.width).toBeCloseTo(frame.height, 0)
+    expect(frame.y).toBeGreaterThanOrEqual((await box(page.locator('.stage-heading'))).y + 34)
+    expect(frame.y + frame.height).toBeLessThanOrEqual(
+      (await box(page.locator('.stage-caption'))).y,
+    )
     const status = await box(page.locator('.generation-statusbar'))
     expect(status.y + status.height).toBeLessThanOrEqual(height + 1)
     await page.screenshot({ path: info.outputPath(`studio-${width}.png`), fullPage: true })
@@ -370,8 +382,12 @@ test('saved experiment uses the approved three-column result layout, with explic
     '28 steps',
     '36 steps',
   ])
-  await aligned(page.locator('.comparison-summary'), ref.locator('.experiment-summary'), 2)
-  await aligned(page.locator('.comparison-grid'), ref.locator('.experiment'), 3)
+  await aligned(page.locator('.comparison-summary'), ref.locator('.compare'), 2)
+  const grid = await box(page.locator('.comparison-grid')),
+    summary = await box(page.locator('.comparison-summary'))
+  expect(grid.x).toBeCloseTo(summary.x, 0)
+  expect(grid.width).toBeCloseTo(summary.width, 0)
+  expect(grid.y).toBeGreaterThanOrEqual(summary.y + summary.height)
   await expect(page.locator('.experiment-planner')).not.toHaveAttribute('open')
   await expect(page.locator('.generation-submit')).toBeHidden()
   expect((await (await request.get('/qa/state')).json()).prompts).toBe(state.prompts)
@@ -450,7 +466,7 @@ test('populated review keeps three columns and protects saved state while using 
     .locator('.training-review-grid')
     .evaluate((e) => getComputedStyle(e).gridTemplateColumns)
   expect(columns).toBe(
-    await ref.locator('.training-review').evaluate((e) => getComputedStyle(e).gridTemplateColumns),
+    await ref.locator('.review').evaluate((e) => getComputedStyle(e).gridTemplateColumns),
   )
   await expect(page.getByLabel('只顯示待補項目')).toBeChecked()
   await expect(page.locator('.review-navigation-details')).not.toHaveAttribute('open')

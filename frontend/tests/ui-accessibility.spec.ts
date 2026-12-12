@@ -242,6 +242,15 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/#/system')
     await page.waitForLoadState('networkidle')
+    await expect(page.locator('.device-name')).toContainText('V06 synthetic GPU')
+    if (width === 390) {
+      expect(
+        await page.locator('.device-name').evaluate((e) => e.scrollWidth <= e.clientWidth),
+      ).toBe(true)
+      const tasks = await page.locator('.task-drawer-trigger').boundingBox()
+      const theme = await page.locator('.top-tools > .icon-action').boundingBox()
+      expect(Math.abs(tasks!.y + tasks!.height / 2 - theme!.y - theme!.height / 2)).toBeLessThan(1)
+    }
     await enter(page.getByRole('tab', { name: '主機與引擎', exact: true }))
     await enter(page.locator('.engine-memory-details > summary'))
     await expect(

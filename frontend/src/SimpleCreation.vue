@@ -506,6 +506,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="simple-creation">
+    <h2 class="sr-only">起始配方與創作設定</h2>
     <div class="simple-intro">
       <ol class="simple-steps" aria-label="創作進度">
         <li
@@ -535,6 +536,7 @@ onBeforeUnmount(() => {
         :key="item.id"
         type="button"
         class="simple-card"
+        :title="item.description"
         :aria-pressed="selected.modelId === item.modelId"
         :disabled="loading || locked"
         @click="selectTemplate(item.id)"
@@ -548,8 +550,13 @@ onBeforeUnmount(() => {
         <span v-else class="simple-card-image simple-card-icon" aria-hidden="true">
           <UiIcon name="studio" :size="42" />
         </span>
-        <span class="simple-card-model">{{ item.model }}</span
-        ><strong>{{ item.title }}</strong> <span>{{ item.description }}</span
+        <UiIcon
+          v-if="selected.modelId === item.modelId"
+          name="verified"
+          :size="17"
+          class="recipe-selected"
+        /><span class="simple-card-model">{{ item.model }}</span
+        ><strong>{{ item.title }}</strong> <span class="sr-only">{{ item.description }}</span
         ><small
           class="simple-availability"
           :class="{ ready: availability(item.id) === '可載入配方' }"
@@ -570,8 +577,11 @@ onBeforeUnmount(() => {
           :disabled="loading || locked"
           @click="selectTemplate(item.id)"
         >
-          <strong>{{ item.title }}</strong
-          ><small> · {{ availability(item.id) }}</small>
+          <strong
+            ><UiIcon :name="item.family === 'reference' ? 'reference' : 'layers'" :size="15" />{{
+              item.title
+            }}</strong
+          ><small>{{ availability(item.id) }}</small>
         </button>
       </div>
       <section
@@ -596,181 +606,195 @@ onBeforeUnmount(() => {
       </section>
     </div>
     <p v-if="error" class="notice warning" role="alert">{{ error }}</p>
-    <p v-if="message" class="notice" role="status">{{ message }}</p>
+    <p v-if="message" class="notice recipe-feedback" role="status"
+      ><UiIcon name="info" :size="16" />{{ message }}</p
+    >
     <div class="simple-workbench">
-      <section class="simple-editor panel" aria-label="簡易創作設定">
-        <h3>{{ selected.title }}</h3
-        ><p>原配方 v{{ selected.version }}；{{ selectedExample?.environment || selected.note }}</p>
-        <div class="simple-load-actions">
-          <button class="primary" :disabled="!canLoad || loading" @click="loadTemplate(false)">
-            {{ loadedId ? '還原配方設定' : '載入起始配方' }}
-          </button>
-          <button
-            v-if="!loadedId"
-            class="secondary simple-edit-entry"
-            :disabled="!canLoad || loading"
-            @click="loadTemplate(true)"
-            >套用後修改</button
+      <section class="simple-editor panel" aria-label="簡易創作設定"
+        ><div class="recipe-fields">
+          <h3>{{ selected.title }}</h3
+          ><details class="recipe-intro"
+            ><summary>{{ selected.model }} · 原配方 v{{ selected.version }} · 配方說明</summary
+            ><p>{{ selected.description }}</p
+            ><p v-if="loadedId && !editing" class="footnote"
+              >目前保留原配方描述。要修改時按「編輯描述」。還原配方會恢復描述與固定 Seed。</p
+            ><p>{{ selectedExample?.environment || selected.note }}</p></details
           >
-          <button
-            v-else-if="!editing"
-            class="secondary simple-edit-entry"
-            :disabled="locked || loading"
-            @click="editDescription"
-            >編輯描述</button
-          >
-        </div>
-        <fieldset :disabled="!loadedId || loading || locked">
-          <template v-if="selected.family === 'reference'">
-            <label for="simple-reference">參考圖片</label>
-            <select
-              id="simple-reference"
-              :value="reference.image_asset_id || ''"
-              @change="chooseReference(($event.target as HTMLSelectElement).value || null)"
+          <div class="simple-load-actions" title="還原配方會恢復描述與固定 Seed">
+            <button class="primary" :disabled="!canLoad || loading" @click="loadTemplate(false)">
+              {{ loadedId ? '還原配方設定' : '載入起始配方' }}
+            </button>
+            <button
+              v-if="!loadedId"
+              class="secondary simple-edit-entry"
+              :disabled="!canLoad || loading"
+              @click="loadTemplate(true)"
+              >套用後修改</button
             >
-              <option value="">選擇一張圖片</option>
-              <option
-                v-for="asset in assets.filter(
-                  (item) => !item.archived || item.id === reference.image_asset_id,
-                )"
-                :key="asset.id"
-                :value="asset.id"
-                :disabled="asset.archived"
-                >{{ asset.title }}</option
-              >
-            </select>
-            <input
-              ref="uploadInput"
-              id="simple-reference-upload"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              @change="uploadChosen"
-            />
-            <label for="simple-reference-upload">上傳自己的參考圖片</label>
-            <button class="secondary" @click="useDemoReference">使用自產示範參考圖</button>
-            <img
-              v-if="reference.image_asset_id"
-              class="simple-reference-preview"
-              :src="'/api/assets/' + reference.image_asset_id + '/image'"
-              alt="目前選取的參考圖片"
-            />
-            <label for="simple-reference-weight">參考程度 {{ reference.reference_weight }}</label>
-            <input
-              id="simple-reference-weight"
-              v-model.number="reference.reference_weight"
-              type="range"
-              min="0"
-              max="1"
-              step="0.1"
-            />
-            <p class="footnote"
-              >0 與 0.6
-              有固定對照；其他程度屬修改設定，未逐值驗證畫質。參考可能同時帶入髮色、服裝及背景。
-              參考圖由你選擇，屬任務輸入；換圖後不能視為示範原圖的重現。</p
+            <button
+              v-else-if="!editing"
+              class="secondary simple-edit-entry"
+              :disabled="locked || loading"
+              @click="editDescription"
+              >編輯描述</button
             >
-          </template>
-          <PromptConverter
-            editor-id="simple-prompt"
-            :current-prompt="form.prompt"
-            :read-only="!editing || !loadedId"
-            :context-key="
-              JSON.stringify([
-                selectedId,
-                form.engine_url,
-                'checkpoint' in form ? form.checkpoint : selected.family,
-              ])
-            "
-            :profile="
-              selected.modelId === 'pony'
-                ? 'pony'
-                : selected.modelId === 'krea2'
-                  ? 'general'
-                  : selected.modelId === 'flux'
-                    ? 'flux'
-                    : 'animagine'
-            "
-            :disabled="locked"
-            @apply="form.prompt = $event"
-          >
-            <textarea
-              id="simple-prompt"
-              v-model="form.prompt"
-              :readonly="!editing"
-              v-field-error:prompt="fieldProblems.prompt"
-              rows="5"
-              maxlength="20000"
-              aria-describedby="simple-prompt-hint"
-            />
-          </PromptConverter>
-          <p v-if="loadedId && !editing" class="footnote"
-            >目前保留原配方描述。要修改時按「編輯描述」；還原配方會恢復描述與固定 Seed。</p
-          >
-          <div class="simple-size">
-            <span id="simple-ratio-label">比例</span>
-            <div role="group" aria-labelledby="simple-ratio-label" class="simple-ratios">
-              <button
-                v-for="ratio in aspectRatios"
-                :key="ratio.label"
-                type="button"
-                class="secondary"
-                :aria-pressed="form.width * ratio.height === form.height * ratio.width"
-                @click="setAspectRatio(ratio.width, ratio.height)"
-                >{{ ratio.label }}</button
+          </div>
+          <fieldset :disabled="!loadedId || loading || locked">
+            <template v-if="selected.family === 'reference'">
+              <label for="simple-reference">參考圖片</label>
+              <select
+                id="simple-reference"
+                :value="reference.image_asset_id || ''"
+                @change="chooseReference(($event.target as HTMLSelectElement).value || null)"
               >
+                <option value="">選擇一張圖片</option>
+                <option
+                  v-for="asset in assets.filter(
+                    (item) => !item.archived || item.id === reference.image_asset_id,
+                  )"
+                  :key="asset.id"
+                  :value="asset.id"
+                  :disabled="asset.archived"
+                  >{{ asset.title }}</option
+                >
+              </select>
+              <input
+                ref="uploadInput"
+                id="simple-reference-upload"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                @change="uploadChosen"
+              />
+              <label for="simple-reference-upload">上傳自己的參考圖片</label>
+              <button class="secondary" @click="useDemoReference">使用自產示範參考圖</button>
+              <img
+                v-if="reference.image_asset_id"
+                class="simple-reference-preview"
+                :src="'/api/assets/' + reference.image_asset_id + '/image'"
+                alt="目前選取的參考圖片"
+              />
+              <label for="simple-reference-weight">參考程度 {{ reference.reference_weight }}</label>
+              <input
+                id="simple-reference-weight"
+                v-model.number="reference.reference_weight"
+                type="range"
+                min="0"
+                max="1"
+                step="0.1"
+              />
+              <p class="footnote"
+                >0 與 0.6
+                有固定對照；其他程度屬修改設定，未逐值驗證畫質。參考可能同時帶入髮色、服裝及背景。
+                參考圖由你選擇，屬任務輸入；換圖後不能視為示範原圖的重現。</p
+              >
+            </template>
+            <PromptConverter
+              editor-id="simple-prompt"
+              :current-prompt="form.prompt"
+              :read-only="!editing || !loadedId"
+              :context-key="
+                JSON.stringify([
+                  selectedId,
+                  form.engine_url,
+                  'checkpoint' in form ? form.checkpoint : selected.family,
+                ])
+              "
+              :profile="
+                selected.modelId === 'pony'
+                  ? 'pony'
+                  : selected.modelId === 'krea2'
+                    ? 'general'
+                    : selected.modelId === 'flux'
+                      ? 'flux'
+                      : 'animagine'
+              "
+              :disabled="locked"
+              @apply="form.prompt = $event"
+            >
+              <textarea
+                id="simple-prompt"
+                v-model="form.prompt"
+                :readonly="!editing"
+                v-field-error:prompt="fieldProblems.prompt"
+                rows="5"
+                maxlength="20000"
+                aria-describedby="simple-prompt-hint"
+              />
+            </PromptConverter>
+
+            <div class="simple-size">
+              <span id="simple-ratio-label">比例</span>
+              <div role="group" aria-labelledby="simple-ratio-label" class="simple-ratios">
+                <button
+                  v-for="ratio in aspectRatios"
+                  :key="ratio.label"
+                  type="button"
+                  class="secondary"
+                  :aria-pressed="form.width * ratio.height === form.height * ratio.width"
+                  @click="setAspectRatio(ratio.width, ratio.height)"
+                  ><i
+                    aria-hidden="true"
+                    :style="{ aspectRatio: ratio.width + ' / ' + ratio.height }"
+                  ></i
+                  >{{ ratio.label }}</button
+                >
+              </div>
+              <span class="simple-dimensions">{{ form.width }} × {{ form.height }}</span>
             </div>
-            <span class="simple-dimensions">{{ form.width }} × {{ form.height }}</span>
-          </div>
-          <p v-if="loadedId" class="footnote" role="status">{{
-            modified ? '已修改配方，不沿用原配置的驗收結論。' : '使用原始配方設定。'
-          }}</p>
-          <div class="simple-actions">
-            <button class="secondary" @click="randomSeed">換 Seed，準備再畫一張</button>
-            <button class="secondary" @click="transfer">帶到進階工作台</button>
-          </div>
-        </fieldset>
-        <div id="simple-submit" class="simple-submit"></div>
-        <details v-if="loadedId" class="simple-recipe"
-          ><summary>查看完整設定</summary>
-          <p v-if="selected.family === 'krea2' && kreaReadiness" class="footnote">
-            {{ kreaReadiness.sampling.steps }} 步 · CFG {{ kreaReadiness.sampling.cfg }} ·
-            {{ kreaReadiness.sampling.sampler_name }}／{{ kreaReadiness.sampling.scheduler }} ·
-            單張生成
-          </p>
-          <p v-else class="footnote"
-            >配方版本 v1 · 登記匹配不代表目前權重已驗檔；新增範例的觀察另見下方紀錄。</p
-          >
-          <template v-if="profile?.preset && selected.family === 'checkpoint'">
-            <p class="footnote">{{ presetEvidence(profile.preset, checkpoint).summary }}</p>
-            <p class="footnote">{{
-              presetEvidence(profile.preset, checkpoint).changes.join(' ')
+            <p v-if="loadedId" class="footnote" role="status">{{
+              modified ? '已修改配方，不沿用原配置的驗收結論。' : '使用原始配方設定。'
             }}</p>
-          </template>
-          <pre>{{ JSON.stringify(form, null, 2) }}</pre>
-        </details>
-        <SimpleExample
-          v-if="selectedExample"
-          :key="selectedId"
-          :id="selectedId"
-          :version="selected.version"
-          :modified="modified"
-        />
-        <SimpleStyleExample
-          v-if="selected.task && selected.version === 1 && selected.id === 'style-' + selected.task"
-          :key="selected.task"
-          :task="selected.task"
-        />
-        <details v-if="selected.family === 'reference'" class="simple-recipe"
-          ><summary>選擇其他已上傳素材</summary
-          ><AssetChoices
-            :selected-ids="reference.image_asset_id ? [reference.image_asset_id] : []"
-            @items="assets = $event"
-        /></details>
-        <p v-if="loadedId" class="footnote">{{
-          selected.family === 'reference'
-            ? '圖片參考設定僅保留本頁；生成後可從任務或作品還原完整設定。'
-            : '設定會在站內切頁時保留；重新整理前可帶到進階工作台保存草稿。'
-        }}</p>
-      </section>
+            <div class="simple-actions">
+              <button class="secondary" @click="randomSeed">換 Seed，準備再畫一張</button>
+              <button class="secondary" @click="transfer">帶到進階工作台</button>
+            </div>
+          </fieldset>
+
+          <details v-if="loadedId" class="simple-recipe"
+            ><summary>查看完整設定</summary>
+            <p v-if="selected.family === 'krea2' && kreaReadiness" class="footnote">
+              {{ kreaReadiness.sampling.steps }} 步 · CFG {{ kreaReadiness.sampling.cfg }} ·
+              {{ kreaReadiness.sampling.sampler_name }}／{{ kreaReadiness.sampling.scheduler }} ·
+              單張生成
+            </p>
+            <p v-else class="footnote"
+              >配方版本 v1 · 登記匹配不代表目前權重已驗檔；新增範例的觀察另見下方紀錄。</p
+            >
+            <template v-if="profile?.preset && selected.family === 'checkpoint'">
+              <p class="footnote">{{ presetEvidence(profile.preset, checkpoint).summary }}</p>
+              <p class="footnote">{{
+                presetEvidence(profile.preset, checkpoint).changes.join(' ')
+              }}</p>
+            </template>
+            <pre>{{ JSON.stringify(form, null, 2) }}</pre>
+          </details>
+          <SimpleExample
+            v-if="selectedExample"
+            :key="selectedId"
+            :id="selectedId"
+            :version="selected.version"
+            :modified="modified"
+          />
+          <SimpleStyleExample
+            v-if="
+              selected.task && selected.version === 1 && selected.id === 'style-' + selected.task
+            "
+            :key="selected.task"
+            :task="selected.task"
+          />
+          <details v-if="selected.family === 'reference'" class="simple-recipe"
+            ><summary>選擇其他已上傳素材</summary
+            ><AssetChoices
+              :selected-ids="reference.image_asset_id ? [reference.image_asset_id] : []"
+              @items="assets = $event"
+          /></details>
+          <p v-if="loadedId" class="footnote">{{
+            selected.family === 'reference'
+              ? '圖片參考設定僅保留本頁；生成後可從任務或作品還原完整設定。'
+              : '設定會在站內切頁時保留；重新整理前可帶到進階工作台保存草稿。'
+          }}</p> </div
+        ><div id="simple-submit" class="simple-submit"></div
+      ></section>
       <div class="simple-stage">
         <p v-if="previewJob && loadedId && !resultMatchesForm" class="notice" role="status"
           >右側仍為既有任務結果，不代表目前表單的成果；修改描述不會更新舊圖。</p
@@ -863,11 +887,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .simple-creation {
-  --accent: #b7e3a0;
-  --ink3: #a6b8ac;
-  max-width: 1600px;
-  margin: auto;
-  padding: 28px 32px 48px;
+  background: var(--rail);
+  display: flex;
+  flex-direction: column;
 }
 .simple-steps {
   display: flex;
@@ -934,7 +956,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  padding: 6px 24px;
 }
 .simple-intro h2 {
   margin: 0 0 6px;
@@ -946,27 +968,32 @@ onBeforeUnmount(() => {
 .simple-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 14px;
+  padding: 0 24px;
 }
 .simple-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
   text-align: left;
-  gap: 6px;
-  padding: 14px;
+  column-gap: 12px;
+  padding: 9px;
   border: 1px solid var(--line2);
-  border-radius: 16px;
-  background: var(--panel);
+  border-radius: 12px;
+  background: var(--raised);
   color: var(--ink);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .simple-card[aria-pressed='true'] {
-  border-color: var(--accent);
   background: var(--asoft);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent);
 }
 .simple-card strong {
-  font-size: 18px;
+  font-size: 15px;
+}
+.simple-card:enabled:hover {
+  border-color: var(--accent);
 }
 .simple-variant-picker {
   display: flex;
@@ -985,8 +1012,9 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px 20px;
-  margin: 24px 0;
+  gap: 8px 12px;
+  padding: 10px 24px 12px;
+  border-bottom: 1px solid var(--line);
 }
 .simple-style-cards {
   order: 2;
@@ -1014,6 +1042,9 @@ onBeforeUnmount(() => {
   white-space: normal;
 }
 .simple-style-option strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 500;
 }
 .simple-variant span {
@@ -1026,7 +1057,9 @@ onBeforeUnmount(() => {
   background: var(--asoft);
 }
 .simple-card-image {
-  height: clamp(110px, 11vw, 164px);
+  grid-row: 1/4;
+  height: 64px;
+  width: 64px;
 }
 .simple-card-icon {
   display: grid;
@@ -1039,40 +1072,45 @@ onBeforeUnmount(() => {
 .simple-card-model,
 .simple-card small {
   color: var(--ink2);
-  font-size: 13px;
+  font-size: 12px;
 }
-.simple-availability {
-  padding: 4px 12px;
-  margin-top: 2px;
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  align-self: flex-start;
+.simple-availability,
+.simple-style-option small {
+  color: var(--warm);
 }
-.simple-availability.ready {
-  color: var(--accent);
-}
-.simple-card span {
-  line-height: 1.6;
+.simple-availability.ready,
+.simple-style-option:not(.unavailable) small {
+  color: var(--ok);
 }
 .simple-workbench {
   display: grid;
-  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: var(--editor-width) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.simple-editor,
+.simple-stage,
+.recipe-fields {
+  min-width: 0;
+  min-height: 0;
 }
 .simple-editor,
 .simple-stage {
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .simple-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  align-self: start;
-  gap: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-  overflow: hidden;
+  background: var(--bg);
+  overflow: auto;
+}
+.recipe-fields {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 24px;
+  scroll-padding: 10px;
+}
+.simple-stage > * {
+  flex: none;
 }
 .simple-stage > .notice,
 .simple-stage > .simple-result-actions {
@@ -1159,17 +1197,65 @@ onBeforeUnmount(() => {
   font-size: 12px;
 }
 .simple-submit {
-  margin-top: 20px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--line);
+  max-height: 45%;
+  overflow: auto;
 }
-@media (max-width: 900px) {
+@media (min-width: 1001px) {
   .simple-creation {
-    padding: 16px;
+    height: 100%;
+    min-height: 650px;
+  }
+  .simple-creation > .notice {
+    flex: none;
+    margin: 0;
+    max-height: 72px;
+    overflow: auto;
+  }
+}
+@media (max-width: 1000px) {
+  .simple-creation {
+    padding: 12px;
+    gap: 12px;
+  }
+  .simple-intro,
+  .simple-cards,
+  .simple-recipe-options {
+    padding: 0;
+  }
+  .simple-submit {
+    max-height: none;
+  }
+  .simple-steps li:not(:last-child)::after {
+    display: none;
+  }
+  .simple-stage {
+    overflow: visible;
+  }
+  .simple-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .simple-workbench {
     grid-template-columns: 1fr;
   }
-  .simple-cards {
-    grid-template-columns: 1fr;
+  @media (max-width: 620px) {
+    .simple-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .simple-intro {
+      flex-wrap: wrap;
+    }
+    .simple-steps {
+      gap: 8px;
+    }
+    .simple-steps li {
+      font-size: 12px;
+    }
+    .recipe-fields,
+    .simple-submit {
+      padding: 14px;
+    }
   }
   .simple-intro {
     align-items: flex-start;

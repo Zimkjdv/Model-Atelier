@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .local-environment {
-  background: linear-gradient(110deg, #202c25, #191d20);
+  background: linear-gradient(110deg, var(--raised), var(--stage));
 }
 .local-environment .panel-heading {
   align-items: start;
@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
   font-family: monospace;
   font-size: 11px;
   overflow-wrap: anywhere;
-  color: #aec3a6;
+  color: var(--accent);
 }
 .local-check-actions {
   display: flex;
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 }
 .local-check-actions span {
   font-size: 10px;
-  color: #a2b1a5;
+  color: var(--ink3);
 }
 .local-versions {
   display: grid;
@@ -205,7 +205,7 @@ onBeforeUnmount(() => {
 }
 .local-versions dt {
   font-size: 10px;
-  color: #8e9e96;
+  color: var(--ink3);
 }
 .local-versions dd {
   font-size: 12px;
@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
 }
 .local-versions .unavailable,
 .local-warning {
-  color: #ebc4a1;
+  color: var(--warm);
 }
 .local-warning {
   font-size: 12px;
@@ -222,7 +222,7 @@ onBeforeUnmount(() => {
 .local-warnings {
   font-size: 11px;
   line-height: 1.8;
-  color: #b7aa94;
+  color: var(--warm);
   padding-left: 20px;
 }
 @media (max-width: 850px) {

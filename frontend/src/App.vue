@@ -279,6 +279,18 @@ watch(
   { immediate: true },
 )
 const display = useStudioPreferences()
+const theme = computed({
+  get: () => display.value.theme,
+  set: (value: 'dark' | 'light') => display.set('theme', value),
+})
+watch(
+  theme,
+  (value) => {
+    document.documentElement.dataset.theme = value
+  },
+  { immediate: true },
+)
+const themeAction = computed(() => (theme.value === 'dark' ? '切換至淺色' : '切換至深色'))
 const displayReset = ref(false)
 function resetDisplay() {
   displayReset.value = display.reset()
@@ -295,11 +307,11 @@ function openSettingsTransfer(family: 'checkpoint' | 'flux') {
   if (navigate('創作工作台', family)) transferRequest.value = { family, token: Date.now() }
 }
 const settingsItems = [
-  { id: 'connection', label: '引擎連線' },
-  { id: 'paths', label: '模型路徑' },
-  { id: 'appearance', label: '外觀與語言' },
-  { id: 'privacy', label: '資料與隱私' },
-  { id: 'diagnostics', label: '診斷' },
+  { id: 'connection', icon: 'link', label: '引擎連線' },
+  { id: 'paths', icon: 'assets', label: '模型路徑' },
+  { id: 'appearance', icon: 'palette', label: '外觀與語言' },
+  { id: 'privacy', icon: 'shield', label: '資料與隱私' },
+  { id: 'diagnostics', icon: 'monitor', label: '診斷' },
 ]
 const purposeRequest = ref<{ image: boolean; token: number } | null>(null)
 const imagePurpose = ref(false)
@@ -387,14 +399,49 @@ async function testConnection() {
     :class="{ 'system-page': page === '系統資訊', 'studio-page': page === '創作工作台' }"
   >
     <a class="skip-link" href="#main-content" @click.prevent="focusMain">跳至主要內容</a>
-    <aside class="rail"
+    <header class="app-topbar"
       ><a
         class="brand"
         aria-label="Model Atelier · 系統資訊"
         title="Model Atelier · 系統資訊"
         href="#/system"
         @click.prevent="navigate('系統資訊')"
-        ><span class="brand-icon">M</span></a
+        ><svg class="brand-icon" viewBox="0 0 38 34" aria-hidden="true">
+          <path fill="#8c74ef" d="M0 29 10 5q1.5-3.5 5-3h4L8 29q-1 2.5-4 2.5H2q-3 0-2-2.5" />
+          <path fill="#cbbdff" d="m10.8 3.9 8.4 20.7 4.7-11.8L20 4q-.8-2-3-2h-3q-2.3 0-3.2 1.9" />
+          <path fill="#aa91ff" d="M14 31.5 25.3 4Q26 2 29 2h3l-10.8 27Q20 31.5 18 31.5Z" />
+          <path
+            fill="#d4c9ff"
+            d="M26.2 3q1-1 2.7-1H31q1.9 0 2.3 2L38 29q.4 2.5-2 2.5h-4q-2 0-2.5-2.6l-2.7-22Z"
+          /></svg
+        ><span>Model Atelier</span></a
+      ><h1>{{ page === '作品庫' && galleryComparison ? '作品比較' : page }}</h1
+      ><PageTabs
+        v-if="page === '創作工作台'"
+        id="creation-mode"
+        label="創作模式"
+        :items="creationModeItems"
+        :model-value="studioMode === 'simple' ? 'simple' : 'advanced'"
+        @update:model-value="selectCreationMode" /><div class="top-tools"
+        ><span class="connection-status"
+          ><span class="dot" :class="{ online: engine?.connected }"></span
+          >{{ engine?.connected ? '引擎已連線' : engine ? '引擎未連線' : '連線狀態未知'
+          }}<span class="device-name" :title="engineDevice">{{ engineDevice }}</span></span
+        ><button class="secondary connection-link" @click="openConnection">連線設定</button
+        ><TaskDrawer
+          ref="taskDrawer"
+          v-model:open="drawerOpen"
+          @locate="locateJob"
+          @gallery="openJobGallery" />
+        <button
+          type="button"
+          class="icon-action"
+          :title="themeAction"
+          :aria-label="themeAction"
+          @click="theme = theme === 'dark' ? 'light' : 'dark'"
+          ><UiIcon :name="theme === 'dark' ? 'sun' : 'moon'" :size="18" /></button></div
+    ></header>
+    <aside class="rail"
       ><nav aria-label="主要導覽"
         ><button
           v-for="(item, i) in pages"
@@ -409,30 +456,7 @@ async function testConnection() {
       ></aside
     >
     <main id="main-content" tabindex="-1"
-      ><header class="app-topbar"
-        ><h1>{{ page === '作品庫' && galleryComparison ? '作品比較' : page }}</h1
-        ><PageTabs
-          v-if="page === '創作工作台'"
-          id="creation-mode"
-          label="創作模式"
-          :items="creationModeItems"
-          :model-value="studioMode === 'simple' ? 'simple' : 'advanced'"
-          @update:model-value="selectCreationMode"
-        /><div class="top-tools"
-          ><span class="connection-status"
-            ><span class="dot" :class="{ online: engine?.connected }"></span
-            >{{ engine?.connected ? '引擎已連線' : engine ? '引擎未連線' : '連線狀態未知'
-            }}{{ engineDevice }}</span
-          ><TaskDrawer
-            ref="taskDrawer"
-            v-model:open="drawerOpen"
-            @locate="locateJob"
-            @gallery="openJobGallery"
-          />
-          <button class="secondary" @click="openConnection">連線設定</button></div
-        ></header
-      >
-      <section
+      ><section
         class="content"
         :class="{
           'studio-content': page === '創作工作台',
@@ -589,7 +613,11 @@ async function testConnection() {
           @paths="settingsPaths"
         />
         <template v-else-if="page === '設定'"
-          ><div class="page-intro"><p>只放你需要設定一次的事，日常創作時不會用到。</p></div
+          ><div class="page-intro"
+            ><div
+              ><h2><UiIcon name="settings" :size="25" class="page-mark" />偏好設定</h2
+              ><p>只放你需要設定一次的事，日常創作時不會用到。</p></div
+            ></div
           ><div class="settings-workspace"
             ><PageTabs
               id="settings"
@@ -603,7 +631,7 @@ async function testConnection() {
                 role="tabpanel"
                 aria-labelledby="settings-tab-connection"
                 ><form class="panel settings" @submit.prevent="save"
-                  ><h2>引擎連線</h2
+                  ><h2><UiIcon name="link" :size="20" />引擎連線</h2
                   ><p
                     >先啟動
                     ComfyUI，再填入服務位址。設定保存在平台資料庫，可使用本機或你管理的遠端執行主機。</p
@@ -614,26 +642,34 @@ async function testConnection() {
                     :disabled="connectionAction !== null"
                     required
                     type="url"
-                    placeholder="http://127.0.0.1:8188"
-                  /><div class="actions"
+                    spellcheck="false"
+                    placeholder="http://127.0.0.1:8188" /><div class="actions"
                     ><button
                       type="button"
                       class="secondary"
                       :disabled="connectionAction !== null || !url.trim()"
                       @click="testConnection"
-                      >{{ connectionAction === 'testing' ? '測試中…' : '測試（不保存）' }}</button
-                    ><button class="primary" :disabled="connectionAction !== null">{{
-                      connectionAction === 'saving' ? '保存中…' : '保存並套用'
-                    }}</button></div
+                      ><UiIcon name="monitor" :size="16" />{{
+                        connectionAction === 'testing' ? '測試中…' : '測試（不保存）'
+                      }}</button
+                    ><button class="primary" :disabled="connectionAction !== null"
+                      ><UiIcon name="save" :size="16" />{{
+                        connectionAction === 'saving' ? '保存中…' : '保存並套用'
+                      }}</button
+                    ></div
                   ><p role="status">{{ message }}</p
-                  ><p v-if="engine">{{ engine.connected ? 'ComfyUI 連線成功' : engine.error }}</p
+                  ><p
+                    v-if="engine"
+                    class="connection-result"
+                    :class="{ connected: engine.connected }"
+                    ><UiIcon :name="engine.connected ? 'verified' : 'warning'" :size="18" />{{
+                      engine.connected ? 'ComfyUI 連線成功' : engine.error
+                    }}</p
                   ><p class="footnote"
                     >測試不修改設定；保存後套用選定引擎，不會啟動或重新啟動
                     ComfyUI。連線成功後仍需確認模型與必要元件。</p
                   ><button type="button" class="secondary" @click="navigate('系統資訊')"
-                    >查看引擎執行環境</button
-                  ></form
-                ></section
+                    >查看引擎執行環境<UiIcon name="arrow" :size="16" /></button></form></section
               ><section
                 v-show="settingsTab === 'paths'"
                 id="settings-panel-paths"
@@ -649,16 +685,24 @@ async function testConnection() {
                 aria-labelledby="settings-tab-appearance"
                 class="panel appearance-panel"
                 ><div class="appearance-heading"
-                  ><h2>外觀與語言</h2><span class="chip">目前預設</span></div
+                  ><h2><UiIcon name="palette" :size="20" />外觀與語言</h2
+                  ><span class="chip">{{ theme === 'dark' ? '目前預設' : '淺色' }}</span></div
                 ><dl class="appearance-options"
                   ><div class="appearance-option"
                     ><dt
                       ><label for="appearance-theme">外觀</label
                       ><small id="appearance-theme-description">介面的背景與重點配色</small></dt
                     ><dd class="appearance-value appearance-theme"
-                      ><span class="appearance-swatch" aria-hidden="true"></span
-                      ><select id="appearance-theme" aria-describedby="appearance-theme-description"
-                        ><option value="dark">深色</option></select
+                      ><UiIcon
+                        :name="theme === 'dark' ? 'moon' : 'sun'"
+                        :size="18"
+                        class="theme-symbol"
+                      /><select
+                        v-model="theme"
+                        id="appearance-theme"
+                        aria-describedby="appearance-theme-description"
+                        ><option value="dark">深色</option
+                        ><option value="light">淺色</option></select
                       ></dd
                     ></div
                   ><div class="appearance-option"
@@ -675,8 +719,12 @@ async function testConnection() {
                       ></dd
                     ></div
                   ></dl
-                ><p class="appearance-note">目前僅提供深色與繁體中文，其他主題及語言尚未開放。</p>
-                <button type="button" class="secondary" @click="resetDisplay">重設顯示偏好</button>
+                ><p class="appearance-note"
+                  >深色與淺色偏好保存在此瀏覽器。介面語言目前僅提供繁體中文。</p
+                >
+                <button type="button" class="secondary" @click="resetDisplay"
+                  ><UiIcon name="refresh" :size="16" />重設顯示偏好</button
+                >
                 <p v-if="displayReset" role="status">已恢復預設排版與區塊展開狀態。</p> </section
               ><section
                 v-show="settingsTab === 'privacy'"
@@ -684,7 +732,7 @@ async function testConnection() {
                 role="tabpanel"
                 aria-labelledby="settings-tab-privacy"
                 class="panel"
-                ><h2>資料與隱私</h2
+                ><h2><UiIcon name="shield" :size="20" />資料與隱私</h2
                 ><p
                   >作品、素材與設定保存在平台的資料目錄。使用遠端引擎時，生成需要的提示詞與輸入圖會送往你選定的引擎。</p
                 ><p

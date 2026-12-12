@@ -324,7 +324,7 @@ li {
   margin-left: 12px;
 }
 button[aria-pressed='true'] {
-  outline: 2px solid #a7c296;
+  outline: 2px solid var(--accent);
 }
 details {
   margin: 12px 0;

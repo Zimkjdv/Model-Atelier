@@ -4,6 +4,7 @@ const key = 'atelier-display-preferences-v2'
 const legacyKey = 'atelier-studio-display-v1'
 
 type DisplayPreferences = {
+  theme: 'dark' | 'light'
   advanced: boolean
   references: boolean
   models: 'list' | 'cards'
@@ -11,6 +12,7 @@ type DisplayPreferences = {
 }
 
 const defaults: DisplayPreferences = {
+  theme: 'dark',
   advanced: false,
   references: false,
   models: 'list',
@@ -40,6 +42,7 @@ function readPreferences() {
     )
       throw new Error('Invalid display preferences')
     Object.assign(value, {
+      theme: saved.theme === 'light' ? 'light' : 'dark',
       advanced: saved.advanced,
       references: saved.references,
       models: saved.models,

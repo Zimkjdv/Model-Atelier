@@ -2,6 +2,16 @@
 
 <a id="scope"></a>
 
+## 2026-12-12 正式改版
+
+以[第二版 HTML 互動預覽](atelier-preview.html)為視覺基準。**保留所有既有功能與資訊**是交付條件。正式介面以既有操作、資料與狀態為準，即使原型未畫出某個入口，也要在對應頁面、分頁或具名展開區提供。對照[元件核對表](atelier-preview-audit.md)、[功能保留表](FEATURE-INVENTORY.md)及[驗收條件](ACCEPTANCE.md#atelier-v2)。
+
+桌面版使用 66 px 頂欄及 78 px 側欄，工作台左側設定可捲動，右側保留成圖及任務資訊。簡易創作保留模型內配方和兩項畫風任務。進階模式保留五個目的按鈕及各架構入口，取樣與 Seed 捷徑連到原欄位。預設深色，可從頂欄或設定切換淺色。初始頁、路由、提交及保存條件維持原行為。
+
+下列 10 月規格保留作歷史對照。外觀或尺寸如有差異，以本節為準。
+
+## 2026-10-29 規格紀錄
+
 2026-10-29 整理。原提案始於 2026-10-27，以下保留使用者已確認的規格，移除互相覆寫的修訂流水帳。正式交付狀態見 [整合紀錄](INTEGRATION-NOTES.md)，功能保留依 [盤點表](FEATURE-INVENTORY.md)，實際驗證見 [驗收紀錄](ACCEPTANCE.md)。N05／N06／N07 的交付範圍見 [CHANGELOG 的 UI 獨立能力](../history/changelog.md#backend-backlog)。
 
 視覺基準是使用者提供的 `model-atelier-ui-v2.html`、`ui-review-suggestions-v2.md`，系統頁另以後來提供的 `system-page-redesign.html` 與補充說明為準。本庫核准 [preview.html](preview.html) 保持原樣；不能改預覽來配合正式版遺漏。原型只有記憶體示意，不連 API、不生成、不訓練、不上傳、不保存正式資料。

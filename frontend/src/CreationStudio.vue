@@ -299,6 +299,7 @@ const aspect = computed(() =>
   Number(form.width) > 0 && Number(form.height) > 0 ? `${form.width} / ${form.height}` : '1 / 1',
 )
 function apply(record: Draft | 'new' | Restoration) {
+  editorCollapsed.value = false
   sourceTemplate.value =
     record === 'new'
       ? null
@@ -770,6 +771,16 @@ watch(
   },
   { flush: 'post' },
 )
+const advancedSettings = ref<HTMLDetailsElement>()
+const samplingSettings = ref<HTMLDetailsElement>()
+function showSampling(field: 'sampler' | 'seed') {
+  if (!advancedSettings.value || !samplingSettings.value) return
+  advancedSettings.value.open = true
+  samplingSettings.value.open = true
+  const control = samplingSettings.value.querySelector<HTMLElement>('#' + field)
+  control?.focus({ preventScroll: true })
+  control?.scrollIntoView({ block: 'center' })
+}
 </script>
 
 <template>
@@ -798,303 +809,96 @@ watch(
               >捨棄變更並載入</button
             ></div
           >
-          <form
-            id="studio-editor"
-            v-show="!editorCollapsed"
-            class="panel editor"
-            aria-label="創作設定"
-            @submit.prevent="save()"
-            ><h2>創作設定</h2
-            ><fieldset :disabled="busy || restoring">
-              <ImageInput
-                part="source"
-                :errors="fieldProblems"
-                v-if="isImage"
-                :model-value="form.image_asset_id"
-                v-model:resize="form.reference_resize"
-                v-model:denoise="form.denoise"
-                :assets="references"
-                :width="form.width"
-                :height="form.height"
-                @update:model-value="chooseImage"
-              />
-              <template v-if="editableWorkflow">
-                <PromptConverter
-                  editor-id="draft-prompt"
-                  :current-prompt="form.prompt"
-                  :context-key="
-                    JSON.stringify([
-                      form.engine_url,
-                      form.checkpoint,
-                      form.workflow_mode,
-                      form.loras,
-                    ])
-                  "
-                  :profile="
-                    matchingProfile?.preset?.id.startsWith('pony-')
-                      ? 'pony'
-                      : matchingProfile?.preset?.id.startsWith('animagine-')
-                        ? 'animagine'
-                        : 'general'
-                  "
-                  :disabled="busy || restoring || generationBusy || generationPending || !!pending"
-                  @apply="form.prompt = $event"
-                >
-                  <textarea
-                    v-field-error:prompt="fieldProblems.prompt"
-                    id="draft-prompt"
-                    v-model="form.prompt"
-                    maxlength="20000"
-                    rows="5"
-                    aria-describedby="draft-prompt-hint"
-                    placeholder="直接輸入英文，或用「中文轉英文」構思畫面…"
-                  />
-                </PromptConverter>
-              </template>
-              <label for="draft-model" class="studio-field-label"
-                ><UiIcon name="models" :size="15" />模型</label
-              ><select
-                v-field-error:checkpoint="fieldProblems.checkpoint"
-                id="draft-model"
-                v-model="form.checkpoint"
-                @change="draftVersion = ''"
-                ><option value="">尚未選擇模型</option
-                ><option
-                  v-if="form.checkpoint && !available.some((m) => m.name === form.checkpoint)"
-                  :value="form.checkpoint"
-                  >{{ form.checkpoint }}（目前清單未列出）</option
-                ><option
-                  v-for="model in available"
-                  :key="model.name"
-                  :value="model.name"
-                  :disabled="['flux', 'sd3', 'other'].includes(model.architecture || '')"
-                  >{{ model.name
-                  }}{{
-                    ['flux', 'sd3', 'other'].includes(model.architecture || '')
-                      ? '（此流程不支援）'
-                      : ''
-                  }}</option
-                ></select
-              >
-
-              <SizePresets
-                :family="matchingProfile?.architecture"
-                :width="form.width"
-                :height="form.height"
-                @select="
-                  (w, h) => {
-                    form.width = w
-                    form.height = h
-                  }
-                "
-              /><details class="studio-advanced"
-                ><summary>進階設定</summary><label for="draft-title">草稿名稱</label
-                ><input
-                  v-field-error:title="fieldProblems.title"
-                  id="draft-title"
-                  v-model="form.title"
-                  required
-                  maxlength="100"
+          <details
+            class="editor-disclosure"
+            :open="!editorCollapsed"
+            @toggle.self="editorCollapsed = !($event.currentTarget as HTMLDetailsElement).open"
+            ><summary hidden>創作設定</summary
+            ><form
+              id="studio-editor"
+              class="panel editor"
+              aria-label="創作設定"
+              @submit.prevent="save()"
+              ><h2 class="sr-only">創作設定</h2
+              ><fieldset :disabled="busy || restoring">
+                <ImageInput
+                  part="source"
+                  :errors="fieldProblems"
+                  v-if="isImage"
+                  :model-value="form.image_asset_id"
+                  v-model:resize="form.reference_resize"
+                  v-model:denoise="form.denoise"
+                  :assets="references"
+                  :width="form.width"
+                  :height="form.height"
+                  @update:model-value="chooseImage"
                 />
-                <details v-if="isImage" class="image-input-settings"
-                  ><summary>重繪設定與輸入預覽</summary
-                  ><ImageInput
-                    part="settings"
-                    :errors="fieldProblems"
-                    v-if="isImage"
-                    :model-value="form.image_asset_id"
-                    v-model:resize="form.reference_resize"
-                    v-model:denoise="form.denoise"
-                    :assets="references"
-                    :width="form.width"
-                    :height="form.height"
-                    @update:model-value="chooseImage"
-                /></details>
-                <label for="checkpoint-workflow">Checkpoint 工作流程</label
+                <label for="draft-model" class="studio-field-label"
+                  ><UiIcon name="models" :size="15" />模型</label
                 ><select
-                  v-field-error:workflow_mode="fieldProblems.workflow_mode"
-                  id="checkpoint-workflow"
-                  v-model="form.workflow_mode"
-                  @change="changeWorkflow"
-                  ><option value="text2image">文生圖</option
-                  ><option value="image2image">圖生圖 · 單張輸入</option></select
-                >
-                <p v-if="isImage" class="footnote"
-                  >{{ imageWorkflow?.input_requirement }} {{ imageWorkflow?.control }}</p
+                  v-field-error:checkpoint="fieldProblems.checkpoint"
+                  id="draft-model"
+                  v-model="form.checkpoint"
+                  @change="draftVersion = ''"
+                  ><option value="">尚未選擇模型</option
+                  ><option
+                    v-if="form.checkpoint && !available.some((m) => m.name === form.checkpoint)"
+                    :value="form.checkpoint"
+                    >{{ form.checkpoint }}（目前清單未列出）</option
+                  ><option
+                    v-for="model in available"
+                    :key="model.name"
+                    :value="model.name"
+                    :disabled="['flux', 'sd3', 'other'].includes(model.architecture || '')"
+                    >{{ model.name
+                    }}{{
+                      ['flux', 'sd3', 'other'].includes(model.architecture || '')
+                        ? '（此流程不支援）'
+                        : ''
+                    }}</option
+                  ></select
                 >
 
-                <p class="footnote"
-                  >模型版本：{{ modelVersion }} · {{ form.engine_url || '等待讀取引擎設定' }}</p
-                >
-                <p v-if="!available.length" class="inline-note"
-                  >目前沒有可選的 checkpoint。仍可先保存創作草稿。
-                  <button type="button" class="text-button" @click="emit('models')"
-                    >前往模型庫 →</button
-                  ></p
-                >
-                <p v-else-if="form.checkpoint && !selected?.listed" class="inline-note"
-                  >這份草稿的模型未在目前清單中，保留原設定供整理。</p
-                >
-                <section
-                  v-if="form.checkpoint"
-                  class="model-profile"
-                  aria-label="模型工作流程與預設"
-                  ><details
-                    ><summary>模型能力、預設與差異確認</summary>
-                    <div class="profile-heading"
-                      ><h2>模型工作流程</h2
-                      ><button
-                        type="button"
-                        class="secondary"
-                        :disabled="profileBusy"
-                        @click="refreshProfile"
-                        >{{ profileBusy ? '更新中…' : '更新模型資料' }}</button
-                      ></div
-                    >
-                    <p v-if="profileBusy" role="status">正在確認此模型的登記架構與工作流程…</p>
-                    <p
-                      v-else-if="profileError || !matchingProfile"
-                      role="alert"
-                      class="profile-warning"
-                      >{{ profileError || '尚無此模型的工作流程資料。' }}</p
-                    >
-                    <template v-else
-                      ><p class="footnote"
-                        >登記架構：{{ architectureLabel(matchingProfile.architecture) }}</p
-                      >
-                      <p
-                        :class="{
-                          'profile-warning': matchingProfile.compatibility.status !== 'supported',
-                        }"
-                        role="status"
-                        >{{ profileMessage }}</p
-                      >
-                      <template v-if="matchingProfile.preset && !isImage"
-                        ><h3>{{ matchingProfile.preset.name }}</h3>
-                        <p class="footnote preset-evidence-summary">{{
-                          presetValidation.summary
-                        }}</p>
-                        <ul class="footnote preset-evidence-changes"
-                          ><li v-for="note in presetValidation.changes" :key="note">{{
-                            note
-                          }}</li></ul
-                        >
-                        <details class="preset-reference"
-                          ><summary>預設來源與提示詞參考</summary>
-                          <p>{{ matchingProfile.preset.description }}</p
-                          ><p class="footnote preset-evidence-detail">{{
-                            presetValidation.summary
-                          }}</p>
-                          <p class="footnote">{{ presetValidation.changes.join(' ') }}</p>
-                          <p v-if="presetReferenceUrl"
-                            ><a :href="presetReferenceUrl" target="_blank" rel="noopener noreferrer"
-                              >查看預設來源與驗證狀態 ↗</a
-                            ></p
-                          >
-                          <p v-if="matchingProfile.preset.prompt_hint" class="profile-hint"
-                            >提示詞參考：{{ matchingProfile.preset.prompt_hint }}</p
-                          >
-                        </details>
-                        <details v-if="!presetChoice" class="preset-differences"
-                          ><summary>預設參數與目前設定</summary
-                          ><table
-                            ><thead
-                              ><tr
-                                ><th scope="col">參數</th><th scope="col">目前</th
-                                ><th scope="col">預設</th></tr
-                              ></thead
-                            ><tbody
-                              ><tr
-                                v-for="row in presetRows"
-                                :key="row.key"
-                                :class="{ changed: row.changed }"
-                                ><th scope="row">{{ row.label }}</th
-                                ><td>{{ row.current }}</td
-                                ><td>{{ row.next }}</td></tr
-                              ></tbody
-                            ></table
-                          ></details
-                        >
-                        <button
-                          v-if="!presetChoice"
-                          type="button"
-                          class="secondary apply-preset"
-                          :disabled="
-                            profileBusy || !matchingProfile.compatibility.allows_submission
-                          "
-                          @click="choosePreset"
-                          >套用模型預設</button
-                        >
-                        <div v-else class="preset-confirm" role="alert"
-                          ><p>套用預設將取代下方參數，請確認差異。</p
-                          ><table
-                            ><thead
-                              ><tr
-                                ><th scope="col">參數</th><th scope="col">目前</th
-                                ><th scope="col">套用後</th></tr
-                              ></thead
-                            ><tbody
-                              ><tr
-                                v-for="row in presetRows"
-                                :key="row.key"
-                                :class="{ changed: row.changed }"
-                                ><th scope="row">{{ row.label }}</th
-                                ><td>{{ row.current }}</td
-                                ><td>{{ row.next }}</td></tr
-                              ></tbody
-                            ></table
-                          ><div class="preset-actions"
-                            ><button
-                              type="button"
-                              class="primary"
-                              :disabled="profileBusy"
-                              @click="confirmPreset"
-                              >套用並取代上述參數</button
-                            ><button type="button" class="secondary" @click="presetChoice = null"
-                              >保留目前設定</button
-                            ></div
-                          ></div
-                        > </template
-                      ><p v-else class="footnote">{{
-                        isImage
-                          ? '圖生圖保留目前取樣參數；文生圖預設未自動套用。'
-                          : '此模型尚無可套用的參數預設。'
-                      }}</p>
-                    </template>
-                    <p v-if="matchingProfile?.preset && !isImage" class="footnote"
-                      >預設僅在確認後套用。</p
-                    >
-                  </details></section
-                >
-                <ModelValidation
-                  v-if="!isImage && form.checkpoint && !form.loras.some((item) => item.enabled)"
-                  :engine-url="form.engine_url"
-                  :name="form.checkpoint"
-                  :refresh-key="matchingProfile?.metadata_updated_at || ''"
-                />
-                <LoraValidation
-                  v-else-if="!isImage && form.checkpoint && activeLora && activeLoraCount === 1"
-                  :engine-url="form.engine_url"
-                  :checkpoint="form.checkpoint"
-                  :lora="activeLora"
-                  :settings="loraParameters"
-                  :has-references="form.reference_ids.length > 0"
-                  :refresh-key="matchingProfile?.metadata_updated_at || ''"
-                />
-                <StackValidation
-                  v-else-if="!isImage && form.checkpoint && activeLoraCount > 1"
-                  :engine-url="form.engine_url"
-                  :checkpoint="form.checkpoint"
-                  :loras="form.loras"
-                  :settings="loraParameters"
-                  :refresh-key="matchingProfile?.metadata_updated_at || ''"
-                />
-                <p v-if="matchingProfile?.workflow" class="footnote" role="status"
-                  >{{ isImage ? 'Checkpoint 單張圖生圖' : matchingProfile.workflow.name }} · 每次 1
-                  張；最多 {{ matchingProfile.workflow.max_loras }} 個 LoRA。</p
-                >
-                <div v-show="editableWorkflow">
-                  <label for="draft-negative"
+                <template v-if="editableWorkflow">
+                  <PromptConverter
+                    editor-id="draft-prompt"
+                    :current-prompt="form.prompt"
+                    :context-key="
+                      JSON.stringify([
+                        form.engine_url,
+                        form.checkpoint,
+                        form.workflow_mode,
+                        form.loras,
+                      ])
+                    "
+                    :profile="
+                      matchingProfile?.preset?.id.startsWith('pony-')
+                        ? 'pony'
+                        : matchingProfile?.preset?.id.startsWith('animagine-')
+                          ? 'animagine'
+                          : 'general'
+                    "
+                    :disabled="
+                      busy || restoring || generationBusy || generationPending || !!pending
+                    "
+                    @apply="form.prompt = $event"
+                  >
+                    <textarea
+                      v-field-error:prompt="fieldProblems.prompt"
+                      id="draft-prompt"
+                      v-model="form.prompt"
+                      maxlength="20000"
+                      rows="5"
+                      aria-describedby="draft-prompt-hint"
+                      placeholder="直接輸入英文，或用「中文轉英文」構思畫面…"
+                    />
+                  </PromptConverter>
+                </template>
+                <details v-show="editableWorkflow" class="studio-option"
+                  ><summary
+                    ><UiIcon name="minus" :size="16" />負面提示詞
+                    <small>{{ form.negative_prompt.trim() ? '已設定' : '未設定' }}</small></summary
+                  ><label for="draft-negative"
                     >負面提示詞 <small>{{ form.negative_prompt.length }} / 20000</small></label
                   ><textarea
                     v-field-error:negative_prompt="fieldProblems.negative_prompt"
@@ -1104,9 +908,249 @@ watch(
                     rows="3"
                     placeholder="描述希望避免的畫面特徵…"
                   ></textarea>
-                  <div class="size-presets">
-                    <!-- prettier-ignore -->
-                    <button
+                </details>
+                <SizePresets
+                  :family="matchingProfile?.architecture"
+                  :width="form.width"
+                  :height="form.height"
+                  @select="
+                    (w, h) => {
+                      form.width = w
+                      form.height = h
+                    }
+                  "
+                /><details class="advanced-controls studio-option"
+                  ><summary
+                    ><span><UiIcon name="layers" :size="16" />LoRA 與有序組合</span>
+                    <small>啟用 {{ activeLoraCount }} / {{ form.loras.length }}</small></summary
+                  ><LoraControls
+                    v-model="form.loras"
+                    :engine-url="form.engine_url"
+                    :checkpoint="form.checkpoint"
+                    @blocked="loraBlock = $event"
+                /></details>
+
+                <div v-if="editableWorkflow" class="sampling-links"
+                  ><button type="button" @click="showSampling('sampler')"
+                    ><UiIcon name="sliders" :size="16" />取樣設定
+                    <small>{{ form.steps }} 步 · CFG {{ form.cfg }}</small></button
+                  ><button type="button" @click="showSampling('seed')"
+                    ><UiIcon name="dice" :size="16" />Seed <small>{{ form.seed }}</small></button
+                  ></div
+                >
+                <details class="studio-advanced" ref="advancedSettings"
+                  ><summary>進階設定</summary><label for="draft-title">草稿名稱</label
+                  ><input
+                    v-field-error:title="fieldProblems.title"
+                    id="draft-title"
+                    v-model="form.title"
+                    required
+                    maxlength="100"
+                  />
+                  <details v-if="isImage" class="image-input-settings"
+                    ><summary>重繪設定與輸入預覽</summary
+                    ><ImageInput
+                      part="settings"
+                      :errors="fieldProblems"
+                      v-if="isImage"
+                      :model-value="form.image_asset_id"
+                      v-model:resize="form.reference_resize"
+                      v-model:denoise="form.denoise"
+                      :assets="references"
+                      :width="form.width"
+                      :height="form.height"
+                      @update:model-value="chooseImage"
+                  /></details>
+                  <label for="checkpoint-workflow">Checkpoint 工作流程</label
+                  ><select
+                    v-field-error:workflow_mode="fieldProblems.workflow_mode"
+                    id="checkpoint-workflow"
+                    v-model="form.workflow_mode"
+                    @change="changeWorkflow"
+                    ><option value="text2image">文生圖</option
+                    ><option value="image2image">圖生圖 · 單張輸入</option></select
+                  >
+                  <p v-if="isImage" class="footnote"
+                    >{{ imageWorkflow?.input_requirement }} {{ imageWorkflow?.control }}</p
+                  >
+
+                  <p class="footnote"
+                    >模型版本：{{ modelVersion }} · {{ form.engine_url || '等待讀取引擎設定' }}</p
+                  >
+                  <p v-if="!available.length" class="inline-note"
+                    >目前沒有可選的 checkpoint。仍可先保存創作草稿。
+                    <button type="button" class="text-button" @click="emit('models')"
+                      >前往模型庫 →</button
+                    ></p
+                  >
+                  <p v-else-if="form.checkpoint && !selected?.listed" class="inline-note"
+                    >這份草稿的模型未在目前清單中，保留原設定供整理。</p
+                  >
+                  <section
+                    v-if="form.checkpoint"
+                    class="model-profile"
+                    aria-label="模型工作流程與預設"
+                    ><details
+                      ><summary>模型能力、預設與差異確認</summary>
+                      <div class="profile-heading"
+                        ><h2>模型工作流程</h2
+                        ><button
+                          type="button"
+                          class="secondary"
+                          :disabled="profileBusy"
+                          @click="refreshProfile"
+                          >{{ profileBusy ? '更新中…' : '更新模型資料' }}</button
+                        ></div
+                      >
+                      <p v-if="profileBusy" role="status">正在確認此模型的登記架構與工作流程…</p>
+                      <p
+                        v-else-if="profileError || !matchingProfile"
+                        role="alert"
+                        class="profile-warning"
+                        >{{ profileError || '尚無此模型的工作流程資料。' }}</p
+                      >
+                      <template v-else
+                        ><p class="footnote"
+                          >登記架構：{{ architectureLabel(matchingProfile.architecture) }}</p
+                        >
+                        <p
+                          :class="{
+                            'profile-warning': matchingProfile.compatibility.status !== 'supported',
+                          }"
+                          role="status"
+                          >{{ profileMessage }}</p
+                        >
+                        <template v-if="matchingProfile.preset && !isImage"
+                          ><h3>{{ matchingProfile.preset.name }}</h3>
+                          <p class="footnote preset-evidence-summary">{{
+                            presetValidation.summary
+                          }}</p>
+                          <ul class="footnote preset-evidence-changes"
+                            ><li v-for="note in presetValidation.changes" :key="note">{{
+                              note
+                            }}</li></ul
+                          >
+                          <details class="preset-reference"
+                            ><summary>預設來源與提示詞參考</summary>
+                            <p>{{ matchingProfile.preset.description }}</p
+                            ><p class="footnote preset-evidence-detail">{{
+                              presetValidation.summary
+                            }}</p>
+                            <p class="footnote">{{ presetValidation.changes.join(' ') }}</p>
+                            <p v-if="presetReferenceUrl"
+                              ><a
+                                :href="presetReferenceUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >查看預設來源與驗證狀態 ↗</a
+                              ></p
+                            >
+                            <p v-if="matchingProfile.preset.prompt_hint" class="profile-hint"
+                              >提示詞參考：{{ matchingProfile.preset.prompt_hint }}</p
+                            >
+                          </details>
+                          <details v-if="!presetChoice" class="preset-differences"
+                            ><summary>預設參數與目前設定</summary
+                            ><table
+                              ><thead
+                                ><tr
+                                  ><th scope="col">參數</th><th scope="col">目前</th
+                                  ><th scope="col">預設</th></tr
+                                ></thead
+                              ><tbody
+                                ><tr
+                                  v-for="row in presetRows"
+                                  :key="row.key"
+                                  :class="{ changed: row.changed }"
+                                  ><th scope="row">{{ row.label }}</th
+                                  ><td>{{ row.current }}</td
+                                  ><td>{{ row.next }}</td></tr
+                                ></tbody
+                              ></table
+                            ></details
+                          >
+                          <button
+                            v-if="!presetChoice"
+                            type="button"
+                            class="secondary apply-preset"
+                            :disabled="
+                              profileBusy || !matchingProfile.compatibility.allows_submission
+                            "
+                            @click="choosePreset"
+                            >套用模型預設</button
+                          >
+                          <div v-else class="preset-confirm" role="alert"
+                            ><p>套用預設將取代下方參數，請確認差異。</p
+                            ><table
+                              ><thead
+                                ><tr
+                                  ><th scope="col">參數</th><th scope="col">目前</th
+                                  ><th scope="col">套用後</th></tr
+                                ></thead
+                              ><tbody
+                                ><tr
+                                  v-for="row in presetRows"
+                                  :key="row.key"
+                                  :class="{ changed: row.changed }"
+                                  ><th scope="row">{{ row.label }}</th
+                                  ><td>{{ row.current }}</td
+                                  ><td>{{ row.next }}</td></tr
+                                ></tbody
+                              ></table
+                            ><div class="preset-actions"
+                              ><button
+                                type="button"
+                                class="primary"
+                                :disabled="profileBusy"
+                                @click="confirmPreset"
+                                >套用並取代上述參數</button
+                              ><button type="button" class="secondary" @click="presetChoice = null"
+                                >保留目前設定</button
+                              ></div
+                            ></div
+                          > </template
+                        ><p v-else class="footnote">{{
+                          isImage
+                            ? '圖生圖保留目前取樣參數；文生圖預設未自動套用。'
+                            : '此模型尚無可套用的參數預設。'
+                        }}</p>
+                      </template>
+                      <p v-if="matchingProfile?.preset && !isImage" class="footnote"
+                        >預設僅在確認後套用。</p
+                      >
+                    </details></section
+                  >
+                  <ModelValidation
+                    v-if="!isImage && form.checkpoint && !form.loras.some((item) => item.enabled)"
+                    :engine-url="form.engine_url"
+                    :name="form.checkpoint"
+                    :refresh-key="matchingProfile?.metadata_updated_at || ''"
+                  />
+                  <LoraValidation
+                    v-else-if="!isImage && form.checkpoint && activeLora && activeLoraCount === 1"
+                    :engine-url="form.engine_url"
+                    :checkpoint="form.checkpoint"
+                    :lora="activeLora"
+                    :settings="loraParameters"
+                    :has-references="form.reference_ids.length > 0"
+                    :refresh-key="matchingProfile?.metadata_updated_at || ''"
+                  />
+                  <StackValidation
+                    v-else-if="!isImage && form.checkpoint && activeLoraCount > 1"
+                    :engine-url="form.engine_url"
+                    :checkpoint="form.checkpoint"
+                    :loras="form.loras"
+                    :settings="loraParameters"
+                    :refresh-key="matchingProfile?.metadata_updated_at || ''"
+                  />
+                  <p v-if="matchingProfile?.workflow" class="footnote" role="status"
+                    >{{ isImage ? 'Checkpoint 單張圖生圖' : matchingProfile.workflow.name }} · 每次
+                    1 張；最多 {{ matchingProfile.workflow.max_loras }} 個 LoRA。</p
+                  >
+                  <div v-show="editableWorkflow">
+                    <div class="size-presets">
+                      <!-- prettier-ignore -->
+                      <button
                 v-for="preset in [
                   { label: '正方形', w: 1024, h: 1024 },
                   { label: '直式', w: 832, h: 1216 },
@@ -1118,222 +1162,229 @@ watch(
                 @click="form.width = preset.w; form.height = preset.h"
                 >{{ preset.label }}</button
               ></div
-                  >
-                  <details class="custom-size"
-                    ><summary>自訂像素尺寸</summary
-                    ><div class="size-fields"
-                      ><label for="width"
-                        >寬度<input
-                          v-field-error:width="fieldProblems.width"
-                          id="width"
-                          v-model.number="form.width"
+                    >
+                    <details class="custom-size"
+                      ><summary>自訂像素尺寸</summary
+                      ><div class="size-fields"
+                        ><label for="width"
+                          >寬度<input
+                            v-field-error:width="fieldProblems.width"
+                            id="width"
+                            v-model.number="form.width"
+                            type="number"
+                            min="64"
+                            max="8192"
+                            step="8"
+                            required /></label
+                        ><label for="height"
+                          >高度<input
+                            v-field-error:height="fieldProblems.height"
+                            id="height"
+                            v-model.number="form.height"
+                            type="number"
+                            min="64"
+                            max="8192"
+                            step="8"
+                            required /></label></div
+                    ></details>
+                    <div class="size-fields"
+                      ><label for="steps"
+                        >Steps<input
+                          v-field-error:steps="fieldProblems.steps"
+                          id="steps"
+                          v-model.number="form.steps"
                           type="number"
-                          min="64"
-                          max="8192"
-                          step="8"
+                          min="1"
+                          max="150"
+                          step="1"
                           required /></label
-                      ><label for="height"
-                        >高度<input
-                          v-field-error:height="fieldProblems.height"
-                          id="height"
-                          v-model.number="form.height"
+                      ><label for="cfg"
+                        >CFG<input
+                          v-field-error:cfg="fieldProblems.cfg"
+                          id="cfg"
+                          v-model.number="form.cfg"
                           type="number"
-                          min="64"
-                          max="8192"
-                          step="8"
-                          required /></label></div
-                  ></details>
-                  <div class="size-fields"
-                    ><label for="steps"
-                      >Steps<input
-                        v-field-error:steps="fieldProblems.steps"
-                        id="steps"
-                        v-model.number="form.steps"
-                        type="number"
-                        min="1"
-                        max="150"
-                        step="1"
-                        required /></label
-                    ><label for="cfg"
-                      >CFG<input
-                        v-field-error:cfg="fieldProblems.cfg"
-                        id="cfg"
-                        v-model.number="form.cfg"
-                        type="number"
-                        min="0"
-                        max="30"
-                        step="any"
-                        required /></label
-                  ></div>
+                          min="0"
+                          max="30"
+                          step="any"
+                          required /></label
+                    ></div>
 
-                  <button
-                    v-if="isImage"
-                    class="secondary manage-reference"
-                    type="button"
-                    @click="emit('assets')"
-                    >管理／上傳參考圖 →</button
-                  >
-                  <details v-else :open="display.value.references"
-                    ><summary @click.prevent="display.toggle('references', $event)"
-                      >參考素材（{{ form.reference_ids.length }} / 8）</summary
-                    ><p class="footnote"
-                      >文生圖的素材關聯僅為草稿記錄；生成前需取消選取。要使用圖片請選擇圖生圖流程。</p
-                    ><button class="secondary" type="button" @click="emit('assets')"
+                    <button
+                      v-if="isImage"
+                      class="secondary manage-reference"
+                      type="button"
+                      @click="emit('assets')"
                       >管理／上傳參考圖 →</button
-                    ><div class="reference-list"
-                      ><label
-                        v-for="asset in references.filter(
-                          (a) => !a.archived || form.reference_ids.includes(a.id),
-                        )"
-                        :key="asset.id"
+                    >
+                    <details v-else :open="display.value.references"
+                      ><summary @click.prevent="display.toggle('references', $event)"
+                        >參考素材（{{ form.reference_ids.length }} / 8）</summary
+                      ><p class="footnote"
+                        >文生圖的素材關聯僅為草稿記錄；生成前需取消選取。要使用圖片請選擇圖生圖流程。</p
+                      ><button class="secondary" type="button" @click="emit('assets')"
+                        >管理／上傳參考圖 →</button
+                      ><div class="reference-list"
+                        ><label
+                          v-for="asset in references.filter(
+                            (a) => !a.archived || form.reference_ids.includes(a.id),
+                          )"
+                          :key="asset.id"
+                          ><input
+                            v-field-error:reference_ids="fieldProblems.reference_ids"
+                            v-model="form.reference_ids"
+                            type="checkbox"
+                            :value="asset.id"
+                            :disabled="
+                              !form.reference_ids.includes(asset.id) &&
+                              form.reference_ids.length >= 8
+                            "
+                          /><img :src="'/api/assets/' + asset.id + '/image'" :alt="asset.title" />{{
+                            asset.title
+                          }}
+                          · {{ purposeLabel(asset.purpose)
+                          }}{{ asset.archived ? '（已封存）' : '' }}</label
+                        ></div
+                      ><p v-if="!references.length" class="footnote"
+                        >尚無素材，可先到參考素材頁上傳圖片。</p
+                      ></details
+                    >
+                    <details ref="samplingSettings" :open="display.value.advanced"
+                      ><summary @click.prevent="display.toggle('advanced', $event)"
+                        >進階設定</summary
+                      ><label for="seed">Seed</label
+                      ><div class="seed-field"
                         ><input
-                          v-field-error:reference_ids="fieldProblems.reference_ids"
-                          v-model="form.reference_ids"
-                          type="checkbox"
-                          :value="asset.id"
-                          :disabled="
-                            !form.reference_ids.includes(asset.id) && form.reference_ids.length >= 8
-                          "
-                        /><img :src="'/api/assets/' + asset.id + '/image'" :alt="asset.title" />{{
-                          asset.title
-                        }}
-                        · {{ purposeLabel(asset.purpose)
-                        }}{{ asset.archived ? '（已封存）' : '' }}</label
-                      ></div
-                    ><p v-if="!references.length" class="footnote"
-                      >尚無素材，可先到參考素材頁上傳圖片。</p
-                    ></details
-                  >
-                  <details :open="display.value.advanced"
-                    ><summary @click.prevent="display.toggle('advanced', $event)">進階設定</summary
-                    ><label for="seed">Seed</label
-                    ><div class="seed-field"
-                      ><input
-                        v-field-error:seed="fieldProblems.seed"
-                        id="seed"
-                        v-model="form.seed"
-                        inputmode="numeric"
-                        pattern="[0-9]{1,20}"
-                        required
-                      /><button type="button" class="secondary" @click="randomSeed"
-                        >隨機</button
-                      ></div
-                    ><p class="footnote"
-                      >以文字精確保存 64 位元整數，避免瀏覽器數字精度造成變更。</p
-                    >
-                    <div class="inline-note" role="status"
-                      ><p>{{
-                        capabilityBusy
-                          ? '正在讀取 ComfyUI 取樣選項…'
-                          : matchingCapabilities?.available
-                            ? matchingCapabilities.stale
-                              ? '顯示上次引擎選項快照；尚未確認目前支援情況。'
-                              : '選項來自目前 ComfyUI 的 KSampler。'
-                            : '尚無此引擎的取樣選項資料。'
-                      }}</p
-                      ><p v-if="matchingCapabilities?.synced_at" class="footnote"
-                        >{{ matchingCapabilities.engine_url }} · 同步於
-                        {{ new Date(matchingCapabilities.synced_at).toLocaleString() }}</p
-                      ><p v-if="capabilityError || matchingCapabilities?.sync_error">{{
-                        capabilityError || matchingCapabilities?.sync_error
-                      }}</p
-                      ><button
-                        type="button"
-                        class="secondary"
-                        :disabled="capabilityBusy"
-                        @click="refreshCapabilities(true)"
-                        >{{ capabilityBusy ? '更新中…' : '更新引擎選項' }}</button
-                      ></div
-                    >
+                          v-field-error:seed="fieldProblems.seed"
+                          id="seed"
+                          v-model="form.seed"
+                          inputmode="numeric"
+                          pattern="[0-9]{1,20}"
+                          required
+                        /><button type="button" class="secondary" @click="randomSeed"
+                          >隨機</button
+                        ></div
+                      ><p class="footnote"
+                        >以文字精確保存 64 位元整數，避免瀏覽器數字精度造成變更。</p
+                      >
+                      <div class="inline-note" role="status"
+                        ><p>{{
+                          capabilityBusy
+                            ? '正在讀取 ComfyUI 取樣選項…'
+                            : matchingCapabilities?.available
+                              ? matchingCapabilities.stale
+                                ? '顯示上次引擎選項快照；尚未確認目前支援情況。'
+                                : '選項來自目前 ComfyUI 的 KSampler。'
+                              : '尚無此引擎的取樣選項資料。'
+                        }}</p
+                        ><p v-if="matchingCapabilities?.synced_at" class="footnote"
+                          >{{ matchingCapabilities.engine_url }} · 同步於
+                          {{ new Date(matchingCapabilities.synced_at).toLocaleString() }}</p
+                        ><p v-if="capabilityError || matchingCapabilities?.sync_error">{{
+                          capabilityError || matchingCapabilities?.sync_error
+                        }}</p
+                        ><button
+                          type="button"
+                          class="secondary"
+                          :disabled="capabilityBusy"
+                          @click="refreshCapabilities(true)"
+                          >{{ capabilityBusy ? '更新中…' : '更新引擎選項' }}</button
+                        ></div
+                      >
 
-                    <label for="sampler">Sampler</label
-                    ><select
-                      v-field-error:sampler_name="fieldProblems.sampler_name"
-                      id="sampler"
-                      v-model="form.sampler_name"
-                      ><option
-                        v-if="!samplers.includes(form.sampler_name)"
-                        :value="form.sampler_name"
-                        >{{ form.sampler_name }}（原設定，{{
-                          matchingCapabilities?.available && !matchingCapabilities.stale
-                            ? '目前引擎未列出'
-                            : '尚未確認支援'
-                        }}）</option
-                      ><option v-for="sampler in samplers" :key="sampler" :value="sampler">{{
-                        sampler
-                      }}</option></select
-                    >
-                    <label for="scheduler">Scheduler</label
-                    ><select
-                      v-field-error:scheduler="fieldProblems.scheduler"
-                      id="scheduler"
-                      v-model="form.scheduler"
-                      ><option v-if="!schedulers.includes(form.scheduler)" :value="form.scheduler"
-                        >{{ form.scheduler }}（原設定，{{
-                          matchingCapabilities?.available && !matchingCapabilities.stale
-                            ? '目前引擎未列出'
-                            : '尚未確認支援'
-                        }}）</option
-                      ><option
-                        v-for="scheduler in schedulers"
-                        :key="scheduler"
-                        :value="scheduler"
-                        >{{ scheduler }}</option
-                      ></select
-                    >
-                    <template v-if="!isImage"
-                      ><label for="denoise">Denoise</label
-                      ><input
-                        v-field-error:denoise="fieldProblems.denoise"
-                        id="denoise"
-                        v-model.number="form.denoise"
-                        type="number"
-                        min="0"
-                        max="1"
-                        step="any"
-                        required /></template
-                    ><p class="footnote">草稿可保存原設定，生成前會重新確認引擎選項與參數範圍。</p
-                    ><p v-if="matchingCapabilities?.available" class="footnote"
-                      >{{ matchingCapabilities.stale ? '上次記錄的' : '目前' }}可用範圍：<template
-                        v-for="field in ['steps', 'cfg', 'denoise'] as const"
-                        :key="field"
-                        ><span v-if="matchingCapabilities.bounds[field]">
-                          {{ field }} {{ matchingCapabilities.bounds[field]!.min }}–{{
-                            matchingCapabilities.bounds[field]!.max
-                          }}；</span
-                        ></template
-                      >平台上限不因引擎範圍變大而提高。</p
-                    >
-                  </details>
-                </div>
-                <section v-if="!editableWorkflow" class="notice" aria-label="保留的創作參數"
-                  ><p
-                    >此模型尚未取得可用的表單流程；原參數未修改，仍可保存草稿。切換回支援模型後可繼續編輯。</p
-                  ><details
-                    ><summary>查看保留的原始參數</summary
-                    ><pre class="retained-parameters">{{
-                      JSON.stringify(retainedParameters, null, 2)
-                    }}</pre>
-                  </details></section
+                      <label for="sampler">Sampler</label
+                      ><select
+                        v-field-error:sampler_name="fieldProblems.sampler_name"
+                        id="sampler"
+                        v-model="form.sampler_name"
+                        ><option
+                          v-if="!samplers.includes(form.sampler_name)"
+                          :value="form.sampler_name"
+                          >{{ form.sampler_name }}（原設定，{{
+                            matchingCapabilities?.available && !matchingCapabilities.stale
+                              ? '目前引擎未列出'
+                              : '尚未確認支援'
+                          }}）</option
+                        ><option v-for="sampler in samplers" :key="sampler" :value="sampler">{{
+                          sampler
+                        }}</option></select
+                      >
+                      <label for="scheduler">Scheduler</label
+                      ><select
+                        v-field-error:scheduler="fieldProblems.scheduler"
+                        id="scheduler"
+                        v-model="form.scheduler"
+                        ><option v-if="!schedulers.includes(form.scheduler)" :value="form.scheduler"
+                          >{{ form.scheduler }}（原設定，{{
+                            matchingCapabilities?.available && !matchingCapabilities.stale
+                              ? '目前引擎未列出'
+                              : '尚未確認支援'
+                          }}）</option
+                        ><option
+                          v-for="scheduler in schedulers"
+                          :key="scheduler"
+                          :value="scheduler"
+                          >{{ scheduler }}</option
+                        ></select
+                      >
+                      <template v-if="!isImage"
+                        ><label for="denoise">Denoise</label
+                        ><input
+                          v-field-error:denoise="fieldProblems.denoise"
+                          id="denoise"
+                          v-model.number="form.denoise"
+                          type="number"
+                          min="0"
+                          max="1"
+                          step="any"
+                          required /></template
+                      ><p class="footnote">草稿可保存原設定，生成前會重新確認引擎選項與參數範圍。</p
+                      ><p v-if="matchingCapabilities?.available" class="footnote"
+                        >{{ matchingCapabilities.stale ? '上次記錄的' : '目前' }}可用範圍：<template
+                          v-for="field in ['steps', 'cfg', 'denoise'] as const"
+                          :key="field"
+                          ><span v-if="matchingCapabilities.bounds[field]">
+                            {{ field }} {{ matchingCapabilities.bounds[field]!.min }}–{{
+                              matchingCapabilities.bounds[field]!.max
+                            }}；</span
+                          ></template
+                        >平台上限不因引擎範圍變大而提高。</p
+                      >
+                    </details>
+                  </div>
+                  <section v-if="!editableWorkflow" class="notice" aria-label="保留的創作參數"
+                    ><p
+                      >此模型尚未取得可用的表單流程；原參數未修改，仍可保存草稿。切換回支援模型後可繼續編輯。</p
+                    ><details
+                      ><summary>查看保留的原始參數</summary
+                      ><pre class="retained-parameters">{{
+                        JSON.stringify(retainedParameters, null, 2)
+                      }}</pre>
+                    </details></section
+                  >
+                  <div class="save-actions"
+                    ><button class="primary" :disabled="!form.engine_url">{{
+                      busy ? '處理中…' : '保存草稿'
+                    }}</button
+                    ><button v-if="id" type="button" class="secondary" @click="save(true)"
+                      >另存新草稿</button
+                    ></div
+                  ></details
                 >
-                <details class="advanced-controls"
-                  ><summary>LoRA 與有序組合</summary
-                  ><LoraControls
-                    v-model="form.loras"
-                    :engine-url="form.engine_url"
-                    :checkpoint="form.checkpoint"
-                    @blocked="loraBlock = $event"
-                /></details>
-                <div class="save-actions"
-                  ><button class="primary" :disabled="!form.engine_url">{{
-                    busy ? '處理中…' : '保存草稿'
-                  }}</button
-                  ><button v-if="id" type="button" class="secondary" @click="save(true)"
-                    >另存新草稿</button
-                  ></div
-                ></details
-              >
-            </fieldset></form
+              </fieldset></form
+            ></details
+          ><div class="studio-layout-controls"
+            ><button
+              type="button"
+              class="secondary"
+              :aria-expanded="!editorCollapsed"
+              aria-controls="studio-editor"
+              @click="editorCollapsed = !editorCollapsed"
+              >{{ editorCollapsed ? '展開創作設定' : '收合創作設定' }}</button
+            ><p v-if="editorCollapsed" class="footnote"
+              >{{ form.checkpoint || '尚未選擇模型' }} · {{ form.width }} × {{ form.height }} ·
+              {{ form.steps }} steps · CFG {{ form.cfg }}。設定與未保存內容仍保留。</p
+            ></div
           ><StudioUtilityBar /><UnsavedChangesNotice
             :dirty="dirty"
             :saving="savingDraft"
@@ -1415,20 +1466,7 @@ watch(
                 >解除比較關聯，保留目前設定</button
               ></section
             >
-            <div class="studio-layout-controls"
-              ><button
-                type="button"
-                class="secondary"
-                :aria-expanded="!editorCollapsed"
-                aria-controls="studio-editor"
-                @click="editorCollapsed = !editorCollapsed"
-                >{{ editorCollapsed ? '展開創作設定' : '收合創作設定' }}</button
-              ><p v-if="editorCollapsed" class="footnote"
-                >{{ form.checkpoint || '尚未選擇模型' }} · {{ form.width }} × {{ form.height }} ·
-                {{ form.steps }} steps · CFG {{ form.cfg }}。設定與未保存內容仍保留。</p
-              ></div
-            ></details
-          ></div
+          </details></div
         ><div class="studio-submit" id="studio-submit-checkpoint"></div></div
       ><div class="studio-stage"
         ><StudioPreview
@@ -1458,10 +1496,10 @@ watch(
             :disabled="busy || restoring || !!pending"
             @gallery="emit('gallery', $event)"
             @restore-job="restoreJob"
-          /><article class="panel canvas-panel"
-            ><div class="panel-heading"
+          /><details class="panel canvas-panel"
+            ><summary class="panel-heading"
               ><h2>畫布比例預覽</h2
-              ><span class="badge">{{ form.width }} × {{ form.height }}</span></div
+              ><span class="badge">{{ form.width }} × {{ form.height }}</span></summary
             ><div class="canvas-area"
               ><div
                 class="canvas"
@@ -1472,7 +1510,7 @@ watch(
                 ><span>◈</span><p>為下一張作品留下構想</p
                 ><small>此處僅預覽比例，不是生成結果</small></div
               ></div
-            ><p>使用「生成圖片」提交目前表單。保存草稿不會啟動 GPU 任務。</p></article
+            ><p>使用「生成圖片」提交目前表單。保存草稿不會啟動 GPU 任務。</p></details
           >
           <details class="panel saved-drafts"
             ><summary>已保存草稿 · {{ records.length }}</summary
@@ -1550,8 +1588,8 @@ watch(
   flex-shrink: 0;
 }
 .model-profile {
-  border: 1px solid #3d5143;
-  background: #18231c;
+  border: 1px solid var(--line2);
+  background: var(--panel);
   padding: 16px;
   border-radius: 9px;
   margin: 18px 0;
@@ -1573,7 +1611,7 @@ watch(
   padding: 8px 10px;
 }
 .profile-warning {
-  color: #ebc4a1;
+  color: var(--warm);
 }
 .profile-hint {
   font-family: monospace;
@@ -1589,21 +1627,21 @@ watch(
 .model-profile th,
 .model-profile td {
   text-align: left;
-  border-bottom: 1px solid #34473a;
+  border-bottom: 1px solid var(--line);
   padding: 9px 6px;
   overflow-wrap: anywhere;
 }
 .model-profile tbody th {
   font-weight: normal;
-  color: #9fb1a5;
+  color: var(--ink3);
 }
 .model-profile tr.changed td:last-child {
-  color: #daebcb;
+  color: var(--accent);
   font-weight: bold;
 }
 .preset-confirm {
-  background: #26362a;
-  border: 1px solid #607857;
+  background: var(--asoft);
+  border: 1px solid var(--line2);
   border-radius: 7px;
   padding: 12px;
   margin-top: 14px;
@@ -1648,7 +1686,7 @@ watch(
 }
 .editor label small {
   float: right;
-  color: #8a9990;
+  color: var(--ink3);
 }
 .editor select,
 .editor textarea {
@@ -1704,7 +1742,7 @@ watch(
   margin-top: 24px;
 }
 .inline-note {
-  background: #202b24;
+  background: var(--raised);
   border-radius: 7px;
   padding: 12px;
   font-size: 12px;
@@ -1712,11 +1750,11 @@ watch(
 .text-button {
   padding: 0;
   background: none;
-  color: #c5dfba;
+  color: var(--accent);
   font-size: 12px;
 }
 .editor details {
-  border-top: 1px solid #35403a;
+  border-top: 1px solid var(--line);
   padding-top: 18px;
   margin-top: 10px;
 }
@@ -1733,8 +1771,8 @@ watch(
 .canvas {
   width: min(100%, 300px);
   min-height: 0;
-  background: linear-gradient(150deg, #2d3b31, #141c1a);
-  border: 1px dashed #6b8169;
+  background: linear-gradient(150deg, var(--asoft), var(--stage));
+  border: 1px dashed var(--line2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1745,7 +1783,7 @@ watch(
 }
 .canvas > span {
   font-size: 35px;
-  color: #aec5a1;
+  color: var(--accent);
 }
 .canvas p {
   font-size: 12px;
@@ -1761,22 +1799,22 @@ watch(
   display: block;
   width: 100%;
   text-align: left;
-  background: #13191a;
-  border: 1px solid #303d37;
+  background: var(--stage);
+  border: 1px solid var(--line);
   border-radius: 8px;
-  color: #d9e5dc;
+  color: var(--ink);
   margin-top: 12px;
   padding: 14px;
   overflow-wrap: anywhere;
 }
 .draft-row.chosen {
-  border-color: #9ebc90;
+  border-color: var(--accent);
 }
 .draft-row span,
 .draft-row small {
   display: block;
   font-size: 10px;
-  color: #94a79a;
+  color: var(--ink3);
   margin-top: 8px;
 }
 .draft-row strong {

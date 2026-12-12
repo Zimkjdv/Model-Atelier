@@ -255,15 +255,24 @@ onBeforeUnmount(() => {
   reads.dispose()
   conversions.dispose()
 })
+const expanded = ref(false)
 </script>
 
 <template>
-  <section class="prompt-converter prompt-editor" :data-converter="uid">
+  <section class="prompt-converter prompt-editor" :class="{ expanded }" :data-converter="uid">
     <div class="prompt-editor-toolbar">
       <label :for="editorId" class="prompt-editor-title"
         >實際生成提示詞 <span aria-hidden="true">EN</span></label
       >
       <button
+        type="button"
+        class="icon-action expand-prompt"
+        :aria-expanded="expanded"
+        :title="expanded ? '縮小提示詞編輯區' : '展開提示詞編輯區'"
+        :aria-label="expanded ? '縮小提示詞編輯區' : '展開提示詞編輯區'"
+        @click="expanded = !expanded"
+        ><UiIcon :name="expanded ? 'exit' : 'expand'" :size="16" /></button
+      ><button
         v-if="!readOnly"
         type="button"
         class="secondary prompt-editor-assist"
@@ -493,6 +502,12 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
+}
+.expand-prompt {
+  margin-left: auto;
+}
+#app .atelier-shell .prompt-editor.expanded :slotted(textarea) {
+  min-height: clamp(250px, 42dvh, 540px);
 }
 .prompt-editor-title span {
   border: 1px solid var(--line2);

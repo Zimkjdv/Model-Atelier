@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { nextTick, ref } from 'vue'
 const props = defineProps<{
   id: string
   label: string
   modelValue: string
-  items: { id: string; label: string }[]
+  items: { id: string; label: string; icon?: string }[]
   vertical?: boolean
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
@@ -46,7 +47,9 @@ async function key(event: KeyboardEvent) {
       :aria-controls="id + '-panel-' + item.id"
       :tabindex="item.id === modelValue ? 0 : -1"
       @click="emit('update:modelValue', item.id)"
-      >{{ item.label }}</button
+      ><UiIcon v-if="item.icon" :name="item.icon" :size="vertical ? 18 : 15" />{{
+        item.label
+      }}</button
     ></div
   >
 </template>

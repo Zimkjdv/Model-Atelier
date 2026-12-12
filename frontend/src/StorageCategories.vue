@@ -262,12 +262,12 @@ onBeforeUnmount(() => {
   height: 8px;
   border-radius: 4px;
   overflow: hidden;
-  background: #90cbd2;
+  background: var(--ok);
 }
 .category-share span {
   display: block;
   height: 100%;
-  background: #b9d3a4;
+  background: var(--accent);
 }
 .category-issues {
   overflow-wrap: anywhere;

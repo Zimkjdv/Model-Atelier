@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { onMounted, onBeforeUnmount, computed, nextTick, ref } from 'vue'
 import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -48,6 +49,12 @@ async function reloadAfterEdit() {
 }
 onMounted(() => load())
 onBeforeUnmount(() => reads.dispose())
+const search = ref('')
+const visible = computed(() =>
+  (library.value?.components || []).filter((item) =>
+    item.name.toLowerCase().includes(search.value.trim().toLowerCase()),
+  ),
+)
 const syncDisabled = computed(
   () => busy.value || editing.value || editorSelected.value || !library.value?.engine_url,
 )
@@ -67,24 +74,40 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
     ><p v-if="library?.sync_error" class="notice warning" role="alert"
       >{{ library.sync_error }} 此處保留上次清單。</p
     >
+    <div class="model-filter"
+      ><label class="sr-only" for="reference-component-search">搜尋參考元件</label
+      ><span class="search-control"
+        ><UiIcon name="search" :size="17" /><input
+          id="reference-component-search"
+          type="search"
+          placeholder="搜尋參考元件"
+          v-model="search" /></span
+      ><span role="status">{{ visible.length }} 個參考元件</span></div
+    >
     <article v-if="!library && busy" class="panel placeholder" role="status"
       ><h3>正在讀取參考元件…</h3></article
     >
     <article v-else-if="library && !library.components.length" class="panel placeholder"
-      ><h3>尚未同步參考元件清單</h3
+      ><UiIcon name="reference" :size="27" class="empty-icon" /><h3>尚未同步參考元件清單</h3
       ><p>先準備引擎與既有元件，再同步清單。平台不會自動下載模型檔。</p></article
     >
+    <article v-else-if="library && !visible.length" class="panel placeholder"
+      ><UiIcon name="reference" :size="27" class="empty-icon" /><h3>沒有符合的參考元件</h3
+      ><button type="button" class="secondary" @click="search = ''"
+        >清除參考元件篩選</button
+      ></article
+    >
     <div
-      v-if="library?.components.length"
+      v-if="visible.length"
       class="model-collection"
       :class="props.view === 'cards' ? 'collection-cards' : 'collection-list'"
     >
       <article
-        v-for="item in library?.components"
+        v-for="item in visible"
         :key="item.role + item.name"
         class="panel reference-model-card model-entry"
       >
-        <div class="model-entry-info"
+        <UiIcon name="reference" :size="22" class="model-emblem" /><div class="model-entry-info"
           ><h3>{{ item.name }}</h3>
           <p
             >{{ item.role === 'ipadapter' ? 'IP-Adapter' : 'CLIP Vision' }} ·

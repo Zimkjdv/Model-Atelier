@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { nextTick, ref } from 'vue'
 import TrainingDatasets from './TrainingDatasets.vue'
 import TrainingControl from './TrainingControl.vue'
@@ -32,8 +33,12 @@ async function openHistory() {
 </script>
 <template>
   <div class="page-intro"
-    ><p>從資料品質開始，每個階段都清楚說明下一步。</p
-    ><button class="secondary" @click="openHistory">查看歷史報告</button></div
+    ><div
+      ><h2><UiIcon name="training" :size="25" class="page-mark" />訓練流程</h2
+      ><p>從資料品質開始，每個階段都清楚說明下一步。</p></div
+    ><button class="secondary" @click="openHistory"
+      ><UiIcon name="history" :size="17" />查看歷史報告</button
+    ></div
   ><div class="training-tabs" role="group" aria-label="訓練階段"
     ><button
       v-for="(label, index) in stages"
@@ -68,6 +73,6 @@ async function openHistory() {
   margin-bottom: 20px;
 }
 .training-tabs button[aria-pressed='true'] {
-  outline: 2px solid #a7c296;
+  outline: 2px solid var(--accent);
 }
 </style>

@@ -41,7 +41,7 @@ for (const [width, height] of [
         true,
       )
       expect(await page.locator('.rail').evaluate((el) => el.getBoundingClientRect().width)).toBe(
-        72,
+        78,
       )
       if (route.startsWith('studio/')) {
         expect(
@@ -560,5 +560,197 @@ for (const width of [1440, 390]) {
     await expect(page.locator('.job').filter({ hasText: id })).toBeFocused()
     await expect(page.locator('#draft-prompt')).toHaveValue('A test landscape')
     expect((await (await request.get('/qa/state')).json()).prompts).toBe(before + 1)
+  })
+}
+
+test('appearance persists and resets without replacing the other display preferences', async ({
+  page,
+  request,
+}) => {
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  await page.goto('/#/settings')
+  const original = {
+    version: 2,
+    advanced: true,
+    references: false,
+    models: 'cards',
+    artworks: 'masonry',
+  }
+  await page.evaluate(
+    (value) => localStorage.setItem('atelier-display-preferences-v2', JSON.stringify(value)),
+    original,
+  )
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: '切換至淺色' }).click()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('atelier-display-preferences-v2')!)),
+  ).toEqual({ ...original, theme: 'light' })
+  await page.getByRole('tab', { name: '外觀與語言' }).click()
+  await expect(page.locator('#appearance-theme')).toHaveValue('light')
+  await page.getByRole('button', { name: '重設顯示偏好' }).click()
+  await expect(page.locator('#appearance-theme')).toHaveValue('dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+})
+test('recipe choices, status cards and their disclosures remain accessible in light mode', async ({
+  page,
+  request,
+}) => {
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#/system')
+  await page.getByRole('button', { name: '切換至淺色' }).click()
+  const cards = page.locator('.system-card')
+  await expect(cards).toHaveCount(3)
+  for (const text of ['顯存', '記憶體', '版本', 'PyTorch', '儲存空間', '模型', '作品', '其他'])
+    await expect(cards.getByText(text, { exact: true }).first()).toBeVisible()
+  for (const name of ['總覽', '主機與引擎', '儲存與目錄', '安裝與部署'])
+    await expect(page.getByRole('tab', { name, exact: true })).toBeVisible()
+  await page.getByText('資料來源與更新時間', { exact: true }).click()
+  await expect(page.getByText(/平台主機：系統查詢/)).toBeVisible()
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
+  ).toEqual([])
+  await page.goto('/#/studio/simple')
+  await expect(page.locator('.simple-card')).toHaveCount(4)
+  const choices = page.getByRole('group', { name: '模型內的起始配方' })
+  await expect(choices.getByRole('button')).toHaveText([
+    '日系人物插畫',
+    '清晨咖啡館',
+    '森林旅人',
+    '和服賞櫻',
+    '書房青年',
+  ])
+  const styles = page.getByRole('group', { name: '畫風控制任務' })
+  for (const name of ['套用像素風格 LoRA', '參考一張圖片的畫風'])
+    await expect(styles.getByRole('button', { name })).toBeInViewport()
+  await page.locator('.recipe-intro > summary').click()
+  await expect(page.locator('.recipe-intro p').first()).toHaveText(/.+/)
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
+  ).toEqual([])
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+})
+test('workbench disclosures and preflight links keep the live draft and focus the right field', async ({
+  page,
+  request,
+}) => {
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#/studio/checkpoint')
+  await page.locator('#draft-prompt').fill('a watercolor landscape')
+  const negative = page.locator('.studio-option > summary').filter({ hasText: '負面提示詞' })
+  await negative.click()
+  await page.locator('#draft-negative').fill('out of focus')
+  await negative.click()
+  await expect(negative).toContainText('已設定')
+  const lora = page.locator('details.advanced-controls')
+  await lora.locator(':scope > summary').click()
+  await expect(lora).toHaveAttribute('open')
+  await lora.locator(':scope > summary').click()
+  const links = page.locator('.sampling-links')
+  await links.getByRole('button', { name: /取樣設定/ }).click()
+  await expect(page.locator('#sampler')).toBeFocused()
+  await links.getByRole('button', { name: /Seed/ }).click()
+  const seed = page.locator('#seed')
+  await expect(seed).toBeFocused()
+  await seed.fill('18446744073709551616')
+  await page.getByRole('button', { name: '收合創作設定', exact: true }).click()
+  await expect(page.locator('#draft-prompt')).toBeHidden()
+  await page
+    .getByRole('group', { name: '需修正欄位' })
+    .getByRole('button', { name: /Seed/i })
+    .click()
+  await expect(seed).toBeFocused()
+  await seed.fill('18446744073709551615')
+  await expect(links).toContainText('18446744073709551615')
+  await expect(page.locator('#draft-negative')).toHaveValue('out of focus')
+  await expect(page.locator('#draft-prompt')).toHaveValue('a watercolor landscape')
+  await page.locator('.canvas-panel > summary').click()
+  await expect(page.locator('.canvas-panel .canvas')).toBeVisible()
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+})
+test('recent output, zoom, fit, fullscreen and original download preserve the job', async ({
+  page,
+  request,
+}) => {
+  const before = (await (await request.get('/qa/state')).json()).prompts
+  await page.goto('/#/studio/checkpoint')
+  const strip = page.getByRole('group', { name: '近期生成' })
+  const active = strip.locator('[aria-pressed="true"]')
+  await expect(active.locator('img')).toBeVisible()
+  await active.click()
+  const job = await page.locator('.stage-job-choice select').inputValue()
+  expect(job).toBeTruthy()
+  const controls = page.getByRole('group', { name: '預覽縮放' })
+  const viewport = page.locator('.result-viewport')
+  await controls.getByRole('button', { name: '放大', exact: true }).click()
+  await expect(controls).toContainText('125%')
+  await expect
+    .poll(() =>
+      viewport.evaluate(
+        (el) => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight,
+      ),
+    )
+    .toBe(true)
+  await controls.getByRole('button', { name: '符合畫布' }).click()
+  await expect(controls).toContainText('100%')
+  await expect(controls.getByRole('button', { name: '縮小', exact: true })).toBeDisabled()
+  await controls.getByRole('button', { name: '全螢幕', exact: true }).click()
+  await controls.getByRole('button', { name: '退出全螢幕' }).click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: '下載目前原圖' }).click()
+  const stream = await (await download).createReadStream()
+  const chunks: Buffer[] = []
+  for await (const part of stream) chunks.push(part)
+  const source = await request.get('/api/jobs/' + job + '/results/0/image')
+  expect(source.ok()).toBe(true)
+  expect(Buffer.concat(chunks)).toEqual(await source.body())
+  await expect(page.locator('.stage-job-choice select')).toHaveValue(job)
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+})
+
+for (const width of [390, 1280]) {
+  test(`${width}px: searches and model tabs keep text clear of icons and within the viewport`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    const search = page.locator('.search-control:visible')
+    const verifySearch = async () => {
+      const input = search.getByRole('searchbox')
+      await expect(input).toBeVisible()
+      await expect(input).toHaveAccessibleName(/.+/)
+      const icon = await search.locator('svg').boundingBox()
+      const bounds = await input.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        return {
+          textStart: rect.left + parseFloat(getComputedStyle(el).paddingLeft),
+          right: rect.right,
+        }
+      })
+      expect(icon!.x + icon!.width).toBeLessThan(bounds.textStart)
+      expect(bounds.right).toBeLessThanOrEqual(width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      )
+    }
+    for (const route of ['gallery', 'assets', 'models']) {
+      await page.goto('/#/' + route)
+      await verifySearch()
+    }
+    const tabs = page.getByRole('tablist', { name: '模型分類' }).getByRole('tab')
+    await expect(tabs).toHaveCount(5)
+    await tabs.first().focus()
+    for (let index = 1; index < 5; index++) {
+      await page.keyboard.press('ArrowRight')
+      await expect(tabs.nth(index)).toBeFocused()
+      await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true')
+      await verifySearch()
+    }
   })
 }

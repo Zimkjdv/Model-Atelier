@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
+import UiIcon from './UiIcon.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import TrainingReviewNavigator from './TrainingReviewNavigator.vue'
 import { api } from './apiClient'
@@ -291,8 +293,11 @@ onUnmounted(() => {
     <p v-if="error" role="alert" class="notice warning">{{ error }}</p
     ><p v-if="message" role="status">{{ message }}</p>
     <div v-if="!current" class="empty-state"
-      ><h2>尚未選擇審查資料</h2><p>匯入圖片清單與原圖目錄，或選擇已保存的資料集開始審查。</p
-      ><button class="primary" @click="importOpen = true">匯入審查資料</button></div
+      ><WorkspaceIllustration kind="dataset" /><h2>尚未選擇審查資料</h2
+      ><p>匯入圖片清單與原圖目錄，或選擇已保存的資料集開始審查。</p
+      ><button class="primary" @click="importOpen = true"
+        ><UiIcon name="import" :size="18" />匯入審查資料</button
+      ></div
     >
     <template v-if="current && edited">
       <section v-show="props.stage !== 1" class="training-review-content">
@@ -593,7 +598,7 @@ onUnmounted(() => {
       class="panel training-dataset-management"
       :open="importOpen"
       @toggle="importOpen = ($event.target as HTMLDetailsElement).open"
-      ><summary>資料集匯入、選擇與版本管理</summary>
+      ><summary><UiIcon name="assets" :size="18" />資料集匯入、選擇與版本管理</summary>
       <h2>{{ props.stage === 1 ? '匯出資料包' : '訓練圖片與標註審查' }}</h2>
       <p>逐張確認內容、來源用途及角色身分；保存、檢查與匯出都不會開始訓練。</p>
       <p v-if="!available" role="status"
@@ -670,7 +675,7 @@ onUnmounted(() => {
   overflow-wrap: anywhere;
 }
 .training-review fieldset {
-  border: 1px solid var(--line, #36413b);
+  border: 1px solid var(--line, var(--line));
   border-radius: 8px;
   padding: 16px;
   min-width: 0;
@@ -736,7 +741,7 @@ onUnmounted(() => {
   object-fit: contain;
 }
 .training-review button[aria-pressed='true'] {
-  outline: 2px solid #a7c296;
+  outline: 2px solid var(--accent);
 }
 .training-review .footnote {
   overflow-wrap: anywhere;

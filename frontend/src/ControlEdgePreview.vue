@@ -47,5 +47,5 @@ onBeforeUnmount(()=>{active=false;invalidate()})
   </details>
 </template>
 <style scoped>
-.control-edge{margin:14px 0;padding:12px;border:1px solid var(--border-control);border-radius:8px;overflow-wrap:anywhere;font-size:12px}.control-edge summary{cursor:pointer}.control-edge p{line-height:1.7}.control-edge figure{margin:12px 0}.control-edge img{display:block;width:100%;max-height:340px;object-fit:contain;background:#000}.control-edge figcaption{margin-top:8px;line-height:1.7;color:var(--text-secondary)}.hash{font-family:monospace}.control-edge button,.control-edge a{display:inline-block;margin:8px 12px 0 0}.control-edge a{color:#c5dfba}
+.control-edge{margin:14px 0;padding:12px;border:1px solid var(--border-control);border-radius:8px;overflow-wrap:anywhere;font-size:12px}.control-edge summary{cursor:pointer}.control-edge p{line-height:1.7}.control-edge figure{margin:12px 0}.control-edge img{display:block;width:100%;max-height:340px;object-fit:contain;background:#000}.control-edge figcaption{margin-top:8px;line-height:1.7;color:var(--text-secondary)}.hash{font-family:monospace}.control-edge button,.control-edge a{display:inline-block;margin:8px 12px 0 0}.control-edge a{color:var(--accent)}
 </style>

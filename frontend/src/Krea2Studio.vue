@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import { computed, inject, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { api, apiResponse, ApiError } from './apiClient'
 import { generationNavigation } from './generationNavigation'
@@ -551,12 +552,12 @@ onBeforeUnmount(() => {
     </form>
     <section class="krea-preview" aria-label="Krea 2 成圖預覽">
       <div class="krea-preview-header">
-        <h2>成圖預覽</h2>
+        <h2><UiIcon name="gallery" :size="18" />成圖預覽</h2>
         <span v-if="notice" role="status">{{ notice }}</span>
       </div>
       <div class="krea-canvas">
         <img v-if="preview" :src="preview.image" alt="Krea 2 生成結果" />
-        <span v-else class="muted">{{
+        <span v-else class="muted"><WorkspaceIllustration kind="canvas" />{{
           job?.status === 'completed' ? '正在讀取成圖' : '生成後在這裡查看成圖'
         }}</span>
       </div>
@@ -592,9 +593,9 @@ onBeforeUnmount(() => {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid #394a43;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #19231f;
+  background: var(--panel);
 }
 .krea-settings-scroll {
   min-height: 0;
@@ -631,7 +632,7 @@ onBeforeUnmount(() => {
 .krea-details {
   margin-top: 1rem;
   padding-top: 0.8rem;
-  border-top: 1px solid #394a43;
+  border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 .krea-details summary {
@@ -647,7 +648,7 @@ onBeforeUnmount(() => {
   padding: 0.75rem 1rem;
 }
 .krea-submit {
-  border-top: 1px solid #394a43;
+  border-top: 1px solid var(--line);
 }
 .krea-submit .primary {
   width: 100%;
@@ -692,9 +693,9 @@ onBeforeUnmount(() => {
   place-items: center;
   flex: 1;
   min-height: 0;
-  background: #101613;
+  background: var(--stage);
   margin: 0 0.75rem 0.75rem;
-  border: 1px solid #2f4037;
+  border: 1px solid var(--line);
   border-radius: 8px;
   overflow: hidden;
 }

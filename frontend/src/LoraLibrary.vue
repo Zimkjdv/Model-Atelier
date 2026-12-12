@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { computed, ref, watch } from 'vue'
 import LoraValidation from './LoraValidation.vue'
 import {
@@ -315,16 +316,34 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       >{{ catalog.sync_error }} 此處保留歷史清單，不代表目前可用。</p
     >
     <p v-if="feedback" class="notice success" role="status">{{ feedback }}</p>
-    <article v-if="!catalog && busy" class="panel" role="status">正在讀取 LoRA…</article>
+    <div class="lora-toolbar model-filter">
+      <label
+        ><span class="sr-only">搜尋 LoRA</span
+        ><span class="search-control"
+          ><UiIcon name="search" :size="17" /><input
+            v-model="search"
+            type="search"
+            placeholder="輸入 LoRA 名稱" /></span
+      ></label>
+      <label
+        ><span class="sr-only">LoRA 清單狀態</span
+        ><select v-model="filter"
+          ><option value="all">全部紀錄</option
+          ><option value="listed">最近清單內</option
+          ><option value="missing">最近清單未列出</option></select
+        ></label
+      >
+      <span class="muted" role="status">{{ visible.length }} 個 LoRA</span> </div
+    ><article v-if="!catalog && busy" class="panel" role="status">正在讀取 LoRA…</article>
     <article v-else-if="catalog && !catalog.loras.length" class="panel placeholder"
-      ><h3>尚無 LoRA 登記</h3
+      ><UiIcon name="layers" :size="27" class="empty-icon" /><h3>尚無 LoRA 登記</h3
       ><p
         >將已有的 LoRA 放入 ComfyUI 的 loras
         目錄或其額外路徑，啟動引擎後同步。平台不會自動下載模型。</p
       ></article
     >
     <article v-else-if="catalog && !visible.length" class="panel placeholder"
-      ><h3>沒有符合篩選的 LoRA</h3
+      ><UiIcon name="layers" :size="27" class="empty-icon" /><h3>沒有符合篩選的 LoRA</h3
       ><button class="secondary" @click="clearFilters">清除 LoRA 篩選</button></article
     >
     <div
@@ -333,7 +352,7 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       :class="view === 'cards' ? 'collection-cards' : 'collection-list'"
     >
       <article v-for="item in visible" :key="item.name" class="panel lora-card model-entry">
-        <div class="model-entry-info"
+        <UiIcon name="layers" :size="22" class="model-emblem" /><div class="model-entry-info"
           ><h3>{{ item.name }}</h3
           ><p class="footnote">{{ architectureLabel(item.architecture) }} · LoRA</p>
           <details
@@ -483,7 +502,7 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
     </div>
     <p class="footnote">同步只會讀取清單，不會下載模型檔。實際 LoRA 組合仍需流程預檢。</p>
     <details class="panel library-management"
-      ><summary>搜尋、架構比較與引擎來源</summary>
+      ><summary>架構比較與引擎來源</summary>
       <p class="footnote"
         >{{ engineUrl }} ·
         {{
@@ -526,19 +545,6 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
           {{ metadataTime(assessment.assessed_at) }}</p
         >
         <p v-else class="footnote">選擇 checkpoint 後會顯示 LoRA 的架構比較結果。</p>
-      </div>
-      <div class="lora-toolbar">
-        <label
-          >搜尋 LoRA<input v-model="search" type="search" placeholder="輸入 LoRA 名稱"
-        /></label>
-        <label
-          >LoRA 清單狀態<select v-model="filter"
-            ><option value="all">全部紀錄</option
-            ><option value="listed">最近清單內</option
-            ><option value="missing">最近清單未列出</option></select
-          ></label
-        >
-        <span class="muted" role="status">{{ visible.length }} 個 LoRA</span>
       </div>
     </details>
   </section>

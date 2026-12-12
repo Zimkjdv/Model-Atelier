@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import ArtworkSourcesPanel from './ArtworkSourcesPanel.vue'
 import type { Artwork } from './artworkRecord'
 import { useStudioPreferences } from './studioPreferences'
@@ -12,9 +13,9 @@ const sort = ref('latest')
 const pageSize = ref(12)
 const detailTab = ref('notes')
 const detailTabs = [
-  { id: 'notes', label: '作品與筆記' },
-  { id: 'ratings', label: '人工評分' },
-  { id: 'sources', label: '生成與來源' },
+  { id: 'notes', label: '作品與筆記', icon: 'document' },
+  { id: 'ratings', label: '人工評分', icon: 'star' },
+  { id: 'sources', label: '生成與來源', icon: 'link' },
 ]
 function changeDetailTab(id: string) {
   detailTab.value = id
@@ -567,8 +568,21 @@ onBeforeUnmount(() => {
   <div v-show="!comparing">
     <p v-if="busy" class="footnote" role="status">正在讀取或匯入作品，請稍候…</p>
     <div class="page-intro"
-      ><p>瀏覽、收藏與重用設定，延續每一次創作。</p
-      ><button class="primary" @click="importOpen = !importOpen">匯入任務結果</button></div
+      ><div
+        ><h2><UiIcon name="gallery" :size="25" class="page-mark" />我的作品</h2
+        ><div class="gallery-description"
+          ><p>瀏覽、收藏與重用設定，延續每一次創作。</p
+          ><div class="gallery-list-meta"
+            ><span class="footnote" role="status"
+              >{{ total }} 張符合／全部 {{ allTotal ?? '未知' }} 張（含封存） · 第
+              {{ Math.floor(offset / pageSize) + 1 }} /
+              {{ Math.max(1, Math.ceil(total / pageSize)) }} 頁 · 本頁 {{ items.length }} 張</span
+            ></div
+          ></div
+        ></div
+      ><button class="primary" @click="importOpen = !importOpen"
+        ><UiIcon name="import" :size="17" />匯入任務結果</button
+      ></div
     ><div v-show="importOpen || !!jobId"
       ><article class="panel import-panel">
         <p>把已完成任務的圖片保存到作品庫。匯入後可離線瀏覽，並保留原圖與生成設定。</p>
@@ -611,14 +625,15 @@ onBeforeUnmount(() => {
     <div class="gallery-browser-tools">
       <label class="gallery-search" for="artwork-search"
         ><span class="sr-only">搜尋作品</span
-        ><input
-          id="artwork-search"
-          v-model="search"
-          :disabled="saving || importing"
-          maxlength="200"
-          type="search"
-          placeholder="搜尋作品名稱"
-      /></label>
+        ><span class="search-control"
+          ><UiIcon name="search" :size="17" /><input
+            id="artwork-search"
+            v-model="search"
+            :disabled="saving || importing"
+            maxlength="200"
+            type="search"
+            placeholder="搜尋作品名稱" /></span
+      ></label>
       <div class="purpose-tabs" role="group" aria-label="作品狀態">
         <button
           :aria-pressed="scope === 'active' && !favoritesOnly"
@@ -630,16 +645,24 @@ onBeforeUnmount(() => {
           :aria-pressed="favoritesOnly"
           :disabled="saving || importing"
           @click="selectCollection('active', true)"
-          >已收藏</button
+          ><UiIcon name="star" :size="14" />已收藏</button
         >
         <button
           :aria-pressed="scope === 'archived'"
           :disabled="saving || importing"
           @click="selectCollection('archived')"
-          >已封存</button
+          ><UiIcon name="archive" :size="14" />已封存</button
         >
       </div>
-      <label class="gallery-model" for="artwork-model"
+      <label class="gallery-sort"
+        ><span class="sr-only">排序</span
+        ><select v-model="sort" :disabled="saving || importing"
+          ><option value="latest">最新</option
+          ><option value="oldest">最早</option
+          ><option value="rating">評分最高</option
+          ><option value="model">模型</option></select
+        ></label
+      ><label class="gallery-model" for="artwork-model"
         ><span class="sr-only">模型篩選</span
         ><input
           id="artwork-model"
@@ -656,31 +679,17 @@ onBeforeUnmount(() => {
           class="secondary"
           :aria-pressed="layout === 'masonry'"
           @click="display.set('artworks', 'masonry')"
-          >瀑布流</button
+          ><UiIcon name="mosaic" :size="16" />瀑布流</button
         ><button
           class="secondary"
           :aria-pressed="layout === 'fixed'"
           @click="display.set('artworks', 'fixed')"
-          >固定</button
+          ><UiIcon name="grid" :size="16" />固定</button
         ></div
       >
     </div>
-    <div class="gallery-list-meta"
-      ><span class="footnote" role="status"
-        >{{ total }} 張符合／全部 {{ allTotal ?? '未知' }} 張（含封存） · 第
-        {{ Math.floor(offset / pageSize) + 1 }} / {{ Math.max(1, Math.ceil(total / pageSize)) }} 頁
-        · 本頁 {{ items.length }} 張</span
-      ><label
-        >排序<select v-model="sort" :disabled="saving || importing"
-          ><option value="latest">最新</option
-          ><option value="oldest">最早</option
-          ><option value="rating">評分最高</option
-          ><option value="model">模型</option></select
-        ></label
-      ></div
-    >
     <article v-if="!visible.length" class="panel placeholder"
-      ><h2>{{
+      ><WorkspaceIllustration kind="library" /><h2>{{
         busy
           ? '讀取作品中…'
           : hasFilters
@@ -731,7 +740,7 @@ onBeforeUnmount(() => {
               item.favorite ? '已取消收藏。' : '已加入收藏。',
             )
           "
-          ><span aria-hidden="true">★</span></button
+          ><UiIcon name="star" :size="18" /></button
         ><button
           class="gallery-overlay select"
           :aria-pressed="comparisonIds.includes(item.id)"
@@ -743,25 +752,22 @@ onBeforeUnmount(() => {
           ><div class="card-title"
             ><h2><OverflowText :text="item.title" /></h2
             ><span v-if="item.archived" class="archive-badge">已封存</span></div
-          ><p class="gallery-model-name"><OverflowText :text="item.checkpoint" /></p
+          ><p class="gallery-model-name"
+            ><UiIcon name="models" :size="14" /><OverflowText :text="item.checkpoint" /></p
           ><p class="gallery-file-meta"
             ><span>{{ item.width }} × {{ item.height }}</span
             ><span>{{ (item.size / 1024 / 1024).toFixed(2) }} MiB</span></p
           ><div class="gallery-card-footer"
-            ><p class="gallery-rating" title="只計入已評項目；未評項目不當作零分">{{
-              ratingSummary(item.ratings)
-            }}</p
-            ><p class="gallery-date">{{ artworkDate(item) }}</p></div
-          ><button
-            class="gallery-inspect"
-            :aria-label="'查看詳情：' + item.title"
-            @click="open(item)"
-            ><span>{{ item.image_available ? '查看詳情' : '原圖遺失 · 查看資料' }}</span
-            ><span aria-hidden="true">→</span></button
-          ></div
-        ></article
-      ></div
-    >
+            ><p class="gallery-rating" title="只計入已評項目；未評項目不當作零分"
+              ><UiIcon name="star" :size="14" />{{ ratingSummary(item.ratings) }}</p
+            ><p class="gallery-date"><UiIcon name="clock" :size="14" />{{ artworkDate(item) }}</p
+            ><button
+              class="gallery-inspect"
+              :aria-label="'查看詳情：' + item.title"
+              @click="open(item)"
+              ><span>{{ item.image_available ? '查看詳情' : '原圖遺失 · 查看資料' }}</span
+              ><UiIcon name="arrow" :size="16" /></button></div></div></article
+    ></div>
     <div class="library-footer"
       ><label class="page-size-control"
         >每頁<select
@@ -897,9 +903,13 @@ onBeforeUnmount(() => {
             class="secondary"
             :disabled="busy || saving || notesDirty || ratingsDirty"
             @click="archive(selected)"
-            >{{ selected.archived ? '還原作品' : '封存作品' }}</button
+            ><UiIcon :name="selected.archived ? 'refresh' : 'archive'" :size="16" />{{
+              selected.archived ? '還原作品' : '封存作品'
+            }}</button
           >
-          <button class="secondary" :disabled="saving" autofocus @click="closePreview">關閉</button>
+          <button class="secondary" :disabled="saving" autofocus @click="closePreview"
+            ><UiIcon name="close" :size="16" />關閉</button
+          >
         </div>
       </header>
       <div class="preview-grid">
@@ -914,7 +924,8 @@ onBeforeUnmount(() => {
         </div>
         <div class="artwork-info">
           <div class="artwork-context"
-            ><span>模型</span><strong><OverflowText :text="selected.checkpoint" /></strong
+            ><span><UiIcon name="models" :size="14" />模型</span
+            ><strong><OverflowText :text="selected.checkpoint" /></strong
           ></div>
           <div class="artwork-actions artwork-primary-actions">
             <button class="primary" @click="restore(selected)">載入創作設定 →</button>
@@ -940,7 +951,7 @@ onBeforeUnmount(() => {
               :tabindex="detailTab === tab.id ? 0 : -1"
               @click="changeDetailTab(tab.id)"
               @keydown="detailTabKey($event, index)"
-              >{{ tab.label
+              ><UiIcon :name="tab.icon" :size="16" />{{ tab.label
               }}<span
                 v-if="tab.id === 'notes' ? notesDirty : tab.id === 'ratings' && ratingsDirty"
                 class="artwork-dirty-dot"
@@ -964,22 +975,23 @@ onBeforeUnmount(() => {
             >
               <dl class="artwork-facts">
                 <div
-                  ><dt>尺寸</dt
+                  ><dt><UiIcon name="frame" :size="15" />尺寸</dt
                   ><dd>{{ selected.width }} × {{ selected.height }} <small>px</small></dd></div
                 >
                 <div
-                  ><dt>像素量</dt
+                  ><dt><UiIcon name="grid" :size="15" />像素量</dt
                   ><dd
                     >{{ ((selected.width * selected.height) / 1e6).toFixed(2) }}
                     <small>MP</small></dd
                   ></div
                 >
                 <div
-                  ><dt>檔案大小</dt
+                  ><dt><UiIcon name="disk" :size="15" />檔案大小</dt
                   ><dd>{{ (selected.size / 1024 / 1024).toFixed(2) }} <small>MiB</small></dd></div
                 >
                 <div
-                  ><dt>創作方式</dt><dd>{{ workflowLabel(selected.workflow_id) }}</dd></div
+                  ><dt><UiIcon name="studio" :size="15" />創作方式</dt
+                  ><dd>{{ workflowLabel(selected.workflow_id) }}</dd></div
                 >
               </dl>
               <section class="organization-panel" aria-label="作品管理">
@@ -1069,7 +1081,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   border: 1px solid var(--border-control);
   border-radius: 12px;
-  background: #202d25;
+  background: var(--raised);
 }
 .gallery-selectionbar > span:first-child {
   white-space: nowrap;
@@ -1081,7 +1093,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .import-panel {
-  background: linear-gradient(120deg, #253b2d, #191d20);
+  background: linear-gradient(120deg, var(--asoft), var(--stage));
 }
 .import-controls,
 .artwork-actions {
@@ -1121,8 +1133,8 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 230px;
   padding: 0;
-  background: #101617;
-  color: #9fb1a5;
+  background: var(--stage);
+  color: var(--ink3);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -1146,10 +1158,10 @@ onBeforeUnmount(() => {
   font-size: 12px;
 }
 .artwork-actions a {
-  color: #c5dfba;
+  color: var(--accent);
 }
 .missing {
-  color: #ebc4a1;
+  color: var(--warm);
 }
 .preview-heading button {
   flex-shrink: 0;
@@ -1164,7 +1176,7 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 .artwork-info dt {
-  color: #9fb1a5;
+  color: var(--ink3);
 }
 .artwork-info dd {
   margin: 0;
@@ -1211,11 +1223,11 @@ onBeforeUnmount(() => {
   border: 1px solid var(--border-control);
   border-radius: 20px;
   padding: 4px 8px;
-  color: #c8dfbd;
+  color: var(--accent);
 }
 .note-excerpt {
   white-space: pre-wrap;
-  color: #cbd7cf;
+  color: var(--ink2);
   max-height: 100px;
   overflow: hidden;
 }
@@ -1228,7 +1240,7 @@ onBeforeUnmount(() => {
 }
 .organization-panel {
   border: 1px solid var(--border-control);
-  background: #1c2824;
+  background: var(--panel);
   border-radius: 10px;
   padding: 16px;
 }

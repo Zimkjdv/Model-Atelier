@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { fluxRoles, type FluxCatalog, type FluxComponent } from './fluxSettings'
 import {
@@ -178,15 +179,24 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
         ></fieldset
       ></form
     >
-    <article v-if="!catalog && busy" class="panel placeholder" role="status"
+    <div class="model-filter"
+      ><label class="sr-only" for="flux-component-search">搜尋 FLUX 元件</label
+      ><span class="search-control"
+        ><UiIcon name="search" :size="17" /><input
+          id="flux-component-search"
+          v-model="search"
+          type="search"
+          placeholder="搜尋 FLUX 元件" /></span
+      ><span role="status">{{ entries.length }} 個 FLUX 元件</span></div
+    ><article v-if="!catalog && busy" class="panel placeholder" role="status"
       ><h3>正在讀取 FLUX 元件…</h3></article
     >
     <article v-else-if="catalog && !total" class="panel placeholder"
-      ><h3>尚未同步 FLUX 元件清單</h3
+      ><UiIcon name="bolt" :size="27" class="empty-icon" /><h3>尚未同步 FLUX 元件清單</h3
       ><p>先準備引擎與既有元件，再同步清單。平台不會自動下載模型檔。</p></article
     >
     <article v-else-if="catalog && !entries.length" class="panel placeholder"
-      ><h3>沒有符合的 FLUX 元件</h3
+      ><UiIcon name="bolt" :size="27" class="empty-icon" /><h3>沒有符合的 FLUX 元件</h3
       ><button class="secondary" @click="search = ''">清除 FLUX 篩選</button></article
     >
     <div
@@ -197,7 +207,7 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
         v-for="{ category, role, item } in entries"
         :key="category + ':' + item.name"
         class="component-row panel model-entry"
-        ><div class="model-entry-info"
+        ><UiIcon name="bolt" :size="22" class="model-emblem" /><div class="model-entry-info"
           ><h3>{{ item.name }}</h3
           ><p>{{ architectureLabel(item.architecture) }} · {{ role }}</p>
           <details class="collection-details"
@@ -248,15 +258,13 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       }}。版本、來源、大小及雜湊均為登記資料；沒有版本就顯示未知。</p
     >
     <details class="panel library-management"
-      ><summary>搜尋與引擎來源</summary>
+      ><summary>引擎來源與登記說明</summary>
       <p class="footnote"
         >來源：{{ catalog?.engine_url || '讀取中' }} ·
         {{
           catalog?.synced_at ? new Date(catalog.synced_at).toLocaleString() : '尚未同步'
         }}。此清單與下方固定下載計畫分開；名稱不代表 FLUX 變體或相容性已驗證。</p
       >
-      <label for="flux-component-search">搜尋 FLUX 元件</label
-      ><input id="flux-component-search" v-model="search" type="search" />
     </details>
   </section>
 </template>

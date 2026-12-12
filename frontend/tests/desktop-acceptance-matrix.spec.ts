@@ -2,7 +2,9 @@ import { test, expect, type Page, type Locator, type TestInfo } from '@playwrigh
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 
-const preview = new URL('../../docs/ui-redesign/preview.html', import.meta.url)
+import { preview, referencePage, cardGeometry } from './atelier-reference'
+// The five one-click purpose controls keep their original SVG artwork.
+const purposeIcons = new URL('../../docs/ui-redesign/preview.html', import.meta.url)
 const hash = (value: Buffer) => createHash('sha256').update(value).digest('hex')
 const dimensions = [
   [1280, 800],
@@ -72,7 +74,7 @@ test('five purpose icon shapes and sizes match the unchanged approved preview', 
 }) => {
   await page.goto('/#/studio/checkpoint')
   const ref = await context.newPage()
-  await ref.goto(preview.href + '#studio')
+  await ref.goto(purposeIcons.href + '#studio')
   for (let i = 0; i < purposes.length; i++)
     expect(await svg(page.locator('.workflow-switch button svg').nth(i)), purposes[i]).toEqual(
       await svg(ref.locator('.tasks button svg').nth(i)),
@@ -100,7 +102,7 @@ for (const [width, height] of dimensions) {
     const before = (await (await request.get('/qa/state')).json()).prompts
     const ref = await context.newPage()
     await ref.setViewportSize({ width, height })
-    await ref.goto(preview.href + '#models')
+    await referencePage(ref, 'models')
     await page.goto('/#/models')
     await expect(page.getByRole('button', { name: '清單', exact: true })).toHaveAttribute(
       'aria-pressed',
@@ -110,7 +112,10 @@ for (const [width, height] of dimensions) {
     for (const category of categories) {
       await test.step(category + ' list and cards', async () => {
         await page.getByRole('tab', { name: category, exact: true }).click()
-        await ref.locator('[data-modeltype="' + category + '"]').click()
+        const categoryButton = ref.locator(
+          '[data-do="category:' + categories.indexOf(category) + '"]',
+        )
+        await categoryButton.click()
         const panel = page.getByRole('tabpanel').filter({ visible: true })
         const collection =
           category === 'Checkpoint'
@@ -144,11 +149,14 @@ for (const [width, height] of dimensions) {
         await expect(collection.locator(':scope > article').first()).toBeVisible()
         for (const layout of ['清單', '卡片']) {
           await page.getByRole('button', { name: layout, exact: true }).click()
-          await ref.locator('[data-model-view="' + layout + '"]').click()
-          const baseline = ref.locator(layout === '清單' ? '.model-list' : '.model-cards')
-          const measured = await aligned(collection, baseline, ['x', 'y', 'width'])
+          await ref.locator('[data-do="layout:' + (layout === '清單' ? 1 : 0) + '"]').click()
+          const baseline = ref.locator('.page > .grid')
+          const measured = await aligned(collection, baseline, ['x', 'width'])
+          // LoRA assessment remains a disclosure after the list in the application.
+          const tools = await geometry(ref.locator('.toolbar').nth(1))
+          expect(Math.abs(measured.actual.y - (tools.y + tools.height + 24))).toBeLessThanOrEqual(3)
           const entry = collection.locator(':scope > article').first()
-          const referenceEntry = baseline.locator(':scope > article').first()
+          const referenceEntry = baseline.locator('.card').first()
           // The row contents must follow the reference, not only its outer width.
           await expect(entry.locator(':scope > .model-entry-info > details')).toHaveCount(1)
           await expect(entry.locator(':scope > .model-entry-status > .status')).toBeVisible()
@@ -159,19 +167,31 @@ for (const [width, height] of dimensions) {
               return { font: s.fontSize, weight: s.fontWeight, color: s.color, margin: s.marginTop }
             })
           expect(await appearance(entry.locator('.model-entry-info > :is(h2, h3)'))).toEqual(
-            await appearance(referenceEntry.locator('.model-info > strong')),
+            await appearance(referenceEntry.locator('h3')),
           )
           expect(await appearance(entry.locator('.model-entry-info > details > summary'))).toEqual(
-            await appearance(referenceEntry.locator('.model-metadata > summary')),
+            await appearance(ref.locator('.fold summary').first()),
           )
-          expect(await style(entry.locator('.status'))).toEqual(
-            await style(referenceEntry.locator('.model-status')),
+          const status = entry.locator('.status')
+          const connected = await status.evaluate((e) => e.classList.contains('connected'))
+          expect(await style(status)).toEqual(
+            connected
+              ? {
+                  background: 'color(srgb 0.14 0.188627 0.19451)',
+                  border: 'color(srgb 0.21549 0.375882 0.327843)',
+                  radius: '99px',
+                }
+              : {
+                  background: 'rgb(55, 45, 36)',
+                  border: 'color(srgb 0.475098 0.378235 0.260588)',
+                  radius: '99px',
+                },
           )
           expect(await style(entry.locator('.model-entry-action > button'))).toEqual(
-            await style(referenceEntry.locator('.model-entry-action > button')),
+            await style(ref.locator('.page-title .outline')),
           )
           expect(await appearance(page.getByRole('tab', { name: category, exact: true }))).toEqual(
-            await appearance(ref.locator('[data-modeltype="' + category + '"]')),
+            await appearance(categoryButton),
           )
           if (layout === '清單') {
             const top = await geometry(entry.locator('.model-entry-status'))
@@ -181,19 +201,11 @@ for (const [width, height] of dimensions) {
             ).toBeLessThanOrEqual(1)
           }
           if (layout === '卡片') {
-            expect(
-              await collection.evaluate(
-                (e) => getComputedStyle(e).gridTemplateColumns.split(' ').length,
-              ),
-            ).toBe(3)
+            await cardGeometry(collection, baseline)
             expect(await style(collection.locator(':scope > article'))).toEqual(
-              await style(baseline.locator(':scope > article')),
+              await style(referenceEntry),
             )
-            await aligned(
-              collection.locator(':scope > article'),
-              baseline.locator(':scope > article'),
-              ['width'],
-            )
+            await expect(entry.locator('.model-entry-action')).toBeInViewport()
           }
           await fit(page)
           rows.push({
@@ -261,7 +273,7 @@ for (const [width, height] of dimensions) {
     const prepared = await (await request.post('/qa/training-review')).json()
     const ref = await context.newPage()
     await ref.setViewportSize({ width, height })
-    await ref.goto(preview.href + '#training')
+    await referencePage(ref, 'training')
     await page.goto('/#/training')
     await page.locator('.training-dataset-management > summary').click()
     await page.getByLabel('原圖來源目錄', { exact: true }).fill(prepared.source_root)
@@ -281,22 +293,22 @@ for (const [width, height] of dimensions) {
     await expect(page.locator('.training-review-grid')).toBeVisible()
     const rows: unknown[] = []
     await page.evaluate(() => window.scrollTo(0, 0))
-    const bar = await aligned(page.locator('.training-tabs'), ref.locator('.stagebar'), [
+    const bar = await aligned(page.locator('.training-tabs'), ref.locator('.toolbar .seg'), [
       'x',
       'y',
-      'width',
     ])
+    // Preserve all four stage subtitles and check their extra row fits the page.
+    const title = await geometry(ref.locator('.page-title'))
+    expect(bar.actual.width).toBeGreaterThanOrEqual(bar.preview.width)
+    expect(bar.actual.width).toBeLessThanOrEqual(title.width)
+    await expect(page.locator('.training-tabs button small:visible')).toHaveCount(4)
     expect(
       await page
         .locator('.training-review-grid')
         .evaluate((e) => getComputedStyle(e).gridTemplateColumns),
-    ).toBe(
-      await ref
-        .locator('.training-review')
-        .evaluate((e) => getComputedStyle(e).gridTemplateColumns),
-    )
+    ).toBe(await ref.locator('.review').evaluate((e) => getComputedStyle(e).gridTemplateColumns))
     await expect(page.getByLabel('只顯示待補項目', { exact: true })).toBeChecked()
-    await aligned(page.locator('.training-tabs'), ref.locator('.stagebar'), ['height'])
+    expect(bar.actual.height).toBeCloseTo(bar.preview.height + 16, 0)
     await page.getByRole('button', { name: '2 匯出資料包 建立固定版本', exact: true }).click()
     await expect(
       page.getByRole('button', { name: '匯出已審查訓練資料包', exact: true }),
@@ -342,10 +354,10 @@ for (const [width, height] of dimensions) {
     await page.screenshot({ path: info.outputPath('stage-1.png'), fullPage: true })
     rows.push({ stage: 1, dataset_id: dataset.id, revision: 2, stagebar: bar, dirty_guard: true })
     await page.getByRole('button', { name: '2 匯出資料包 建立固定版本', exact: true }).click()
-    await ref.locator('[data-stage="1"]').click()
+    await ref.locator('[data-do="reviewStep:1"]').click()
     await expect(page.getByRole('status').filter({ hasText: '資料出口檢查通過' })).toBeVisible()
     await expect(page.locator('.training-check-row .warning')).toHaveCount(0)
-    await aligned(page.locator('.training-export-check'), ref.locator('.training-export'))
+    await aligned(page.locator('.training-export-check'), ref.locator('.page > .box.stack'))
     const exporting = page.waitForResponse(
       (r) =>
         /\/api\/training\/datasets\/[^/]+\/exports$/.test(new URL(r.url()).pathname) &&
@@ -425,7 +437,7 @@ for (const [width, height] of dimensions) {
       return route.fulfill({ status: 500 })
     })
     await page.getByRole('button', { name: '3 準備訓練 凍結設定', exact: true }).click()
-    await ref.locator('[data-stage="2"]').click()
+    await ref.locator('[data-do="reviewStep:2"]').click()
     await page.locator('.training-runtime-check > summary').click()
     await page.getByRole('button', { name: '檢查獨立訓練環境', exact: true }).click()
     await page.getByLabel('已封存資料包', { exact: true }).selectOption(bundle.request_id)
@@ -458,10 +470,10 @@ for (const [width, height] of dimensions) {
       starts,
     })
     await page.getByRole('button', { name: '4 執行與產物 追蹤結果', exact: true }).click()
-    await ref.locator('[data-stage="3"]').click()
+    await ref.locator('[data-do="reviewStep:3"]').click()
     const summary = page.getByRole('region', { name: '訓練執行摘要', exact: true })
     await expect(summary.locator('.training-kpi strong')).toHaveText('0')
-    await aligned(summary, ref.locator('.training-run-grid'))
+    await aligned(summary, ref.locator('.page > .grid2'))
     await expect(page.locator('.training-run-management')).not.toHaveAttribute('open', '')
     await summary.getByRole('button', { name: '查看日誌', exact: true }).click()
     await expect(page.locator('#training-run-log')).toHaveAttribute('open', '')
@@ -507,7 +519,9 @@ for (const [width, height] of dimensions) {
     const before = (await (await request.get('/qa/state')).json()).prompts
     const ref = await context.newPage()
     await ref.setViewportSize({ width, height })
-    await ref.goto(preview.href + '#studio')
+    await referencePage(ref, 'studio')
+    const icons = await context.newPage()
+    await icons.goto(purposeIcons.href + '#studio')
     await page.goto('/#/studio/checkpoint')
     const rows: unknown[] = []
     const workflow = page.getByRole('group', { name: '創作工作流程', exact: true })
@@ -519,14 +533,15 @@ for (const [width, height] of dimensions) {
       [4, 'reference', '#reference-prompt'],
     ] as const) {
       await workflow.getByRole('button', { name: purposes[index], exact: true }).click()
-      await ref.locator('[data-vmode="' + index + '"]').click()
+      await ref.locator('.mode').click()
+      await ref.locator('[data-do="mode:' + index + '"]').click()
       await expect(page).toHaveURL(new RegExp('#/studio/' + route + '$'))
       await expect(
         workflow.getByRole('button', { name: purposes[index], exact: true }),
       ).toHaveAttribute('aria-pressed', 'true')
       await page.locator(input).fill('matrix preserve ' + purposes[index])
       const promptBox = await geometry(page.locator(input))
-      const refPrompt = await geometry(ref.locator('#vprompt'))
+      const refPrompt = await geometry(ref.locator('.editor'))
       expect(Math.abs(promptBox.width - refPrompt.width)).toBeLessThanOrEqual(3)
       // Keep the prompt assistant's dedicated textarea height across all five purposes.
       expect(promptBox.height).toBe(144)
@@ -580,12 +595,12 @@ for (const [width, height] of dimensions) {
       }
       const measured = await aligned(
         page.locator('.studio-settings').filter({ visible: true }),
-        ref.locator('.controls'),
+        ref.locator('.config'),
         ['x', 'width'],
       )
       for (let i = 0; i < purposes.length; i++)
         expect(await svg(workflow.locator('svg').nth(i))).toEqual(
-          await svg(ref.locator('.tasks svg').nth(i)),
+          await svg(icons.locator('.tasks svg').nth(i)),
         )
       const button = await geometry(
         page.locator('.generation-submit > button.primary').filter({ visible: true }),
@@ -651,6 +666,7 @@ for (const [width, height] of dimensions) {
     }
     await fit(page)
     expect((await (await request.get('/qa/state')).json()).prompts).toBe(before)
+    await icons.close()
     await evidence(info, `purposes-${width}`, rows, page)
     await ref.close()
   })

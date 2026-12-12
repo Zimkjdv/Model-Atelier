@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import {
   computed,
   nextTick,
@@ -466,7 +467,8 @@ onActivated(() => {
         />
       </div>
       <div v-if="!source || source.archived" class="mask-empty-stage"
-        ><strong>選擇原圖後開始編輯</strong><p>在左側選擇原圖，再標出要修改的範圍。</p></div
+        ><WorkspaceIllustration kind="mask" /><strong>選擇原圖後開始編輯</strong
+        ><p>在左側選擇原圖，再標出要修改的範圍。</p></div
       >
     </div>
     <div class="mask-secondary-tools">

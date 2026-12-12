@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UiIcon from './UiIcon.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import {
@@ -194,16 +195,34 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       >{{ catalog.sync_error }} 此處保留歷史清單，不代表目前可用。</p
     >
     <p v-if="feedback" class="notice success" role="status">{{ feedback }}</p>
-    <article v-if="!catalog && busy" class="panel" role="status">正在讀取 ControlNet…</article>
+    <div class="control-toolbar model-filter">
+      <label
+        ><span class="sr-only">搜尋 ControlNet</span
+        ><span class="search-control"
+          ><UiIcon name="search" :size="17" /><input
+            v-model="search"
+            type="search"
+            placeholder="輸入 ControlNet 名稱" /></span
+      ></label>
+      <label
+        ><span class="sr-only">ControlNet 清單狀態</span
+        ><select v-model="filter"
+          ><option value="all">全部紀錄</option
+          ><option value="listed">最近清單內</option
+          ><option value="missing">最近清單未列出</option></select
+        ></label
+      >
+      <span class="muted" role="status">{{ visible.length }} 個 ControlNet</span> </div
+    ><article v-if="!catalog && busy" class="panel" role="status">正在讀取 ControlNet…</article>
     <article v-else-if="catalog && !catalog.controlnets.length" class="panel placeholder"
-      ><h3>尚無 ControlNet 登記</h3
+      ><UiIcon name="control" :size="27" class="empty-icon" /><h3>尚無 ControlNet 登記</h3
       ><p
         >將已有的 ControlNet 放入 ComfyUI 的 controlnet
         目錄或其額外路徑，啟動引擎後同步。平台不會自動下載模型。</p
       ></article
     >
     <article v-else-if="catalog && !visible.length" class="panel placeholder"
-      ><h3>沒有符合篩選的 ControlNet</h3
+      ><UiIcon name="control" :size="27" class="empty-icon" /><h3>沒有符合篩選的 ControlNet</h3
       ><button class="secondary" @click="clearFilters">清除 ControlNet 篩選</button></article
     >
     <div
@@ -212,7 +231,7 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
       :class="view === 'cards' ? 'collection-cards' : 'collection-list'"
     >
       <article v-for="item in visible" :key="item.name" class="panel control-card model-entry">
-        <div class="model-entry-info"
+        <UiIcon name="control" :size="22" class="model-emblem" /><div class="model-entry-info"
           ><h3>{{ item.name }}</h3
           ><p class="footnote"
             >{{ architectureLabel(item.architecture) }} · 控制類型：{{ item.kind }}</p
@@ -337,7 +356,7 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
     </div>
     <p class="footnote">同步只會讀取清單，不會下載模型檔。結構控制仍需相容模型與預處理器。</p>
     <details class="panel library-management"
-      ><summary>搜尋與引擎來源</summary>
+      ><summary>引擎來源與架構限制</summary>
       <p class="footnote"
         >{{ engineUrl }} ·
         {{
@@ -348,19 +367,6 @@ defineExpose({ sync: () => load(true), syncDisabled, syncing: busy })
         >清單及資料為登記快照，未核對實際檔案。結構工作台目前接受一個 canny 控制模型，需與
         checkpoint 登記相同的 SD 1.x／SDXL 架構；不依檔名推測。</p
       >
-      <div class="control-toolbar">
-        <label
-          >搜尋 ControlNet<input v-model="search" type="search" placeholder="輸入 ControlNet 名稱"
-        /></label>
-        <label
-          >ControlNet 清單狀態<select v-model="filter"
-            ><option value="all">全部紀錄</option
-            ><option value="listed">最近清單內</option
-            ><option value="missing">最近清單未列出</option></select
-          ></label
-        >
-        <span class="muted" role="status">{{ visible.length }} 個 ControlNet</span>
-      </div>
     </details>
   </section>
 </template>

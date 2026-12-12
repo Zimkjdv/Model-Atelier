@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onBeforeUnmount, ref, watch } from 'vue'
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
+import { computed, nextTick, onActivated, onDeactivated, onBeforeUnmount, ref, watch } from 'vue'
 import { api, apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
 import type { Job } from './jobEvents'
+import { rememberPreview } from './recentPreviews'
+import UiIcon from './UiIcon.vue'
 import TextResultActions from './TextResultActions.vue'
 const props = withDefaults(
   defineProps<{
@@ -42,7 +45,38 @@ const size = computed(
       ? { width: output.value.width, height: output.value.height }
       : null),
 )
+const canvas = ref<HTMLElement>()
+const viewport = ref<HTMLElement>()
+const zoom = ref(1)
+const fullscreen = ref(false)
+const fullscreenError = ref(false)
+function onFullscreenChange() {
+  fullscreen.value = document.fullscreenElement === canvas.value
+}
+async function toggleFullscreen() {
+  fullscreenError.value = false
+  try {
+    if (document.fullscreenElement === canvas.value) await document.exitFullscreen()
+    else await canvas.value?.requestFullscreen()
+  } catch {
+    fullscreenError.value = true
+  }
+}
+function changeZoom(value: number) {
+  const area = viewport.value
+  if (!area) return
+  const x = (area.scrollLeft + area.clientWidth / 2) / area.scrollWidth
+  const y = (area.scrollTop + area.clientHeight / 2) / area.scrollHeight
+  zoom.value = Math.max(1, Math.min(5, value))
+  nextTick(() => {
+    area.scrollLeft = area.scrollWidth * x - area.clientWidth / 2
+    area.scrollTop = area.scrollHeight * y - area.clientHeight / 2
+  })
+}
 function release() {
+  zoom.value = 1
+  fullscreen.value = false
+  fullscreenError.value = false
   if (image.value) URL.revokeObjectURL(image.value)
   image.value = ''
   actual.value = null
@@ -113,6 +147,7 @@ let lastDisplayedJob = ''
 function loaded(event: Event) {
   const img = event.target as HTMLImageElement
   actual.value = { width: img.naturalWidth, height: img.naturalHeight }
+  if (props.textWorkbench && props.job && selected.value === 0) rememberPreview(props.job.id, img)
   if (props.textWorkbench && props.job && props.job.id !== lastDisplayedJob) {
     lastDisplayedJob = props.job.id
     const stage = img.closest<HTMLElement>('.studio-stage')
@@ -152,12 +187,21 @@ async function importImage() {
     :style="{ '--canvas-ratio': (size?.width || width) / (size?.height || height) }"
   >
     <div class="stage-heading"
+      ><strong><UiIcon name="gallery" :size="18" />成圖預覽</strong
       ><div class="comparison-chips"
         ><span>{{ title }}</span
         ><span v-if="family">{{ family }}</span
-        ><span v-if="job">{{
-          output?.saved ? (output.local_available ? '已存入作品庫' : '作品庫原圖遺失') : '任務結果'
-        }}</span
+        ><span
+          v-if="job"
+          class="result-origin"
+          :class="{ saved: output?.saved && output.local_available }"
+          >{{
+            output?.saved
+              ? output.local_available
+                ? '已存入作品庫'
+                : '作品庫原圖遺失'
+              : '任務結果'
+          }}</span
         ><span v-if="compact && job">{{
           job.status === 'completed'
             ? '已完成'
@@ -170,10 +214,17 @@ async function importImage() {
       ><div class="stage-dimensions"
         >{{ size ? size.width + ' × ' + size.height : job ? '尺寸待讀取' : width + ' × ' + height
         }}<span v-if="compact && job" :title="job.id"> · 任務 {{ job.id.slice(0, 8) }}</span></div
-      ></div
-    >
+      ><a
+        v-if="image && output"
+        :href="image"
+        class="icon-action download-result"
+        :download="output.filename"
+        aria-label="下載目前原圖"
+        title="下載目前原圖"
+        ><UiIcon name="download" :size="18" /></a
+    ></div>
     <div v-if="job && (!compact || outputs.length > 1)" class="stage-result-meta"
-      ><span v-if="!compact">任務 {{ job.id }}</span
+      ><span v-if="!compact" class="result-identifier">任務 {{ job.id }}</span
       ><label v-if="outputs.length > 1"
         >結果<select v-model="selected" :disabled="loading" @change="load(false)"
           ><option v-for="item in outputs" :key="item.index" :value="item.index"
@@ -182,9 +233,54 @@ async function importImage() {
         ></label
       ></div
     >
-    <div v-if="image" class="result-canvas"
-      ><img :src="image" alt="所選任務的生成結果" @load="loaded" @error="imageFailed"
-    /></div>
+    <div v-if="image" ref="canvas" class="result-canvas" @fullscreenchange="onFullscreenChange">
+      <div
+        ref="viewport"
+        class="result-viewport"
+        :style="{ '--zoom': zoom }"
+        :tabindex="zoom > 1 ? 0 : undefined"
+      >
+        <img :src="image" alt="所選任務的生成結果" @load="loaded" @error="imageFailed" />
+      </div>
+      <div class="result-tools" role="group" aria-label="預覽縮放">
+        <button
+          type="button"
+          class="icon-action"
+          title="縮小"
+          aria-label="縮小"
+          :disabled="zoom <= 1"
+          @click="changeZoom(zoom - 0.25)"
+          ><UiIcon name="minus" :size="17"
+        /></button>
+        <span aria-live="polite">{{ Math.round(zoom * 100) }}%</span>
+        <button
+          type="button"
+          class="icon-action"
+          title="放大"
+          aria-label="放大"
+          :disabled="zoom >= 5"
+          @click="changeZoom(zoom + 0.25)"
+          ><UiIcon name="plus" :size="17"
+        /></button>
+        <button
+          type="button"
+          class="icon-action"
+          title="符合畫布"
+          aria-label="符合畫布"
+          @click="changeZoom(1)"
+          ><UiIcon name="fit" :size="17"
+        /></button>
+        <button
+          type="button"
+          class="icon-action"
+          :title="fullscreen ? '退出全螢幕' : '全螢幕'"
+          :aria-label="fullscreen ? '退出全螢幕' : '全螢幕'"
+          @click="toggleFullscreen"
+          ><UiIcon :name="fullscreen ? 'exit' : 'full'" :size="17"
+        /></button>
+      </div>
+      <span v-if="fullscreenError" role="status">無法開啟全螢幕，仍可在畫布縮放。</span>
+    </div>
     <div
       v-else
       class="empty-canvas"
@@ -205,7 +301,10 @@ async function importImage() {
         }}</span
         ><p v-if="job.progress?.percent != null">{{ job.progress.percent }}%</p
         ><p v-if="job.error">{{ job.error }}</p></template
-      ><template v-else><span>準備下一張作品</span><p>設定好後按「生成圖片」。</p></template></div
+      ><template v-else
+        ><WorkspaceIllustration kind="canvas" /><span>準備下一張作品</span
+        ><p>設定好後按「生成圖片」。</p></template
+      ></div
     >
     <TextResultActions
       v-if="textWorkbench && image && job?.status === 'completed'"

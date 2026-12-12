@@ -185,7 +185,7 @@ defineProps<{ artwork: Readonly<Artwork> }>()
   gap: 10px;
 }
 .artwork-extra dt {
-  color: #9fb1a5;
+  color: var(--ink3);
 }
 .artwork-extra dd {
   margin: 0;
@@ -202,7 +202,7 @@ defineProps<{ artwork: Readonly<Artwork> }>()
   cursor: pointer;
 }
 .model-snapshot a {
-  color: #c5dfba;
+  color: var(--accent);
 }
 .file-hash {
   font-family: monospace;

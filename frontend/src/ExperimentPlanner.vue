@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
+import UiIcon from './UiIcon.vue'
 import { apiText } from './apiClient'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import type { CreationForm } from './creationSettings'
@@ -261,9 +263,11 @@ async function exportPlan() {
 <template>
   <section class="experiment-workspace">
     <div class="page-intro"
-      ><p>固定其他條件，只改變一個設定，並排看差異。</p
+      ><div
+        ><h2><UiIcon name="experiments" :size="25" class="page-mark" />比較方案</h2
+        ><p>固定其他條件，只改變一個設定，並排看差異。</p></div
       ><button class="primary" :disabled="blocked" @click="plannerOpen = !plannerOpen"
-        >建立比較方案</button
+        ><UiIcon name="plus" :size="17" />建立比較方案</button
       ></div
     >
     <section v-if="plan" class="panel comparison-summary" aria-label="目前比較方案"
@@ -288,7 +292,7 @@ async function exportPlan() {
         ><div class="comparison-card-heading"
           ><h3>{{ variant.value }}{{ plan.axis === 'steps' ? ' steps' : ' · ' + plan.axis }}</h3
           ><span class="chip">尚未生成</span></div
-        ><div class="comparison-waiting">等待生成</div
+        ><div class="comparison-waiting"><UiIcon name="gallery" :size="30" />等待生成</div
         ><button
           class="secondary"
           :disabled="blocked"
@@ -299,7 +303,7 @@ async function exportPlan() {
       ></div
     >
     <div v-else-if="!plannerOpen" class="empty-state comparison-empty"
-      ><h2>尚未選擇比較方案</h2
+      ><WorkspaceIllustration kind="comparison" /><h2>尚未選擇比較方案</h2
       ><p>建立方案，或從已保存方案繼續比較。每組設定需明確載入後再生成。</p></div
     >
     <SavedExperimentPlans
@@ -316,27 +320,32 @@ async function exportPlan() {
       class="experiment-planner panel"
       :open="plannerOpen"
       @toggle="plannerOpen = ($event.target as HTMLDetailsElement).open"
-      ><summary>固定測試集與參數比較</summary>
+      ><summary><UiIcon name="sliders" :size="18" />固定測試集與參數比較</summary>
       <p class="footnote"
         >支援 checkpoint 文生圖與單張圖生圖；圖生圖每組沿用同一輸入。一次一個參數、1–4 個值、最多 8
         次生成預覽；每個方案需分別載入並明確生成。</p
       >
-      <label for="experiment-title">比較名稱</label
-      ><input id="experiment-title" v-model="title" maxlength="100" :disabled="blocked" />
-      <label for="experiment-axis">比較參數</label
-      ><select id="experiment-axis" v-model="axis" :disabled="blocked"
-        ><option value="steps">Steps</option
-        ><option value="cfg">CFG</option
-        ><option value="denoise" :disabled="settings.workflow_mode !== 'image2image'"
-          >Denoise（圖生圖改動幅度）</option
-        ><option value="seed">Seed（字串）</option
-        ><option value="lora_strength_model">LoRA 模型強度</option
-        ><option value="lora_strength_clip">LoRA CLIP 強度</option>
-        <option value="checkpoint">Checkpoint 模型（同架構）</option>
-        <option value="sampler_name">取樣器（Sampler）</option>
-        <option value="scheduler">排程器（Scheduler）</option>
-        <option value="prompt">正向提示詞／格式</option>
-        <option value="negative_prompt">反向提示詞／格式</option></select
+      <div class="experiment-basics"
+        ><div
+          ><label for="experiment-title">比較名稱</label
+          ><input id="experiment-title" v-model="title" maxlength="100" :disabled="blocked" /> </div
+        ><div
+          ><label for="experiment-axis">比較參數</label
+          ><select id="experiment-axis" v-model="axis" :disabled="blocked"
+            ><option value="steps">Steps</option
+            ><option value="cfg">CFG</option
+            ><option value="denoise" :disabled="settings.workflow_mode !== 'image2image'"
+              >Denoise（圖生圖改動幅度）</option
+            ><option value="seed">Seed（字串）</option
+            ><option value="lora_strength_model">LoRA 模型強度</option
+            ><option value="lora_strength_clip">LoRA CLIP 強度</option>
+            <option value="checkpoint">Checkpoint 模型（同架構）</option>
+            <option value="sampler_name">取樣器（Sampler）</option>
+            <option value="scheduler">排程器（Scheduler）</option>
+            <option value="prompt">正向提示詞／格式</option>
+            <option value="negative_prompt">反向提示詞／格式</option></select
+          ></div
+        ></div
       >
       <p v-if="['prompt', 'negative_prompt'].includes(axis)" class="footnote">
         每個值是完整提示詞，逐項比較一般文字、標籤或模型建議格式；不自動加入作者標籤或改寫反向提示詞。

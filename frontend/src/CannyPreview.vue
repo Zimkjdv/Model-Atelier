@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import type { ControlForm } from './controlSettings'
 import type { ReferenceAsset } from './referenceSettings'
@@ -130,7 +131,8 @@ onBeforeUnmount(() => {
         :alt="'結構來源圖：' + source.title"
       />
       <div v-else class="control-source-empty"
-        ><strong>選擇結構來源圖</strong><p>先在左側選圖，再確認結構方式與控制模型。</p></div
+        ><WorkspaceIllustration kind="structure" /><strong>選擇結構來源圖</strong
+        ><p>先在左側選圖，再確認結構方式與控制模型。</p></div
       >
     </div>
     <p class="stage-caption">{{

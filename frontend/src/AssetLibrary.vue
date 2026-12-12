@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WorkspaceIllustration from './WorkspaceIllustration.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { apiJson } from './apiClient'
 import { createRequestScope } from './requestScope'
@@ -279,13 +280,17 @@ onMounted(() => {
 <template>
   <p v-if="busy" class="footnote" role="status">正在處理素材，請稍候…</p>
   <div class="page-intro"
-    ><p>先指定用途，再帶入相容的創作類型。素材不會自動用於訓練。</p
-    ><button class="primary" @click="uploadOpen = !uploadOpen">上傳素材</button></div
+    ><div
+      ><h2><UiIcon name="assets" :size="25" class="page-mark" />我的素材</h2
+      ><p>先指定用途，再帶入相容的創作類型。素材不會自動用於訓練。</p></div
+    ><button class="primary" @click="uploadOpen = !uploadOpen"
+      ><UiIcon name="upload" :size="17" />上傳素材</button
+    ></div
   ><article v-show="uploadOpen" class="panel upload-panel"
     ><span class="chip">REFERENCE ASSETS</span><h2>收集創作的起點</h2
     ><p>標記參考用途，再於創作工作台選擇相容流程。用途標籤僅供整理，不會自動套用畫風或鎖定角色。</p
     ><label class="upload-label"
-      >選擇圖片<input
+      ><UiIcon name="upload" :size="21" />選擇圖片<input
         type="file"
         aria-describedby="asset-upload-help"
         accept="image/png,image/jpeg,image/webp"
@@ -298,7 +303,17 @@ onMounted(() => {
   >
   <p v-if="error" class="notice warning" role="alert">{{ error }}</p
   ><p v-if="message" class="notice" role="status">{{ message }}</p>
-  <div class="asset-browser-tools">
+  <div class="asset-browser-tools"
+    ><label class="asset-search"
+      ><span class="sr-only">搜尋素材</span
+      ><span class="search-control"
+        ><UiIcon name="search" :size="17" /><input
+          v-model="search"
+          :disabled="editing !== null"
+          maxlength="200"
+          type="search"
+          placeholder="搜尋素材名稱…" /></span
+    ></label>
     <div class="purpose-tabs" role="group" aria-label="素材用途">
       <button :aria-pressed="filter === ''" :disabled="editing !== null" @click="filter = ''"
         >全部</button
@@ -312,18 +327,9 @@ onMounted(() => {
         >{{ purposes[value] }}</button
       >
     </div>
-    <label class="asset-search"
-      ><span class="sr-only">搜尋素材</span
-      ><input
-        v-model="search"
-        :disabled="editing !== null"
-        maxlength="200"
-        type="search"
-        placeholder="搜尋素材名稱…"
-    /></label>
   </div>
   <article v-if="!visible.length" class="panel placeholder"
-    ><h2>{{
+    ><WorkspaceIllustration kind="library" /><h2>{{
       busy
         ? '處理中…'
         : hasFilters
@@ -397,10 +403,10 @@ onMounted(() => {
             class="secondary"
             :disabled="busy || editing !== null || item.archived"
             @click="emit('use', item.id, item.purpose)"
-            >用於創作</button
+            ><UiIcon name="studio" :size="16" />用於創作</button
           ></div
         ><details class="asset-management"
-          ><summary>素材管理</summary
+          ><summary><UiIcon name="sliders" :size="15" />素材管理</summary
           ><p class="footnote">{{
             item.preprocessing
               ? '正規化 v' +
@@ -652,7 +658,7 @@ onMounted(() => {
   box-shadow: 0 8px 24px #0005;
 }
 .upload-panel {
-  background: linear-gradient(120deg, #253b2d, #191d20);
+  background: linear-gradient(120deg, var(--asoft), var(--stage));
 }
 .upload-label {
   display: grid;
@@ -688,7 +694,7 @@ onMounted(() => {
   width: 100%;
   height: 200px;
   object-fit: contain;
-  background: #101617;
+  background: var(--stage);
   border-radius: 8px;
 }
 .asset-card h2 {

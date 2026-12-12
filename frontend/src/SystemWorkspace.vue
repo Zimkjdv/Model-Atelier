@@ -34,10 +34,10 @@ const tab = ref('overview'),
   localStatus = ref('not_checked'),
   storageState = ref({ stale: false, error: '' })
 const items = [
-  { id: 'overview', label: '總覽' },
-  { id: 'host', label: '主機與引擎' },
-  { id: 'storage', label: '儲存與目錄' },
-  { id: 'installation', label: '安裝與部署' },
+  { id: 'overview', icon: 'grid', label: '總覽' },
+  { id: 'host', icon: 'server', label: '主機與引擎' },
+  { id: 'storage', icon: 'disk', label: '儲存與目錄' },
+  { id: 'installation', icon: 'download', label: '安裝與部署' },
 ]
 function categoryLabel(category: StorageCategory) {
   const report = categories.value
@@ -152,7 +152,9 @@ async function select(value: string, focus = false) {
 <template>
   <div class="system-workspace">
     <div class="page-intro"
-      ><p>先看整體是否健康，需要時再展開細節。</p
+      ><div
+        ><h2><UiIcon name="monitor" :size="25" class="page-mark" />系統概覽</h2
+        ><p>先看整體是否健康，需要時再展開細節。</p></div
       ><div
         ><span class="muted">{{
           system ? '更新於 ' + new Date(system.updated_at).toLocaleTimeString() : '等待資料'
@@ -163,8 +165,11 @@ async function select(value: string, focus = false) {
       ></div
     >
     <div class="system-verdict" :class="{ warning: warnings }" role="status"
-      ><div
-        ><strong>{{
+      ><div class="verdict-label"
+        ><UiIcon
+          :name="warnings ? 'warning' : !system || !engine || !storage ? 'clock' : 'verified'"
+          :size="19"
+        /><strong>{{
           warnings
             ? warnings + ' 項需要處理'
             : !system || !engine || !storage
@@ -172,12 +177,13 @@ async function select(value: string, focus = false) {
               : '整體正常'
         }}</strong>
         · {{ issues.length - warnings }} 項尚未檢查</div
-      ><button class="text-button" @click="select('overview', true)">查看項目</button></div
-    >
+      ><button class="text-button" @click="select('overview', true)"
+        >查看項目<UiIcon name="arrow" :size="15" /></button
+    ></div>
     <div class="system-summary-cards">
       <section class="system-card" aria-label="主機"
         ><div class="summary-title"
-          ><h2>主機</h2
+          ><h2><UiIcon name="system" :size="18" />主機</h2
           ><span class="chip">{{
             stale ? '資料過期' : system ? '已取得回報' : '未偵測'
           }}</span></div
@@ -213,7 +219,7 @@ async function select(value: string, focus = false) {
       >
       <section class="system-card" aria-label="引擎"
         ><div class="summary-title"
-          ><h2>引擎</h2
+          ><h2><UiIcon name="cpu" :size="18" />引擎</h2
           ><span class="chip" :class="{ warning: engine && !engine.connected }">{{
             engine?.connected ? '已連線' : engine ? '離線' : '未知'
           }}</span></div
@@ -229,7 +235,7 @@ async function select(value: string, focus = false) {
       >
       <section class="system-card" aria-label="儲存空間"
         ><div class="summary-title"
-          ><h2>儲存空間</h2
+          ><h2><UiIcon name="disk" :size="18" />儲存空間</h2
           ><span class="chip">{{
             storage?.totals.partial
               ? '部分容量未知'
@@ -267,7 +273,8 @@ async function select(value: string, focus = false) {
       aria-labelledby="system-tab-overview"
       tabindex="-1"
       ><section class="panel"
-        ><h2>需要注意</h2><p v-if="!issues.length">目前沒有需要處理的項目。</p
+        ><h2><UiIcon name="info" :size="18" />需要注意</h2
+        ><p v-if="!issues.length">目前沒有需要處理的項目。</p
         ><div v-for="item in issues" :key="item.title" class="attention-row"
           ><span class="chip" :class="{ warning: item.warning }">{{
             item.warning ? '需處理' : '未檢查'
@@ -282,7 +289,7 @@ async function select(value: string, focus = false) {
           ></div
         ></section
       ><details
-        ><summary>資料來源與更新時間</summary
+        ><summary><UiIcon name="clock" :size="16" />資料來源與更新時間</summary
         ><p
           >平台主機：系統查詢與 nvidia-smi，每 15 秒更新。引擎：選定 URL 的 ComfyUI
           回報。儲存：平台目錄快照，手動更新。失敗保留上次快照，未知不顯示為 0。</p

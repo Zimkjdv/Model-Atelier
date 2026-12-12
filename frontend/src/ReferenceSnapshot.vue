@@ -19,5 +19,5 @@ defineProps<{ items?: ReferenceSnapshot[] | null; jobId?: string; processedReady
   </details>
 </template>
 <style scoped>
-.reference-snapshot{margin:14px 0;padding:12px;border:1px solid var(--border-control);border-radius:8px;font-size:12px;overflow-wrap:anywhere}summary{cursor:pointer}dl{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1fr);gap:10px}dt{color:var(--text-secondary)}dd{margin:0}a{color:#c5dfba;display:inline-block;margin:8px 14px 0 0}.footnote{line-height:1.7}@media(max-width:500px){dl{grid-template-columns:1fr;gap:6px}dd{margin-bottom:6px}}
+.reference-snapshot{margin:14px 0;padding:12px;border:1px solid var(--border-control);border-radius:8px;font-size:12px;overflow-wrap:anywhere}summary{cursor:pointer}dl{display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1fr);gap:10px}dt{color:var(--text-secondary)}dd{margin:0}a{color:var(--accent);display:inline-block;margin:8px 14px 0 0}.footnote{line-height:1.7}@media(max-width:500px){dl{grid-template-columns:1fr;gap:6px}dd{margin-bottom:6px}}
 </style>
