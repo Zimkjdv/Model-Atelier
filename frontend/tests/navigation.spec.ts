@@ -93,7 +93,7 @@ for (const width of [1440, 1280]) test(`${width}px: first connection, model, exp
     const submitted = page.waitForResponse(response => response.url().endsWith('/api/generate') && response.request().method() === 'POST')
     await page.getByRole('button', { name: '生成圖片', exact: true }).click()
     const job = await (await submitted).json()
-    await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+    await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
     await page.getByRole('button', { name: '更新任務狀態', exact: true }).click()
     const row = page.locator('.job').filter({ hasText: job.id })
     await expect(row).toContainText('已完成')

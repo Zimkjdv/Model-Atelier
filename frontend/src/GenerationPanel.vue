@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ResultStatus from './ResultStatus.vue'
 import RecentResults from './RecentResults.vue'
 import { useResultStage } from './resultStage'
 import { useStudioPreferences } from './studioPreferences'
@@ -155,7 +156,21 @@ const showRecent = computed(
     recent.value.length &&
     (props.textWorkbench || display.value.uiStyle === 'essential'),
 )
+const compactHistory = computed(() => showRecent.value && display.value.uiStyle === 'essential')
+const historyChoice = ref<HTMLElement>()
+const historyToggle = ref<HTMLButtonElement>()
+function previewTask(id: string) {
+  stage.select(id, id === previewId.value ? stage.selection.value.index : 0)
+  if (compactHistory.value) {
+    historyOpen.value = false
+    nextTick(() => historyToggle.value?.focus())
+  }
+}
 async function showHistory() {
+  if (historyOpen.value) {
+    historyOpen.value = false
+    return
+  }
   const job = previewJob.value
   if (!job) return
   historyOpen.value = true
@@ -209,7 +224,9 @@ async function load(more = false) {
   })
   const pinned = focusedJob.value
   if (!more && pinned && !incoming.some((job) => job.id === pinned.id))
-    incoming.unshift(jobs.value.find((job) => job.id === pinned.id) || pinned)
+    incoming.push(jobs.value.find((job) => job.id === pinned.id) || pinned)
+  const selected = jobs.value.find((job) => job.id === previewId.value)
+  if (!more && selected && !incoming.some((job) => job.id === selected.id)) incoming.push(selected)
   const ids = new Set(jobs.value.map((job) => job.id))
   jobs.value = more ? [...jobs.value, ...incoming.filter((job) => !ids.has(job.id))] : incoming
   nextCursor.value = result.next_cursor
@@ -254,7 +271,7 @@ async function focusTask() {
   handledTarget = target
   focusedJob.value = target.job
   const current = jobs.value.find((job) => job.id === target.job.id)
-  if (!current) jobs.value = [target.job, ...jobs.value]
+  if (!current) jobs.value = [...jobs.value, target.job]
   stage.select(target.job.id)
   historyOpen.value = true
   await nextTick()
@@ -517,12 +534,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
     <div class="generation-statusbar"
       ><strong v-if="showRecent" class="recent-title"
         ><UiIcon name="history" :size="16" />近期生成
-        <small
-          v-if="!$slots.actions && !textWorkbench && jobs[0] && jobs[0].status !== 'completed'"
-          role="status"
-          >{{ labels[jobs[0].status] || jobs[0].status }}
-          {{ jobs[0].progress?.percent != null ? jobs[0].progress.percent + '%' : '' }}</small
-        ></strong
+        <ResultStatus :latest="jobs[0]" :shown="previewJob" :pending="!!pending" /> </strong
       ><slot name="actions" /><div v-if="!$slots.actions && !textWorkbench && !showRecent"
         ><strong>{{ jobs[0] ? labels[jobs[0].status] || jobs[0].status : '尚未開始' }}</strong
         ><p>{{
@@ -536,16 +548,23 @@ onBeforeUnmount(() => window.clearInterval(timer))
               ? '最近任務的狀態；結果與匯入請查看任務資訊。'
               : '按下「生成」後，進度顯示在這裡。'
         }}</p></div
-      ><label v-if="previewStage && jobs.length" class="stage-job-choice"
-        >舞台任務<select
-          :value="previewId"
-          @change="stage.select(($event.target as HTMLSelectElement).value)"
-          ><option value="">最近任務</option
-          ><option v-for="job in jobs" :key="job.id" :value="job.id"
-            >{{ job.id.slice(0, 8) }} · {{ labels[job.status] || job.status }}</option
-          ></select
-        ></label
-      ><button
+      ><Teleport
+        v-if="historyChoice && previewStage && jobs.length"
+        :to="historyChoice"
+        :disabled="!compactHistory"
+        ><label class="stage-job-choice"
+          >舞台任務<select
+            :value="previewId"
+            @change="previewTask(($event.target as HTMLSelectElement).value)"
+            ><option value="">最近任務</option
+            ><option v-for="job in jobs" :key="job.id" :value="job.id"
+              >{{ job.id.slice(0, 8) }} · {{ labels[job.status] || job.status }}</option
+            ></select
+          ></label
+        ></Teleport
+      >
+      <button
+        v-if="!compactHistory"
         class="secondary"
         type="button"
         :aria-expanded="historyOpen"
@@ -553,11 +572,14 @@ onBeforeUnmount(() => window.clearInterval(timer))
         ><UiIcon name="queue" :size="16" />任務與歷史資訊</button
       >
       <button
-        v-if="showRecent && display.value.uiStyle === 'essential'"
+        v-else
+        ref="historyToggle"
+        :aria-expanded="historyOpen"
+        title="任務與歷史資訊"
         type="button"
         class="text-button show-history"
         @click="showHistory"
-        >查看全部 <UiIcon name="arrow" :size="14"
+        >{{ historyOpen ? '收合歷史' : '查看全部' }} <UiIcon name="arrow" :size="14"
       /></button>
       <RecentResults v-if="showRecent" :jobs="recent" :active-id="previewJob?.id" />
     </div>
@@ -565,7 +587,7 @@ onBeforeUnmount(() => window.clearInterval(timer))
       class="generation-records"
       :open="historyOpen"
       @toggle.self="historyOpen = ($event.target as HTMLDetailsElement).open"
-      ><summary>生成任務與歷史紀錄</summary><h2>生成任務</h2>
+      ><summary>生成任務與歷史紀錄</summary><h2>生成任務</h2><div ref="historyChoice"></div>
       <WorkflowFormatSupport
         v-if="workflow === 'inpaint' || workflow === 'control' || workflow === 'reference'"
         :family="workflow"
@@ -650,6 +672,14 @@ onBeforeUnmount(() => window.clearInterval(timer))
           :disabled="!!detailBusy"
           @click="detail(job)"
           >載入任務詳情</button
+        >
+        <button
+          v-if="compactHistory && job.status === 'completed'"
+          class="secondary"
+          type="button"
+          :aria-label="'在畫布預覽任務 ' + job.id"
+          @click="previewTask(job.id)"
+          >在畫布預覽</button
         >
         <strong>{{ labels[job.status] || job.status }}</strong> · {{ job.checkpoint }}
         <p class="footnote">{{ new Date(job.created_at).toLocaleString() }} · {{ job.id }}</p>

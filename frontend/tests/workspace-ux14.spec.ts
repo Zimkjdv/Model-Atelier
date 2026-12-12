@@ -505,7 +505,10 @@ test('UX14 two explicit image submissions keep the same draft through import, co
       expect(job.id).toBe(request_id)
       ids.push(job.id)
       await request.post('/api/jobs/' + job.id + '/refresh')
-      await page.locator('.stage-job-choice select').selectOption(job.id)
+      const choice = page.locator('.stage-job-choice select')
+      if (!(await choice.isVisible()))
+        await page.getByRole('button', { name: '查看全部', exact: true }).click()
+      await choice.selectOption(job.id)
       await expect(page.locator('.stage-job-choice select')).toHaveValue(job.id)
       await roundTrip(page, async () => {
         await verify()

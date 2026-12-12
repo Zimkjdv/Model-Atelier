@@ -187,7 +187,7 @@ test('Krea 2 recipe checks prerequisites, recovers the original request and pres
       height: 1280,
     })
     const id = requests[0]!.request_id
-    await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+    await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
     await page.getByRole('button', { name: '更新任務狀態', exact: true }).click()
     await expect(page.getByRole('img', { name: '所選任務的生成結果' })).toBeVisible()
     await page.getByRole('button', { name: '存入作品庫', exact: true }).click()

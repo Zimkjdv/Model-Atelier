@@ -142,6 +142,7 @@ test('completed stage shows original dimensions, handles offline and does not im
   await page.goto('/#/studio/checkpoint')
   // Earlier generation cases can leave a newer, engine-only result in the same fixture.
   const task = page.locator('.stage-job-choice select')
+  await page.getByRole('button', { name: '查看全部', exact: true }).click()
   await task.selectOption(artwork.job_id)
   await expect(page.getByAltText('所選任務的生成結果')).toBeVisible()
   await expect(page.locator('.stage-dimensions')).toHaveText(artwork.width + ' × ' + artwork.height)
@@ -159,6 +160,7 @@ test('completed stage shows original dimensions, handles offline and does not im
   await request.post('/qa/engine/offline')
   try {
     await page.reload()
+    await page.getByRole('button', { name: '查看全部', exact: true }).click()
     await task.selectOption(artwork.job_id)
     await expect(page.getByAltText('所選任務的生成結果')).toBeVisible()
     await expect(page.locator('.studio-preview .canvas-import')).toHaveText('開啟作品庫')

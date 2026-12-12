@@ -415,6 +415,8 @@ const activeArchitecture = computed<Architecture>(() =>
   studioMode.value === 'flux' || studioMode.value === 'krea2' ? studioMode.value : 'checkpoint',
 )
 provide(studioNavigation, {
+  recipes: () => selectCreationMode('simple'),
+  assets: () => navigate('參考素材'),
   architecture: activeArchitecture,
   destination: (family) => {
     if (family === 'krea2') return '文字創作'

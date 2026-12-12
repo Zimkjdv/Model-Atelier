@@ -66,7 +66,7 @@ async function prepare(page: Page, request: APIRequestContext) {
     await page.locator('#inpaint-' + id).fill(value)
   await page.locator('#inpaint-resize').selectOption('stretch')
   await expect(page.getByRole('button', { name: '生成圖片', exact: true })).toBeEnabled()
-  await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+  await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
   return { before, body: settings(before.asset_id, before.mask_asset_id) }
 }
 
@@ -82,7 +82,7 @@ async function reload(page: Page) {
   } finally {
     page.off('dialog', accept)
   }
-  await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+  await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
   await expect(recover(page)).toBeEnabled()
 }
 

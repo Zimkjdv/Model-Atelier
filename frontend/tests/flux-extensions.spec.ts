@@ -100,7 +100,7 @@ for (const width of [1440, 390]) {
       expect(imageRequest.workflow_id).toBe('flux1-schnell-image2image-v1')
       expect(imageRequest.lora_name).toBeUndefined()
       await request.post('/api/jobs/' + imageRequest.request_id + '/refresh')
-      await studio.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+      await studio.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
       await studio.getByRole('button', { name: '更新任務狀態', exact: true }).click()
       await expect(studio.getByRole('alert')).toHaveCount(0)
       expect((await (await request.get('/qa/state')).json()).prompts).toBe(before + 2)

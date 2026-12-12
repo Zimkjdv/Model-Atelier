@@ -90,7 +90,7 @@ for (const width of [1440, 390]) {
         const after = await (await request.get('/qa/state')).json()
         expect(after.prompts - before.prompts).toBe(1)
         expect(after.uploads - before.uploads).toBe(1)
-        await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+        await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
         await page.getByRole('button', { name: '更新任務狀態', exact: true }).click()
         const restore = page.getByRole('button', {
           name: '載入原設定並調整：' + frozen.request_id,

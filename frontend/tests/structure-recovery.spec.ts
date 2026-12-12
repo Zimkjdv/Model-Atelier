@@ -59,7 +59,7 @@ for (const width of [1440, 390])
       expect(bodies[0]?.control_strength).toBe(1.75)
       expect(bodies[0]).not.toHaveProperty('canny_low')
       await request.post('/api/jobs/' + bodies[0]?.request_id + '/refresh')
-      await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+      await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
       await page.getByRole('button', { name: '更新任務狀態', exact: true }).click()
       await page
         .getByRole('button', { name: '載入原設定並調整：' + bodies[0]?.request_id, exact: true })

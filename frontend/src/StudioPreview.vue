@@ -12,6 +12,9 @@ import {
 } from 'vue'
 import { api, apiResponse, ApiError } from './apiClient'
 import { openResultArtwork, useResultStage, type Output } from './resultStage'
+import { jobStatusLabels } from './generationNavigation'
+import { studioNavigation } from './studioNavigation'
+import { useCanvasZoom } from './useCanvasZoom'
 import { useStudioPreferences } from './studioPreferences'
 import { createRequestScope } from './requestScope'
 import type { Job } from './jobEvents'
@@ -33,7 +36,8 @@ const props = withDefaults(
   }>(),
   { title: '文字創作', family: '', job: null },
 )
-const emit = defineEmits<{ gallery: [id: string]; reuse: [id: string] }>()
+const emit = defineEmits<{ gallery: [id: string]; reuse: [id: string]; imported: [key: string] }>()
+const navigation = inject(studioNavigation, null)
 const display = useStudioPreferences()
 const essential = computed(() => display.value.uiStyle === 'essential')
 const openArtwork = inject(openResultArtwork, null)
@@ -49,7 +53,12 @@ const image = ref(''),
   loading = ref(false)
 const actual = ref<{ width: number; height: number } | null>(null)
 const saving = ref(false)
-const actionError = ref('')
+const confirmFavorite = ref<HTMLDialogElement>()
+const actionErrors = ref(new Map<string, string>())
+const actionError = computed(() => actionErrors.value.get(key.value))
+const favoriteLabel = computed(() =>
+  !output.value?.saved ? '匯入並收藏' : output.value.favorite ? '取消收藏' : '收藏作品',
+)
 const info = ref<HTMLDialogElement>()
 const infoOpen = ref(false)
 function showInfo() {
@@ -73,6 +82,7 @@ const sequence = computed(() =>
     : stage.entries.value,
 )
 function move(delta: number) {
+  if (position.value < 0) return
   const target = sequence.value[position.value + delta]
   if (target) stage.select(target.job.id, target.index)
 }
@@ -89,11 +99,40 @@ const size = computed(
 )
 const canvas = ref<HTMLElement>()
 const viewport = ref<HTMLElement>()
-const zoom = ref(1)
+const { scale, pixels, canPan, dragging, start, pan, stop, change, step, canZoomOut, canZoomIn } =
+  useCanvasZoom(viewport, actual)
+function beginPan(event: PointerEvent) {
+  canvas.value?.focus({ preventScroll: true })
+  start(event)
+}
+function onCanvasKey(event: KeyboardEvent) {
+  if (
+    !essential.value ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    document.querySelector('dialog[open]') ||
+    (event.target instanceof HTMLElement &&
+      event.target.closest(
+        'input, textarea, select, [contenteditable], [role="menu"], [role="listbox"], canvas',
+      ))
+  )
+    return
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+  event.preventDefault()
+  canvas.value?.focus({ preventScroll: true })
+  move(event.key === 'ArrowRight' ? 1 : -1)
+}
+const percent = computed(() => Number((scale.value * 100).toFixed(1)) + '%')
 const fullscreen = ref(false)
 const fullscreenError = ref(false)
 function onFullscreenChange() {
   fullscreen.value = document.fullscreenElement === canvas.value
+  canvas.value?.focus({ preventScroll: true })
 }
 async function toggleFullscreen() {
   fullscreenError.value = false
@@ -104,19 +143,9 @@ async function toggleFullscreen() {
     fullscreenError.value = true
   }
 }
-function changeZoom(value: number) {
-  const area = viewport.value
-  if (!area) return
-  const x = (area.scrollLeft + area.clientWidth / 2) / area.scrollWidth
-  const y = (area.scrollTop + area.clientHeight / 2) / area.scrollHeight
-  zoom.value = Math.max(1, Math.min(5, value))
-  nextTick(() => {
-    area.scrollLeft = area.scrollWidth * x - area.clientWidth / 2
-    area.scrollTop = area.scrollHeight * y - area.clientHeight / 2
-  })
-}
 function release() {
-  zoom.value = 1
+  stop()
+  confirmFavorite.value?.close()
   info.value?.close()
   fullscreenError.value = false
   if (image.value) URL.revokeObjectURL(image.value)
@@ -129,7 +158,6 @@ async function load() {
   const job = props.job,
     index = selected.value
   release()
-  actionError.value = ''
   error.value = ''
   loading.value = false
   if (deactivated || props.inactive || job?.status !== 'completed') return
@@ -193,11 +221,16 @@ type Artwork = {
   job_id: string
   revision: number
   favorite: boolean
+  source?: { filename: string }
   image_available: boolean
   thumbnail_available: boolean
 }
 function updateArtwork(id: string, source: Output, item: Artwork) {
-  if (item.job_id !== id || (source.artwork_id && source.artwork_id !== item.id))
+  if (
+    item.job_id !== id ||
+    (item.source && item.source.filename !== source.filename) ||
+    (source.artwork_id && source.artwork_id !== item.id)
+  )
     throw new Error('作品資料與選取的結果不同，請重新讀取。')
   const target = stage.manifests.get(id)?.items.find((entry) => entry.index === source.index)
   if (!target || target.filename !== source.filename || (target.revision ?? -1) > item.revision)
@@ -211,65 +244,79 @@ function updateArtwork(id: string, source: Output, item: Artwork) {
     revision: item.revision,
   })
 }
-async function importImage() {
+async function saveOutput(action: 'import' | 'favorite' | 'unfavorite') {
   const id = props.job?.id,
     source = output.value,
     original = key.value
   if (!id || saving.value) return false
   if (!source) {
-    actionError.value = '結果資料尚未就緒，請先重新讀取結果。'
+    actionErrors.value.set(original, '結果資料尚未就緒，請先重新讀取結果。')
     return false
   }
-  if (source.saved) {
-    if (!source.local_available) actionError.value = '作品庫原圖遺失，請檢查備份。'
-    return source.local_available
-  }
   saving.value = true
-  actionError.value = ''
+  actionErrors.value.delete(original)
+  let imported = false
   try {
-    const result = await api<{
-      imported: Artwork[]
-      existing: Artwork[]
-      errors: { message: string }[]
-    }>('jobs/' + id + '/artworks?index=' + source.index, 'POST')
-    const item = result.imported[0] || result.existing[0]
-    if (!item) throw new Error(result.errors[0]?.message || '作品匯入失敗。')
-    updateArtwork(id, source, item)
+    let artworkId = source.artwork_id,
+      revision = source.revision,
+      favorite = source.favorite
+    if (!source.saved) {
+      const result = await api<{
+        imported: Artwork[]
+        existing: Artwork[]
+        errors: { message: string }[]
+      }>('jobs/' + id + '/artworks?index=' + source.index, 'POST')
+      const item = result.imported[0] || result.existing[0]
+      if (!item) throw new Error(result.errors[0]?.message || '作品匯入失敗。')
+      updateArtwork(id, source, item)
+      emit('imported', original)
+      imported = true
+      artworkId = item.id
+      revision = item.revision
+      favorite = item.favorite
+    } else if (action === 'import' && !source.local_available)
+      throw new Error('作品庫原圖遺失，請檢查備份。')
+    if (action === 'import' || favorite === (action === 'favorite')) return true
+    if (!artworkId || revision == null) throw new Error('無法確認作品版本，請重新讀取。')
+    const path = 'artworks/' + artworkId
+    try {
+      const item = await api<Artwork>(path + '/organization', 'PATCH', {
+        revision,
+        favorite: action === 'favorite',
+      })
+      updateArtwork(id, source, item)
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 409) {
+        const current = await api<Artwork>(path).catch(() => null)
+        if (current?.id === artworkId && current.job_id === id) updateArtwork(id, source, current)
+      }
+      throw cause
+    }
     return true
   } catch (cause) {
-    if (key.value === original)
-      actionError.value = cause instanceof Error ? cause.message : '作品匯入失敗。'
+    const reason = cause instanceof Error ? cause.message : '操作失敗。'
+    actionErrors.value.set(
+      original,
+      (imported ? '已匯入作品庫，收藏未確認。請核對星號狀態，若尚未收藏可再按一次。' : '') + reason,
+    )
     return false
   } finally {
     saving.value = false
   }
 }
+function importImage() {
+  return saveOutput('import')
+}
 defineExpose({ importImage, gallery })
-async function toggleFavorite() {
-  const id = props.job?.id,
-    source = output.value,
-    original = key.value
-  if (!id || !source?.artwork_id || source.revision == null || saving.value) return
-  saving.value = true
-  actionError.value = ''
-  const path = 'artworks/' + source.artwork_id
-  try {
-    const item = await api<Artwork>(path + '/organization', 'PATCH', {
-      revision: source.revision,
-      favorite: !source.favorite,
-    })
-    updateArtwork(id, source, item)
-  } catch (cause) {
-    if (cause instanceof ApiError && cause.status === 409) {
-      const current = await api<Artwork>(path).catch(() => null)
-      if (current?.id === source.artwork_id && current.job_id === id)
-        updateArtwork(id, source, current)
-    }
-    if (key.value === original)
-      actionError.value = cause instanceof Error ? cause.message : '收藏狀態無法確認。'
-  } finally {
-    saving.value = false
-  }
+function toggleFavorite() {
+  if (!output.value || saving.value) return
+  if (!output.value.saved) confirmFavorite.value?.showModal()
+  else void saveOutput(output.value.favorite ? 'unfavorite' : 'favorite')
+}
+function confirmImport() {
+  if (!confirmFavorite.value?.open) return
+  confirmFavorite.value.close()
+  void saveOutput('favorite')
 }
 function gallery() {
   if (!props.job) return
@@ -326,13 +373,10 @@ function gallery() {
           type="button"
           class="icon-action result-favorite"
           :aria-pressed="!!output.favorite"
-          :title="
-            !output.artwork_id ? '請先匯入作品庫再收藏' : output.favorite ? '取消收藏' : '收藏作品'
-          "
-          :aria-label="
-            !output.artwork_id ? '請先匯入作品庫再收藏' : output.favorite ? '取消收藏' : '收藏作品'
-          "
-          :disabled="!output.artwork_id || saving"
+          :title="favoriteLabel"
+          :aria-label="favoriteLabel"
+          :aria-haspopup="!output.saved ? 'dialog' : undefined"
+          :disabled="saving"
           @click="toggleFavorite"
           ><UiIcon name="star" :size="18"
         /></button>
@@ -366,6 +410,24 @@ function gallery() {
         </button>
       </div>
     </div>
+    <dialog
+      v-if="job && output && !output.saved"
+      ref="confirmFavorite"
+      class="result-info favorite-confirm"
+      aria-label="匯入並收藏"
+    >
+      <h2>匯入並收藏這張圖？</h2>
+      <p>將第 {{ selected + 1 }} 張原圖存入作品庫並加上星號。</p>
+      <p class="footnote">{{ output.filename }} · 任務 {{ job.id }}</p>
+      <footer>
+        <button type="button" class="secondary" autofocus @click="confirmFavorite?.close()"
+          >取消</button
+        >
+        <button type="button" class="primary" :disabled="saving" @click="confirmImport"
+          >匯入並收藏</button
+        >
+      </footer>
+    </dialog>
     <dialog
       v-if="job && output"
       ref="info"
@@ -408,6 +470,11 @@ function gallery() {
     <div
       v-if="job?.status === 'completed'"
       ref="canvas"
+      role="group"
+      aria-label="成圖畫布"
+      :tabindex="essential ? 0 : undefined"
+      :aria-keyshortcuts="essential ? 'ArrowLeft ArrowRight' : undefined"
+      @keydown="onCanvasKey"
       class="result-canvas"
       @fullscreenchange="onFullscreenChange"
     >
@@ -435,11 +502,18 @@ function gallery() {
         v-if="image"
         ref="viewport"
         class="result-viewport"
-        :style="{ '--zoom': zoom }"
-        :tabindex="zoom > 1 ? 0 : undefined"
+        :class="{ pannable: canPan, dragging }"
+        @pointerdown="beginPan"
+        @pointermove="pan"
+        @pointerup="stop"
+        @pointercancel="stop"
+        @lostpointercapture="stop"
+        @dblclick="change(scale === 1 ? null : 1)"
       >
         <img
           :key="image"
+          :style="pixels"
+          draggable="false"
           :src="image"
           :alt="krea ? 'Krea 2 生成結果' : '所選任務的生成結果'"
           @load="loaded"
@@ -453,24 +527,31 @@ function gallery() {
         >
         <span v-else role="status">{{ loading ? '正在讀取結果圖片…' : '結果待讀取' }}</span>
       </div>
-      <div v-if="image" class="result-tools" role="group" aria-label="預覽縮放">
+      <div v-if="actual && scale" class="result-tools" role="group" aria-label="預覽縮放">
         <button
           type="button"
           class="icon-action"
           title="縮小"
           aria-label="縮小"
-          :disabled="zoom <= 1"
-          @click="changeZoom(zoom - 0.25)"
+          :disabled="!canZoomOut"
+          @click="step(-1)"
           ><UiIcon name="minus" :size="17"
         /></button>
-        <span aria-live="polite">{{ Math.round(zoom * 100) }}%</span>
+        <button
+          type="button"
+          class="text-button actual-size"
+          title="原寸（100%）"
+          :aria-label="'原寸，目前倍率 ' + percent"
+          @click="change(1)"
+          >{{ percent }}</button
+        >
         <button
           type="button"
           class="icon-action"
           title="放大"
           aria-label="放大"
-          :disabled="zoom >= 5"
-          @click="changeZoom(zoom + 0.25)"
+          :disabled="!canZoomIn"
+          @click="step(1)"
           ><UiIcon name="plus" :size="17"
         /></button>
         <button
@@ -478,7 +559,7 @@ function gallery() {
           class="icon-action"
           title="符合畫布"
           aria-label="符合畫布"
-          @click="changeZoom(1)"
+          @click="change(null)"
           ><UiIcon name="fit" :size="17"
         /></button>
         <button
@@ -502,13 +583,22 @@ function gallery() {
             ? '生成中'
             : job.status === 'queued'
               ? '等待引擎生成'
-              : '此任務尚無完成結果'
+              : jobStatusLabels[job.status] || '此任務尚無完成結果'
         }}</span
-        ><p v-if="job.progress?.percent != null">{{ job.progress.percent }}%</p
+        ><p v-if="job.status === 'running' && job.progress?.percent != null"
+          >{{ job.progress.percent }}%</p
         ><p v-if="job.error">{{ job.error }}</p></template
       ><template v-else
         ><WorkspaceIllustration kind="canvas" /><span>準備下一張作品</span
-        ><p>設定好後按「生成圖片」。</p></template
+        ><p>設定好後按「生成圖片」。</p>
+        <div v-if="navigation && essential" class="empty-actions">
+          <button v-if="!compact" type="button" class="secondary" @click="navigation.recipes"
+            ><UiIcon name="layers" :size="16" />選擇起始配方</button
+          >
+          <button type="button" class="secondary" @click="navigation.assets"
+            ><UiIcon name="assets" :size="16" />前往參考素材</button
+          >
+        </div></template
       ></div
     >
     <p v-if="actionError" class="notice warning" role="alert">{{ actionError }}</p>
@@ -533,9 +623,15 @@ function gallery() {
       {{
         output?.saved
           ? output.local_available
-            ? '顯示已保存原圖，可離線讀取。'
-            : '作品庫原圖遺失，目前讀取原引擎結果，請檢查備份。'
-          : '僅預覽原引擎結果，尚未保存到作品庫。'
+            ? error
+              ? '已匯入作品庫，暫時無法顯示。'
+              : '顯示已保存原圖，可離線讀取。'
+            : error
+              ? '作品庫原圖遺失，無法讀取引擎結果，請檢查備份。'
+              : '作品庫原圖遺失，目前讀取原引擎結果，請檢查備份。'
+          : error
+            ? '未能讀取結果，請重試或檢查原引擎。'
+            : '僅預覽原引擎結果，尚未保存到作品庫。'
       }}
       <button
         v-if="!compact && (!image || !output?.saved)"

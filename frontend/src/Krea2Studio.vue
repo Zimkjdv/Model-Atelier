@@ -5,6 +5,7 @@ import StudioArchitecture from './StudioArchitecture.vue'
 import { useStudioPreferences } from './studioPreferences'
 const display = useStudioPreferences()
 import StudioPreview from './StudioPreview.vue'
+import ResultStatus from './ResultStatus.vue'
 import RecentResults from './RecentResults.vue'
 import { provideResultStage } from './resultStage'
 import {
@@ -643,7 +644,7 @@ onBeforeUnmount(() => {
         krea
         text-workbench
         title="Krea 2 Turbo"
-        :job="completed"
+        :job="completed || job"
         :width="form.width"
         :height="form.height"
         :seed="preview?.jobId === completed?.id ? preview?.settings.seed : undefined"
@@ -655,7 +656,10 @@ onBeforeUnmount(() => {
         <button type="button" class="secondary" @click="loadPreview()">重新讀取設定</button>
       </div>
       <div v-if="recent.length" class="generation-statusbar">
-        <strong class="recent-title"><UiIcon name="history" :size="16" />近期生成</strong>
+        <strong class="recent-title"
+          ><UiIcon name="history" :size="16" />近期生成
+          <ResultStatus :latest="job" :shown="completed" :pending="!!pending"
+        /></strong>
         <button
           type="button"
           class="text-button show-history"

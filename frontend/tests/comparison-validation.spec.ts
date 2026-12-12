@@ -302,7 +302,7 @@ for (const width of [1440, 390]) {
     }, info) => {
       const data = await prepare(request)
       await page.goto('/#/studio/checkpoint')
-      await page.getByRole('button', { name: '任務與歷史資訊', exact: true }).click()
+      await page.getByRole('button', { name: /^(任務與歷史資訊|查看全部)$/ }).click()
       const snapshots = []
       async function check(area: ReturnType<Page['locator']>, kind: string) {
         await area.locator('summary').click()

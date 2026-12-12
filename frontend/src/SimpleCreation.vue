@@ -825,6 +825,7 @@ onBeforeUnmount(() => {
         <StudioPreview
           :key="selected.family"
           ref="canvasPreview"
+          @imported="savedKey = $event"
           :job="previewJob"
           :width="form.width"
           :height="form.height"

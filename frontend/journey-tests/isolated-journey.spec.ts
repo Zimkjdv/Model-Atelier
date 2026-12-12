@@ -137,7 +137,7 @@ test('one isolated source survives the complete creation, library and recovery j
     expect((await assetRecord()).sha256).toBe(asset.sha256)
     await screenshot('02-asset-detail')
     await dialog(page).getByRole('button', { name: '用於創作', exact: true }).click()
-    await expect(page.locator('#image-asset')).toHaveValue(asset.id)
+    await expect(page.locator('#image-asset')).toHaveJSProperty('value', asset.id)
     expect((await (await request.get('/qa/state')).json()).prompts).toBe(0)
   })
 
@@ -179,6 +179,7 @@ test('one isolated source survives the complete creation, library and recovery j
 
   await test.step('unsaved result fails offline, recovers and imports only on explicit action', async () => {
     await request.post('/qa/engine/offline')
+    await page.getByRole('button', { name: '查看全部', exact: true }).click()
     await page.locator('.stage-job-choice select').selectOption(jobs[0])
     await expect(page.locator('.studio-preview [role=alert]')).toBeVisible()
     expect((await artworks()).all_total).toBe(0)
@@ -326,6 +327,7 @@ test('one isolated source survives the complete creation, library and recovery j
     expect(final.sha256).toBe((evidence.primary as any).sha256)
     await dialog(page).getByRole('button', { name: '關閉', exact: true }).click()
     await nav(page, '創作工作台')
+    await page.getByRole('button', { name: '查看全部', exact: true }).click()
     await page.locator('.stage-job-choice select').selectOption(jobs[0])
     await expect(page.getByAltText('所選任務的生成結果')).toBeVisible()
     await expect(page.locator('.stage-caption')).toContainText('顯示已保存原圖，可離線讀取')
@@ -354,7 +356,7 @@ test('one isolated source survives the complete creation, library and recovery j
       .poll(async () => (await (await request.get('/api/jobs/' + job.id)).json()).status)
       .toBe('failed')
     await page.locator('.stage-job-choice select').selectOption(job.id)
-    await expect(page.locator('.studio-preview .empty-canvas')).toContainText('此任務尚無完成結果')
+    await expect(page.locator('.studio-preview .empty-canvas')).toContainText('失敗')
     await expect(page.getByAltText('所選任務的生成結果')).toHaveCount(0)
     const failed = await (await request.get('/api/jobs/' + job.id)).json()
     expect(failed.failure_info.code).toBe('execution_failed')
@@ -373,7 +375,7 @@ test('one isolated source survives the complete creation, library and recovery j
     await nav(page, '設定')
     await page.getByRole('tab', { name: '資料與隱私', exact: true }).click()
     await page.getByRole('button', { name: 'Checkpoint 設定匯出／匯入', exact: true }).click()
-    await expect(page.locator('#image-asset')).toHaveValue(asset.id)
+    await expect(page.locator('#image-asset')).toHaveJSProperty('value', asset.id)
     await expect(page.locator('#draft-prompt')).toHaveValue('isolated journey: green mountains')
     await page.getByRole('button', { name: '匯出目前創作設定', exact: true }).click()
     await expect(page.getByRole('link', { name: '下載上次匯出的設定', exact: true })).toBeVisible()

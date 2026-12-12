@@ -716,17 +716,21 @@ test('recent output, zoom, fit, fullscreen and original download preserve the jo
   expect(job).toBeTruthy()
   const controls = page.getByRole('group', { name: '預覽縮放' })
   const viewport = page.locator('.result-viewport')
+  const percent = controls.locator('.actual-size')
+  const fit = parseFloat(await percent.innerText())
   await controls.getByRole('button', { name: '放大', exact: true }).click()
-  await expect(controls).toContainText('125%')
+  expect(Math.abs(parseFloat(await percent.innerText()) - fit * 1.25)).toBeLessThan(0.12)
   await expect
     .poll(() =>
       viewport.evaluate(
-        (el) => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight,
+        (el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
       ),
     )
     .toBe(true)
   await controls.getByRole('button', { name: '符合畫布' }).click()
-  await expect(controls).toContainText('100%')
+  await expect(percent).toHaveText(fit + '%')
+  await percent.click()
+  await expect(percent).toHaveText('100%')
   await expect(controls.getByRole('button', { name: '縮小', exact: true })).toBeDisabled()
   await controls.getByRole('button', { name: '全螢幕', exact: true }).click()
   await controls.getByRole('button', { name: '退出全螢幕' }).click()

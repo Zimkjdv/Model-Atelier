@@ -5147,7 +5147,16 @@ html {
   gap: 10px;
   min-height: 170px;
 }
+#app .atelier-shell .result-viewport.pannable {
+  cursor: grab;
+  touch-action: none;
+}
+#app .atelier-shell .result-viewport.dragging {
+  cursor: grabbing;
+}
 #app .atelier-shell .result-viewport {
+  display: flex;
+  scrollbar-width: none;
   min-height: 0;
   width: 100%;
   flex: 1;
@@ -5156,11 +5165,24 @@ html {
 }
 #app .atelier-shell .result-viewport img {
   object-fit: contain;
-  width: calc(100% * var(--zoom));
-  height: calc(100% * var(--zoom));
+  flex: none;
+  margin: auto;
+  user-select: none;
   max-width: none;
   max-height: none;
   border-radius: 10px;
+}
+#app .atelier-shell .empty-canvas .empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+#app .atelier-shell .empty-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
 }
 #app .atelier-shell .result-canvas:fullscreen {
   background: var(--bg);
@@ -5179,13 +5201,20 @@ html {
   border: 1px solid var(--line2);
   box-shadow: 0 3px 12px #0002;
 }
-#app .atelier-shell .result-tools span {
+#app .atelier-shell .result-tools .actual-size {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  padding: 0 4px;
   font-size: 12px;
   text-align: center;
   font-weight: 600;
   min-width: 42px;
 }
+#app .atelier-shell .studio-preview .empty-actions .ui-icon {
+  margin: 0;
+}
 #app .atelier-shell .recent-title {
+  flex-wrap: wrap;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -5195,6 +5224,9 @@ html {
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   gap: 10px;
   padding-block: 10px 18px;
+}
+#app .atelier-shell .generation-statusbar:has(.show-history) {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 #app .atelier-shell .recent-results {
   grid-column: 1/-1;
@@ -6674,6 +6706,15 @@ html {
   border: 1px solid var(--line2);
   width: min(500px, 92vw);
   padding: 20px;
+}
+#app .atelier-shell .favorite-confirm {
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .favorite-confirm footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
 }
 #app .atelier-shell .result-info::backdrop {
   background: #08091899;

@@ -145,6 +145,18 @@ test('missing Schnell components are individually named and repair opens FLUX co
   page,
   request,
 }) => {
+  // Other studio tests register components in the shared catalog. Start this repair with none.
+  const components = '**/api/flux/components'
+  await page.route(components, (route) =>
+    route.fulfill({
+      json: {
+        engine_url: original.engine_url,
+        groups: { diffusion_models: [], text_encoders: [], vae: [] },
+        synced_at: null,
+        sync_error: null,
+      },
+    }),
+  )
   await page.goto('/#/studio/simple')
   await page
     .getByRole('group', { name: '起始配方' })
@@ -163,6 +175,7 @@ test('missing Schnell components are individually named and repair opens FLUX co
     'aria-selected',
     'true',
   )
+  await page.unroute(components)
   await request.post('/qa/flux-extensions')
   await page
     .getByRole('navigation')
