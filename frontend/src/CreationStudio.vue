@@ -400,8 +400,27 @@ function importSettings(value: ImportPreview, experiment: ExperimentLoad | null 
     !('checkpoint' in value.bundle.settings)
   )
     return
+  loadSettings(value.bundle.settings, experiment)
+}
+function resetExperiment() {
+  const original = experimentLoad.value
+  if (
+    !original ||
+    original.archived ||
+    !experimentChanged.value ||
+    busy.value ||
+    restoring.value ||
+    pending.value ||
+    generationBusy.value ||
+    generationPending.value
+  )
+    return
+  if (window.confirm('還原此比較組的原始設定？目前未保存的修改將會被取代。'))
+    loadSettings(original.settings, original)
+}
+function loadSettings(settings: CreationForm, experiment: ExperimentLoad | null) {
   restoration.cancel()
-  Object.assign(form, copySettings(value.bundle.settings))
+  Object.assign(form, copySettings(settings))
   sourceTemplate.value = null
   experimentLoad.value = experiment ? JSON.parse(JSON.stringify(experiment)) : null
   id.value = null
@@ -1443,8 +1462,42 @@ onDeactivated(() => {
           ><StudioUtilityBar /><UnsavedChangesNotice
             :dirty="dirty"
             :saving="savingDraft"
-            :saved="!!id"
-          /><details class="studio-tools"
+            :saved="!!id" /><section
+            v-if="experimentLoad"
+            class="notice"
+            aria-label="目前比較組關聯"
+            ><strong
+              >{{ experimentLoad.plan_title }} · {{ experimentLoad.selection.variant_id }}</strong
+            ><p>{{
+              experimentChanged
+                ? '設定已改動，生成前需解除關聯或重新載入原組。'
+                : '目前完整設定符合原比較組；另按生成才建立任務及結果關聯。'
+            }}</p
+            ><p class="footnote"
+              >比較關聯跟隨目前載入的組別；保存草稿不保存關聯，重載草稿、作品或一般設定會解除。</p
+            ><button
+              type="button"
+              class="secondary"
+              :disabled="generationBusy || generationPending"
+              @click="experimentLoad = null"
+              >解除比較關聯，保留目前設定</button
+            >
+            <button
+              v-if="experimentChanged"
+              type="button"
+              class="secondary"
+              :disabled="
+                busy ||
+                restoring ||
+                !!pending ||
+                generationBusy ||
+                generationPending ||
+                experimentLoad.archived
+              "
+              @click="resetExperiment"
+              >還原原組設定</button
+            ></section
+          ><details class="studio-tools"
             ><summary>草稿、來源與設定交換</summary
             ><details class="studio-validation"
               ><summary>相容性與實測範圍</summary><GenerationAdvice v-if="!isImage" :form="form" />
@@ -1502,26 +1555,7 @@ onDeactivated(() => {
               :dirty="dirty"
               :disabled="busy || restoring || !!pending || generationBusy || generationPending"
               @apply="importSettings"
-            />
-            <section v-if="experimentLoad" class="notice" aria-label="目前比較組關聯"
-              ><strong
-                >{{ experimentLoad.plan_title }} · {{ experimentLoad.selection.variant_id }}</strong
-              ><p>{{
-                experimentChanged
-                  ? '設定已改動，生成前需解除關聯或重新載入原組。'
-                  : '目前完整設定符合原比較組；另按生成才建立任務及結果關聯。'
-              }}</p
-              ><p class="footnote"
-                >比較關聯跟隨目前載入的組別；保存草稿不保存關聯，重載草稿、作品或一般設定會解除。</p
-              ><button
-                type="button"
-                class="secondary"
-                :disabled="generationBusy || generationPending"
-                @click="experimentLoad = null"
-                >解除比較關聯，保留目前設定</button
-              ></section
-            >
-          </details></div
+            /> </details></div
         ><div class="studio-submit" id="studio-submit-checkpoint"></div></div
       ><div class="studio-stage"
         ><StudioPreview

@@ -6,6 +6,8 @@ import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, 
 import type { CreationForm } from './creationSettings'
 import type { ImportPreview } from './settingsTransfer'
 import SavedExperimentPlans from './SavedExperimentPlans.vue'
+import QuickComparison from './QuickComparison.vue'
+import ExperimentMatrix from './ExperimentMatrix.vue'
 import ExperimentResults from './ExperimentResults.vue'
 import type {
   ComparisonPlan as Plan,
@@ -270,14 +272,8 @@ async function exportPlan() {
         ><UiIcon name="plus" :size="17" />建立比較方案</button
       ></div
     >
-    <section v-if="plan" class="panel comparison-summary" aria-label="目前比較方案"
-      ><h2>{{ plan.title }}</h2
-      ><div class="comparison-chips"
-        ><span>固定 Seed {{ plan.baseline.seed }}</span
-        ><span>{{ plan.baseline.checkpoint }}</span
-        ><span>{{ plan.baseline.width }} × {{ plan.baseline.height }}</span></div
-      ></section
-    >
+    <ExperimentMatrix v-if="plan" :plan="plan" />
+    <QuickComparison :active="active" />
     <ExperimentResults
       v-if="savedRecord"
       :record="savedRecord"

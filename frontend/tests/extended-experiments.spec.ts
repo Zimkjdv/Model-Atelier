@@ -29,6 +29,10 @@ for (const width of [1440, 390]) {
         await loadCheckpointDraft(page, title)
         await page.goto('/#/experiments')
         const area = page.locator('.experiment-workspace')
+        const style = (name: string) =>
+          page.locator('.app-topbar').getByRole('button', { name, exact: true })
+        const initial = width === 390 ? '簡潔模式' : '完整模式'
+        await style(initial).click()
         await expandDetails(area.locator('.experiment-planner'))
         await page.locator('#experiment-title').fill(title)
         for (const [axis, values] of [
@@ -61,6 +65,22 @@ for (const width of [1440, 390]) {
         expect(savedResponse.ok(), await savedResponse.text()).toBe(true)
         const record = await savedResponse.json()
         expect(record.plan.schema_version).toBe(2)
+        const matrix = area.locator('.comparison-summary')
+        await expect(matrix).toContainText('變因 · 模型')
+        await expect(matrix).not.toContainText('固定 模型')
+        await expect(matrix).toContainText('固定 Seed ' + record.plan.baseline.seed)
+        await style(width === 390 ? '完整模式' : '簡潔模式').click()
+        await expect(matrix).toContainText(title)
+        await style(initial).click()
+        await expandDetails(matrix.locator(':scope > details'))
+        await expect(matrix.locator('tbody tr td:nth-child(3)')).toHaveText([
+          'demo.safetensors',
+          'alternate.safetensors',
+        ])
+        await expect(area.locator('.comparison-progress')).toContainText('已完成 0 / 2 組')
+        await expect(matrix.locator('tbody tr td:nth-child(4)')).toHaveText(
+          record.plan.variants.map((v: { settings: { seed: string } }) => v.settings.seed),
+        )
         await area.getByRole('button', { name: '匯出比較方案 JSON', exact: true }).click()
         const downloaded = page.waitForEvent('download')
         await area.getByRole('link', { name: '下載上次匯出的比較方案' }).click()
@@ -93,12 +113,38 @@ for (const width of [1440, 390]) {
         await expect(page.locator('#draft-title')).toHaveValue(title)
         // Reopen saved source before manual load so the job has an explicit association.
         await area.getByRole('button', { name: '重載比較方案 ' + title, exact: true }).click()
-        await area.getByRole('button', { name: '載入比較設定 variant-1', exact: true }).click()
+        const load = (id: number) =>
+          area.getByRole('button', { name: '載入比較設定 variant-' + id, exact: true })
+        await area.getByLabel('顯示封存方案').check()
+        await area.getByRole('button', { name: '封存比較方案 ' + title }).click()
+        await expect(load(2)).toBeDisabled()
+        await area.getByRole('button', { name: '還原比較方案 ' + title }).click()
+        await load(2).click()
+        await expect(page).toHaveURL(/#\/studio\/checkpoint$/)
+        const link = page.getByRole('region', { name: '目前比較組關聯' })
+        await expect(link).toContainText('variant-2')
+        await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+        await link.getByRole('button', { name: /解除比較關聯/ }).click()
+        await expect(link).toHaveCount(0)
+        await expect(page.locator('#draft-model')).toHaveValue('alternate.safetensors')
+        await page.goto('/#/experiments')
+        await load(1).click()
         await expect(page).toHaveURL(/#\/studio\/checkpoint$/)
         await expect(page.locator('#draft-title')).toHaveValue(
           record.plan.variants[0].settings.title,
         )
         expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
+        await expect(link).toContainText('variant-1')
+        await page.locator('#draft-prompt').fill('temporary edits')
+        page.once('dialog', (d) => d.dismiss())
+        await link.getByRole('button', { name: '還原原組設定' }).click()
+        await expect(page.locator('#draft-prompt')).toHaveValue('temporary edits')
+        page.once('dialog', (d) => d.accept())
+        await link.getByRole('button', { name: '還原原組設定' }).click()
+        await expect(page.locator('#draft-prompt')).toHaveValue(
+          record.plan.variants[0].settings.prompt,
+        )
+        await expect(link).toContainText('符合原比較組')
         await page.screenshot({ path: info.outputPath('loaded.png'), fullPage: true })
         await request.post('/qa/engine/success')
         const generating = page.waitForResponse(
@@ -127,6 +173,10 @@ for (const width of [1440, 390]) {
         await area.getByRole('button', { name: '重讀已保存結果', exact: true }).click()
         await expect(area.locator('.result-group').first()).toContainText('已完成')
         await expect(area.locator('.result-group').nth(1)).toContainText('尚無關聯任務')
+        await expect(area.locator('.comparison-progress')).toContainText('已完成 1 / 2 組')
+        await expect(load(1)).toBeEnabled()
+        await area.getByRole('button', { name: '準備比較結果報告' }).click()
+        await expect(area.getByRole('link', { name: '下載本次比較結果報告 JSON' })).toBeVisible()
         const report = await request.get(
           '/api/experiments/plans/' +
             record.id +
@@ -150,3 +200,72 @@ for (const width of [1440, 390]) {
     })
   })
 }
+
+test('quick comparison labels A and B and keeps missing values separate from known differences', async ({
+  page,
+  request,
+}, info) => {
+  const { items, group } = await (await request.post('/qa/artwork-set')).json()
+  const before = await (await request.get('/qa/state')).json()
+  await page.route('**/api/artworks/' + items[1].id, async (route) => {
+    const response = await route.fetch()
+    const json = await response.json()
+    json.experiment_context = {
+      plan_title: 'Steps demo',
+      case_id: 'current',
+      variant_id: 'variant-2',
+      axis: 'steps',
+      value: 16,
+    }
+    json.parameters.cfg = null
+    json.model_version = null
+    await route.fulfill({ response, json })
+  })
+  await page.goto('/#/experiments')
+  const dialog = page.getByRole('dialog', { name: '選擇兩張作品' })
+  await page.getByRole('button', { name: '選擇兩張作品' }).click()
+  await dialog.getByRole('searchbox').fill(group)
+  await dialog.getByRole('searchbox').press('Enter')
+  const pick = (i: number) =>
+    dialog.getByRole('button', { name: '選擇作品 ' + items[i].title, exact: true })
+  await pick(0).click()
+  await expect(pick(0)).toHaveAttribute('aria-pressed', 'true')
+  await pick(1).click()
+  const region = page.locator('.quick-compare .comparison')
+  await expect(region.locator('article h3')).toHaveText([
+    'A · ' + items[0].title,
+    'B · ' + items[1].title,
+  ])
+  const cells = (text: string) =>
+    region
+      .getByRole('row')
+      .filter({ has: page.getByRole('rowheader', { name: text, exact: true }) })
+      .getByRole('cell')
+  await expect(cells('Seed（不同）')).toHaveText(['18446744073709551615', '18446744073709551614'])
+  await expect(cells('Steps（不同）')).toHaveText(['12', '16'])
+  await expect(cells('模型（不同）')).toHaveText(
+    items.slice(0, 2).map((item: { checkpoint: string }) => item.checkpoint),
+  )
+  await expect(cells('方案變因')).toHaveText(['未知／未設定', 'steps = 16'])
+  await expect(cells('CFG')).toHaveText(['5', '未知／未設定'])
+  await expect(cells('提交時版本')).toHaveText(['fixture-v03', '未知／未設定'])
+  await expect(region.locator('.footnote')).toContainText('Seed')
+  await expect(region.locator('.footnote')).not.toContainText('CFG')
+  for (const [width, style] of [
+    [1440, '簡潔模式'],
+    [390, '完整模式'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.locator('.app-topbar').getByRole('button', { name: style }).click()
+    await expect(region.locator('article img')).toHaveCount(2)
+    await expect(region.locator('article img').first()).toHaveJSProperty('naturalWidth', 128)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width)
+    await page.screenshot({ path: info.outputPath('pair-' + width + '.png') })
+  }
+  await page.getByRole('button', { name: '重新選擇作品' }).click()
+  await dialog.getByRole('button', { name: '取消' }).click()
+  await expect(region.locator('article img')).toHaveCount(2)
+  expect((await (await request.get('/qa/state')).json()).prompts).toBe(before.prompts)
+})

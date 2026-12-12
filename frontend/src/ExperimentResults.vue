@@ -100,12 +100,28 @@ const cards = computed(() =>
     const run = ordered[0]
     const imageRun = run?.status === 'completed' ? run : undefined
     const artwork = imageRun?.artworks.find((item) => item.image_available)
-    return { variant, run, artwork, imageRun }
+    return {
+      variant,
+      run,
+      artwork,
+      imageRun,
+      completed: runs.some((item) => item.status === 'completed'),
+    }
   }),
 )
+const completed = computed(() => cards.value.filter((card) => card.completed).length)
 </script>
 <template>
   <section class="experiment-results" aria-label="比較方案的已保存結果">
+    <div class="comparison-progress" role="status">
+      <template v-if="results"
+        >已完成 {{ completed }} / {{ cards.length }} 組
+        <progress aria-label="比較完成組數" :value="completed" :max="cards.length" />
+        <span>每組有一次成功即計入，卡片顯示最近一次任務。</span></template
+      >
+      <template v-else>{{ busy ? '正在讀取進度…' : '進度未知' }}</template>
+      <span v-if="error">讀取失敗，進度可能已過期。</span>
+    </div>
     <div class="comparison-grid">
       <article v-for="card in cards" :key="card.variant.id" class="variant">
         <div class="comparison-card-heading"
@@ -115,7 +131,13 @@ const cards = computed(() =>
           ><span
             class="chip"
             :class="{ warning: card.run && ['failed', 'unknown'].includes(card.run.status) }"
-            >{{ card.run ? labels[card.run.status] || card.run.status : '尚未生成' }}</span
+            >{{
+              card.run
+                ? labels[card.run.status] || card.run.status
+                : results
+                  ? '尚未生成'
+                  : '狀態未知'
+            }}</span
           ></div
         >
         <img
@@ -125,7 +147,7 @@ const cards = computed(() =>
           :alt="card.artwork.title"
         />
         <div v-else class="comparison-waiting">{{
-          card.run ? labels[card.run.status] || card.run.status : '等待生成'
+          card.run ? labels[card.run.status] || card.run.status : results ? '等待生成' : '狀態未知'
         }}</div>
         <button
           v-if="card.artwork && card.imageRun"
@@ -135,7 +157,6 @@ const cards = computed(() =>
           >記錄評分</button
         >
         <button
-          v-else
           type="button"
           class="secondary"
           :aria-label="'載入比較設定 ' + card.variant.id"
@@ -210,6 +231,22 @@ const cards = computed(() =>
   >
 </template>
 <style scoped>
+.comparison-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 14px;
+  margin: 12px 0 18px;
+}
+.comparison-progress span {
+  font-size: 12px;
+  color: var(--ink2);
+}
+.comparison-progress progress {
+  accent-color: var(--accent);
+  max-width: 100%;
+}
 .experiment-results {
   min-width: 0;
   margin: 18px 0;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ratingLabels, type ComparisonArtwork } from './artworkComparison'
-const props = defineProps<{ items: ComparisonArtwork[] }>()
+const props = defineProps<{ items: ComparisonArtwork[]; quick?: boolean }>()
 const emit = defineEmits<{ remove: [id: string]; inspect: [item: ComparisonArtwork]; clear: [] }>()
 const missing = ref<string[]>([])
 watch(
@@ -18,11 +18,17 @@ const display = (v: unknown) =>
       : JSON.stringify(v)
 const fields = computed(() => {
   const values = [
-    ['流程', (v: ComparisonArtwork) => v.workflow_id || '舊紀錄／流程 ID 未知'],
+    [
+      '流程',
+      (v: ComparisonArtwork) => v.workflow_id || (props.quick ? null : '舊紀錄／流程 ID 未知'),
+    ],
     ['原引擎', (v: ComparisonArtwork) => v.engine_url],
     ['模型', (v: ComparisonArtwork) => v.checkpoint],
     ['提交時版本', (v: ComparisonArtwork) => v.model_version],
-    ['輸出尺寸', (v: ComparisonArtwork) => `${v.width} × ${v.height}`],
+    [
+      '輸出尺寸',
+      (v: ComparisonArtwork) => (v.width && v.height ? `${v.width} × ${v.height}` : null),
+    ],
     [
       '有序 LoRA／強度',
       (v: ComparisonArtwork) =>
@@ -30,7 +36,7 @@ const fields = computed(() => {
           ?.map(
             (l) => `${l.name} (${l.version}) model ${l.strength_model} / CLIP ${l.strength_clip}`,
           )
-          .join('\n') || '無／舊紀錄未知',
+          .join('\n') || (props.quick ? (v.lora_metadata ? '無' : null) : '無／舊紀錄未知'),
     ],
     ...Object.entries({
       seed: 'Seed',
@@ -43,22 +49,68 @@ const fields = computed(() => {
       negative_prompt: '負面提示詞',
     }).map(([key, label]) => [
       label,
-      (v: ComparisonArtwork) => v.parameters[key as keyof ComparisonArtwork['parameters']],
+      (v: ComparisonArtwork) => v.parameters?.[key as keyof ComparisonArtwork['parameters']],
     ]),
   ] as [string, (v: ComparisonArtwork) => unknown][]
+  if (props.quick) {
+    values.unshift(
+      [
+        '比較組別',
+        (v) =>
+          v.experiment_context
+            ? [
+                v.experiment_context.plan_title,
+                v.experiment_context.variant_id,
+                v.experiment_context.case_id,
+              ].join(' · ')
+            : null,
+      ],
+      [
+        '方案變因',
+        (v) => {
+          const source = v.experiment_context
+          if (!source?.axis || source.value == null) return null
+          return (
+            [source.axis, source.target_lora].filter(Boolean).join(' · ') +
+            ' = ' +
+            (source.value === '' ? '（空字串）' : source.value)
+          )
+        },
+      ],
+    )
+  }
   return values.map(([label, get]) => {
-    const entries = props.items.map((v) => display(get(v)))
-    return { label, entries, differs: new Set(entries).size > 1 }
+    const raw = props.items.map(get)
+    const entries = raw.map(display)
+    const incomplete = raw.some((v) => v == null || v === '')
+    return {
+      label,
+      entries,
+      differs: (!props.quick || !incomplete) && new Set(entries).size > 1,
+    }
   })
 })
+const differences = computed(() =>
+  fields.value.filter((field) => field.differs).map((field) => field.label),
+)
+const title = (item: ComparisonArtwork, i: number) =>
+  props.quick ? (i === 0 ? 'A · ' : 'B · ') + item.title : item.title
 </script>
 <template>
-  <section v-if="items.length" class="panel comparison" aria-label="作品並排比較">
+  <section
+    v-if="items.length"
+    class="panel comparison"
+    :class="{ quick }"
+    aria-label="作品並排比較"
+  >
     <div class="comparison-heading"
-      ><h2>作品比較 · {{ items.length }} / 4</h2
+      ><h2 v-if="quick">作品 A 與 B</h2><h2 v-else>作品比較 · {{ items.length }} / 4</h2
       ><button class="secondary" @click="emit('clear')">清空比較選擇</button></div
     >
-    <p id="artwork-comparison-help" class="footnote"
+    <p v-if="quick" class="footnote"
+      >差異摘要 · {{ differences.join('、') || '沒有可確認的差異' }}。未知欄位不列入差異。</p
+    >
+    <p v-else id="artwork-comparison-help" class="footnote"
       >原圖等高完整顯示；不同輸出尺寸不代表相同 latent
       尺寸。可跨模型比較，結果是人工觀察。篩選作品不會清除選擇，窄視窗可橫向捲動。按 Tab
       選取比較區後，可以左右方向鍵捲動。</p
@@ -69,47 +121,55 @@ const fields = computed(() => {
       tabindex="0"
       role="region"
       aria-label="原圖與參數橫向比較"
-      aria-describedby="artwork-comparison-help"
+      :aria-describedby="quick ? undefined : 'artwork-comparison-help'"
       ><div
         class="comparison-images"
-        :style="{ gridTemplateColumns: `repeat(${items.length}, minmax(240px, 1fr))` }"
+        :style="{
+          gridTemplateColumns: `repeat(${items.length}, minmax(${quick ? 0 : 240}px, 1fr))`,
+        }"
       >
-        <article v-for="item in items" :key="item.id"
-          ><h3>{{ item.title }}</h3
+        <article v-for="(item, i) in items" :key="item.id"
+          ><h3>{{ title(item, i) }}</h3
           ><img
             v-if="item.image_available && !missing.includes(item.id)"
             :src="`/api/artworks/${item.id}/image`"
             :alt="item.title"
             @error="missing.push(item.id)"
           /><p v-else class="notice warning">原圖不可用；參數及評分仍保留。</p>
-          <dl
-            ><template v-for="(label, key) in ratingLabels" :key="key"
-              ><dt>{{ label }}</dt
-              ><dd>{{
-                item.ratings[key] === null ? '未評分／不適用' : item.ratings[key] + ' / 5'
-              }}</dd></template
-            ></dl
-          >
-          <button
-            class="secondary"
-            :aria-label="'預覽及評分：' + item.title"
-            @click="emit('inspect', item)"
-            >預覽及評分</button
-          ><button
-            class="secondary"
-            :aria-label="'移出比較：' + item.title"
-            @click="emit('remove', item.id)"
-            >移出比較</button
-          >
-        </article> </div
+          <template v-if="!quick"
+            ><dl
+              ><template v-for="(label, key) in ratingLabels" :key="key"
+                ><dt>{{ label }}</dt
+                ><dd>{{
+                  item.ratings[key] === null ? '未評分／不適用' : item.ratings[key] + ' / 5'
+                }}</dd></template
+              ></dl
+            >
+            <button
+              class="secondary"
+              :aria-label="'預覽及評分：' + item.title"
+              @click="emit('inspect', item)"
+              >預覽及評分</button
+            ><button
+              class="secondary"
+              :aria-label="'移出比較：' + item.title"
+              @click="emit('remove', item.id)"
+              >移出比較</button
+            >
+          </template></article
+        > </div
       ><table
         ><caption>完整參數差異；「不同」以文字標示</caption
         ><thead
           ><tr
-            ><th>欄位</th><th v-for="item in items" :key="item.id">{{ item.title }}</th></tr
+            ><th>欄位</th
+            ><th v-for="(item, i) in items" :key="item.id">{{ title(item, i) }}</th></tr
           ></thead
         ><tbody
-          ><tr v-for="field in fields" :key="field.label"
+          ><tr
+            v-for="field in fields"
+            :key="field.label"
+            :class="{ difference: quick && field.differs }"
             ><th>{{ field.label }}{{ field.differs ? '（不同）' : '' }}</th
             ><td v-for="(value, i) in field.entries" :key="i">{{ value }}</td></tr
           ></tbody
@@ -188,5 +248,35 @@ td {
 }
 th {
   color: var(--text-notice);
+}
+.quick .comparison-images article {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+}
+.quick .comparison-images img {
+  height: clamp(140px, 32vw, 390px);
+  border-radius: 8px;
+}
+.quick table {
+  min-width: 0;
+}
+.quick th:first-child {
+  width: 22%;
+}
+.quick .difference {
+  background: var(--asoft);
+}
+.quick .difference th {
+  color: var(--accent);
+}
+@media (max-width: 600px) {
+  .quick td,
+  .quick th {
+    padding: 8px 4px;
+  }
+  .quick .comparison-images {
+    gap: 8px;
+  }
 }
 </style>

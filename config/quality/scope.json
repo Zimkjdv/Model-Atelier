@@ -152,6 +152,8 @@
     "frontend/tests/anime-experiments.spec.ts",
     "frontend/tests/extended-experiments.spec.ts",
     "frontend/src/ExperimentPlanner.vue",
+    "frontend/src/QuickComparison.vue",
+    "frontend/src/ExperimentMatrix.vue",
     "frontend/src/experimentSettings.ts",
     "frontend/src/ExperimentSnapshot.vue",
     "frontend/src/WorkflowFormatSupport.vue",
