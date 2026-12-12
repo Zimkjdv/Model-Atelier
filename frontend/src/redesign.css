@@ -7185,3 +7185,23 @@ html {
     padding-inline: 8px;
   }
 }
+
+#app .atelier-shell .settings .active-address {
+  color: var(--ink2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#app .atelier-shell .settings .active-address code {
+  white-space: normal;
+}
+#app .atelier-shell .settings .active-address strong {
+  color: var(--ink);
+}
+#app .atelier-shell .common-settings {
+  margin-top: 18px;
+}
+#app .atelier-shell .common-settings > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

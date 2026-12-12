@@ -4,7 +4,7 @@ import { openResultArtwork } from './resultStage'
 import { useStudioPreferences } from './studioPreferences'
 import { apiJson as api } from './apiClient'
 import { createRequestScope } from './requestScope'
-import { computed, onMounted, onUnmounted, provide, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, provide, reactive, ref, watch } from 'vue'
 import { pages, useNavigation, type Mode } from './navigation'
 import { lazyWorkspace } from './lazyWorkspace'
 import ArtworkLibrary from './ArtworkLibrary.vue'
@@ -317,6 +317,11 @@ const navIcons = [
 ]
 const navLabels = ['創作', '作品庫', '比較', '素材', '模型', '訓練', '系統', '設定']
 const settingsTab = ref('connection')
+async function appearanceShortcut(control: 'theme' | 'layout') {
+  settingsTab.value = 'appearance'
+  await nextTick()
+  document.getElementById('appearance-' + control)?.focus()
+}
 const visitedSettingsTabs = reactive(new Set<string>())
 watch(
   [page, settingsTab],
@@ -459,6 +464,11 @@ function openConnection() {
   settingsTab.value = 'connection'
   navigate('設定')
 }
+async function openPathTab() {
+  settingsTab.value = 'paths'
+  await nextTick()
+  document.getElementById('settings-tab-paths')?.focus()
+}
 function settingsPaths() {
   settingsTab.value = 'paths'
   navigate('設定')
@@ -518,7 +528,12 @@ async function testConnection() {
         @update:model-value="selectCreationMode" /><div class="top-tools"
         ><span class="connection-status"
           ><span class="dot" :class="{ online: engine?.connected }"></span
-          >{{ engine?.connected ? '引擎已連線' : engine ? '引擎未連線' : '連線狀態未知'
+          >{{
+            engine?.connected
+              ? '引擎已連線'
+              : engine && engine.diagnostics?.matches_selected_engine !== false
+                ? '引擎未連線'
+                : '連線狀態未知'
           }}<span class="device-name" :title="engineDevice">{{ engineDevice }}</span></span
         ><button class="secondary connection-link" @click="openConnection">連線設定</button
         ><TaskDrawer
@@ -725,7 +740,11 @@ async function testConnection() {
           ><div class="page-intro"
             ><div
               ><h2><UiIcon name="settings" :size="25" class="page-mark" />偏好設定</h2
-              ><p>只放你需要設定一次的事，日常創作時不會用到。</p></div
+              ><p>{{
+                display.value.uiStyle === 'essential'
+                  ? '先確認引擎連線，再調整常用設定。'
+                  : '管理引擎、模型目錄、顯示偏好與診斷資料。'
+              }}</p></div
             ></div
           ><div class="settings-workspace"
             ><PageTabs
@@ -741,13 +760,14 @@ async function testConnection() {
                 aria-labelledby="settings-tab-connection"
                 ><form class="panel settings" @submit.prevent="save"
                   ><h2><UiIcon name="link" :size="20" />引擎連線</h2
-                  ><p
+                  ><p v-if="display.value.uiStyle === 'advanced'"
                     >先啟動
                     ComfyUI，再填入服務位址。設定保存在平台資料庫，可使用本機或你管理的遠端執行主機。</p
                   ><label for="url">引擎位址</label
                   ><input
                     id="url"
                     v-model="url"
+                    @input="message = ''"
                     :disabled="connectionAction !== null"
                     required
                     type="url"
@@ -766,19 +786,50 @@ async function testConnection() {
                         connectionAction === 'saving' ? '保存中…' : '保存並套用'
                       }}</button
                     ></div
-                  ><p role="status">{{ message }}</p
+                  ><p class="active-address"
+                    >目前套用　<code>{{ savedUrl || '未知' }}</code>
+                    <strong v-if="url !== savedUrl"> · 位址尚未保存</strong></p
+                  >
+                  <p role="status">{{ message }}</p
                   ><p
                     v-if="engine"
                     class="connection-result"
                     :class="{ connected: engine.connected }"
                     ><UiIcon :name="engine.connected ? 'verified' : 'warning'" :size="18" />{{
-                      engine.connected ? 'ComfyUI 連線成功' : engine.error
+                      engine.connected
+                        ? url !== savedUrl
+                          ? '已套用的引擎連線正常'
+                          : 'ComfyUI 連線成功'
+                        : engine.error || '目前套用的引擎未連線'
                     }}</p
                   ><p class="footnote"
                     >測試不修改設定；保存後套用選定引擎，不會啟動或重新啟動
                     ComfyUI。連線成功後仍需確認模型與必要元件。</p
                   ><button type="button" class="secondary" @click="navigate('系統資訊')"
-                    >查看引擎執行環境<UiIcon name="arrow" :size="16" /></button></form></section
+                    >查看引擎執行環境<UiIcon name="arrow" :size="16" /></button
+                ></form>
+                <section
+                  v-if="display.value.uiStyle === 'essential'"
+                  class="panel common-settings"
+                  aria-label="常用設定"
+                >
+                  <h2>常用設定</h2>
+                  <div>
+                    <button type="button" class="secondary" @click="appearanceShortcut('theme')"
+                      ><UiIcon name="palette" :size="16" />外觀 ·
+                      {{ theme === 'dark' ? '深色' : '淺色' }}</button
+                    >
+                    <button type="button" class="secondary" @click="appearanceShortcut('layout')"
+                      ><UiIcon name="gallery" :size="16" />作品排版 ·
+                      {{
+                        { fixed: '固定', masonry: '瀑布流', list: '清單' }[display.value.artworks]
+                      }}</button
+                    >
+                    <button type="button" class="secondary" @click="openPathTab"
+                      ><UiIcon name="assets" :size="16" />管理模型路徑</button
+                    >
+                  </div></section
+                ></section
               ><section
                 v-show="settingsTab === 'paths'"
                 id="settings-panel-paths"
@@ -786,7 +837,8 @@ async function testConnection() {
                 aria-labelledby="settings-tab-paths"
                 ><LocalModelPaths
                   v-if="visitedSettingsTabs.has('paths')"
-                  :selected-engine-url="savedUrl" /></section
+                  :selected-engine-url="savedUrl"
+                  :expanded="display.value.uiStyle === 'advanced'" /></section
               ><section
                 v-show="settingsTab === 'appearance'"
                 id="settings-panel-appearance"

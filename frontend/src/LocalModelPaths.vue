@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-const props = defineProps<{ selectedEngineUrl?: string }>()
+const props = defineProps<{ selectedEngineUrl?: string; expanded?: boolean }>()
 type Directory = {
   path: string
   status: 'existing' | 'missing' | 'unreadable'
@@ -105,7 +105,7 @@ onMounted(() => { void load() })
     <template v-if="data">
       <p class="footnote">已保存修訂 {{ data.revision }} · {{ updatedAt }} · 執行中引擎的套用狀態：未確認。</p>
       <p class="restart-note">保存後需手動停止 ComfyUI，再使用 scripts/start-comfyui.ps1 重新啟動，最後到模型庫同步清單。</p>
-      <details class="directory-details"><summary>已保存目錄與磁碟狀態</summary>
+      <details class="directory-details" :open="expanded"><summary>已保存目錄與磁碟狀態</summary>
         <div class="directory-card"><div class="directory-heading"><h3>預設 checkpoint 目錄</h3><span :class="{ unavailable: data.default_directory.status !== 'existing' }">{{ directoryStatus(data.default_directory.status) }}</span></div><code>{{ data.default_directory.path }}</code>
           <p class="footnote">ComfyUI 原有預設目錄，固定保留。</p><dl><dt>磁碟總量</dt><dd>{{ diskSize(data.default_directory.disk?.total) }}</dd><dt>磁碟可用</dt><dd>{{ diskSize(data.default_directory.disk?.free) }}</dd></dl><p v-if="data.default_directory.error" class="directory-error">{{ data.default_directory.error }}</p></div>
         <div v-for="(directory, index) in data.directories" :key="directory.path + index" class="directory-card"><div class="directory-heading"><h3>額外目錄 {{ index + 1 }}</h3><span :class="{ unavailable: directory.status !== 'existing' }">{{ directoryStatus(directory.status) }}</span></div><code>{{ directory.path }}</code>

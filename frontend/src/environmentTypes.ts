@@ -18,6 +18,12 @@ export type EngineReport = {
   connected: boolean; url: string; error?: string; diagnostics?: EngineDiagnostics
   stats?: { system: { comfyui_version?: string; ram_total?: number; ram_free?: number }; devices: { name: string; vram_total?: number; vram_free?: number }[] }
 }
+export function engineReportStatus(report: EngineReport | null, selectedUrl: string) {
+  if (!report || (selectedUrl && report.url !== selectedUrl) || report.diagnostics?.matches_selected_engine === false) return '未知'
+  if (report.diagnostics?.status === 'invalid') return '回報無效'
+  if (!report.connected || report.diagnostics?.status === 'offline') return '離線'
+  return report.diagnostics?.status === 'available' ? '已連線' : '回報待確認'
+}
 export type ExecutionDevice = {
   schema_version: 1; engine_url: string; source: string; checked_at: string; probe_id: string | null
   status: 'available' | 'unavailable' | 'unknown'; reason: string

@@ -8,7 +8,7 @@ import {
   environmentTime,
   executionDeviceLabel,
 } from './environmentTypes'
-import type { EngineReport, EnvironmentMemory } from './environmentTypes'
+import { engineReportStatus, type EngineReport, type EnvironmentMemory } from './environmentTypes'
 const props = defineProps<{
   engine: EngineReport | null
   selectedUrl: string
@@ -28,24 +28,11 @@ const executionDevice = computed(() => {
     ? value
     : null
 })
-const available = computed(
-  () =>
-    current.value?.connected &&
-    diagnostics.value?.status === 'available' &&
-    diagnostics.value.matches_selected_engine !== false,
-)
+const statusLabel = computed(() => engineReportStatus(props.engine, props.selectedUrl))
+const available = computed(() => statusLabel.value === '已連線')
 const system = computed(() => (available.value ? diagnostics.value?.system : null))
-const statusLabel = computed(() =>
-  available.value
-    ? '已連線'
-    : diagnostics.value?.status === 'invalid'
-      ? '回報資料無效'
-      : current.value?.connected
-        ? '回報待確認'
-        : '未連線',
-)
 const checkedTime = computed(() => {
-  if (!diagnostics.value?.checked_at) return '尚未查詢'
+  if (statusLabel.value === '未知' || !diagnostics.value?.checked_at) return '尚未查詢'
   const date = new Date(diagnostics.value.checked_at)
   return Number.isNaN(date.getTime())
     ? '時間未知'
@@ -103,7 +90,9 @@ const resources = computed(() => {
           ? '引擎回報資料不完整，環境欄位目前未知。'
           : current?.connected
             ? '已連接服務，尚未取得可用的環境診斷資料。'
-            : '請確認服務已啟動且位址正確。')
+            : statusLabel === '未知'
+              ? '尚未取得選定引擎的狀態，請重新整理。'
+              : '請確認服務已啟動且位址正確。')
     }}</p>
     <dl class="environment-versions engine-facts">
       <div v-if="!hideSummaryVersions"

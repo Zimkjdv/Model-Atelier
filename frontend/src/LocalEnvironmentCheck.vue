@@ -4,7 +4,9 @@ import EnvironmentDevices from './EnvironmentDevices.vue'
 import UiIcon from './UiIcon.vue'
 import { cudaStatus, environmentText, environmentTime } from './environmentTypes'
 import type { LocalEnvironment } from './environmentTypes'
-const emit = defineEmits<{ status: [value: string] }>()
+const emit = defineEmits<{
+  status: [value: LocalEnvironment['status'] | 'error', checkedAt: string | null]
+}>()
 const report = ref<LocalEnvironment | null>(null),
   busy = ref(false),
   error = ref('')
@@ -47,11 +49,13 @@ async function read(run = false) {
       throw new Error('本機檢查回覆格式不正確，原有紀錄已保留。')
     if (alive && token === requestToken) {
       report.value = data as LocalEnvironment
-      emit('status', data.status)
+      emit('status', data.status, data.checked_at)
     }
   } catch (e) {
-    if (alive && token === requestToken)
+    if (alive && token === requestToken) {
+      emit('status', 'error', report.value?.checked_at ?? null)
       error.value = e instanceof Error ? e.message : '無法取得本機安裝檢查。'
+    }
   } finally {
     if (alive && token === requestToken) {
       busy.value = false
@@ -104,7 +108,8 @@ onBeforeUnmount(() => {
       ></div
     >
     <div v-if="!report || report.status === 'not_checked'" class="empty-state"
-      ><h3>尚未檢查</h3><p>檢查會讀取 Python、PyTorch 與 CUDA 資訊，不會生成圖片。</p></div
+      ><h3>{{ error ? '檢查狀態未知' : '尚未檢查' }}</h3
+      ><p>檢查會讀取 Python、PyTorch 與 CUDA 資訊，不會生成圖片。</p></div
     >
     <div v-else class="local-result-layout">
       <section class="local-runtime"

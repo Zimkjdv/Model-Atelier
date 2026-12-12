@@ -17,7 +17,14 @@ import {
   type StorageCategoryReport,
   type StorageReport,
 } from './systemTypes'
-import type { EngineReport } from './environmentTypes'
+import {
+  engineReportStatus,
+  environmentTime,
+  type EngineReport,
+  type LocalEnvironment,
+} from './environmentTypes'
+import { useStudioPreferences } from './studioPreferences'
+const display = useStudioPreferences()
 const props = defineProps<{
   system: HostSystem | null
   engine: EngineReport | null
@@ -31,7 +38,8 @@ const tab = ref('overview'),
   storage = ref<StorageReport | null>(null),
   categories = ref<StorageCategoryReport | null>(null),
   categoryError = ref(false),
-  localStatus = ref('not_checked'),
+  localStatus = ref<LocalEnvironment['status'] | 'error' | null>(null),
+  localTime = ref<string | null>(null),
   storageState = ref({ stale: false, error: '' })
 const items = [
   { id: 'overview', icon: 'grid', label: '總覽' },
@@ -75,8 +83,9 @@ const diagnosis = computed(() =>
     ? props.engine?.diagnostics
     : null,
 )
+const engineState = computed(() => engineReportStatus(props.engine, props.selectedUrl))
 const environment = computed(() =>
-  diagnosis.value?.status === 'available' ? diagnosis.value.system : null,
+  engineState.value === '已連線' ? diagnosis.value?.system : null,
 )
 const issues = computed(() => {
   const rows: {
@@ -89,20 +98,36 @@ const issues = computed(() => {
   }[] = []
   if (props.stale || props.system?.gpu_error)
     rows.push({
-      title: props.stale ? '主機資料已過期' : 'GPU 查詢失敗',
+      title: props.stale ? (props.system ? '主機資料已過期' : '主機資料未知') : 'GPU 查詢失敗',
       description: props.error || props.system?.gpu_error || '保留上次快照，不影響其他本機資訊。',
       action: '查看主機',
       tab: 'host',
       warning: true,
     })
-  if (props.engine && (!props.engine.connected || diagnosis.value?.status === 'invalid'))
+  if (engineState.value !== '已連線' && (props.engine || !props.busy))
     rows.push({
-      title: props.engine.connected ? '引擎回報待確認' : '引擎未連線',
-      description: props.engine.error || '生成與訓練需要恢復連線，仍可瀏覽已保存作品。',
+      title: '引擎' + engineState.value,
+      description:
+        props.engine?.error ||
+        (engineState.value === '離線'
+          ? '請確認服務已啟動及位址正確，仍可瀏覽已保存作品。'
+          : '未取得選定引擎的有效回報，請確認連線設定。'),
       action: '前往設定',
       settings: true,
       warning: true,
     })
+  if (
+    categoryError.value ||
+    Object.values(categories.value?.known ?? {}).some((value) => value?.stale_reason)
+  ) {
+    rows.push({
+      title: categoryError.value ? '分類容量讀取失敗' : '分類容量已過期',
+      description: '請在儲存與目錄確認統計範圍，必要時重新掃描。',
+      action: '查看分類',
+      tab: 'storage',
+      warning: true,
+    })
+  }
   if (storageState.value.stale)
     rows.push({
       title: '儲存資訊更新失敗',
@@ -128,9 +153,19 @@ const issues = computed(() => {
       tab: 'installation',
       warning: false,
     })
-  if (localStatus.value === 'unavailable' || localStatus.value === 'timeout')
+  if (
+    props.system?.runtime_kind !== 'container' &&
+    (localStatus.value === 'unavailable' ||
+      localStatus.value === 'timeout' ||
+      localStatus.value === 'error')
+  )
     rows.push({
-      title: '本機安裝需要確認',
+      title:
+        localStatus.value === 'error'
+          ? localTime.value
+            ? '本機檢查快照已過期'
+            : '本機檢查狀態未知'
+          : '本機安裝需要確認',
       description: '查看檢查結果與原始警告，不影響選定遠端引擎的獨立回報。',
       action: '查看結果',
       tab: 'installation',
@@ -138,6 +173,29 @@ const issues = computed(() => {
     })
   return rows
 })
+const pending = computed(
+  () =>
+    !props.system ||
+    !props.engine ||
+    !storage.value ||
+    (props.system.runtime_kind !== 'container' && !localStatus.value),
+)
+const sources = computed(() => [
+  { name: '平台主機', time: props.system?.updated_at, stale: props.stale },
+  { name: '選定引擎', time: diagnosis.value?.checked_at },
+  { name: '磁碟容量', time: storage.value?.checked_at, stale: storageState.value.stale },
+  ...Object.entries(storageCategoryNames).map(([key, label]) => {
+    const known = categories.value?.known[key as StorageCategory]
+    return {
+      name: label + '分類',
+      time: known?.checked_at,
+      stale: categoryError.value || !!known?.stale_reason,
+    }
+  }),
+  ...(props.system?.runtime_kind === 'container'
+    ? []
+    : [{ name: '本機安裝', time: localTime.value, stale: localStatus.value === 'error' }]),
+])
 const warnings = computed(() => issues.value.filter((item) => item.warning).length)
 async function select(value: string, focus = false) {
   tab.value = value
@@ -167,14 +225,10 @@ async function select(value: string, focus = false) {
     <div class="system-verdict" :class="{ warning: warnings }" role="status"
       ><div class="verdict-label"
         ><UiIcon
-          :name="warnings ? 'warning' : !system || !engine || !storage ? 'clock' : 'verified'"
+          :name="warnings ? 'warning' : pending ? 'clock' : 'verified'"
           :size="19"
         /><strong>{{
-          warnings
-            ? warnings + ' 項需要處理'
-            : !system || !engine || !storage
-              ? '資料待確認'
-              : '整體正常'
+          warnings ? warnings + ' 項需要處理' : pending ? '資料待確認' : '整體正常'
         }}</strong>
         · {{ issues.length - warnings }} 項尚未檢查</div
       ><button class="text-button" @click="select('overview', true)"
@@ -185,7 +239,7 @@ async function select(value: string, focus = false) {
         ><div class="summary-title"
           ><h2><UiIcon name="system" :size="18" />主機</h2
           ><span class="chip">{{
-            stale ? '資料過期' : system ? '已取得回報' : '未偵測'
+            stale ? (system ? '資料過期' : '未知') : system ? '已取得回報' : '等待資料'
           }}</span></div
         ><div class="summary-kpi">{{
           system?.gpus[0]?.name.replace('NVIDIA GeForce ', '') ||
@@ -213,15 +267,15 @@ async function select(value: string, focus = false) {
               ></div
             ><div class="usage-track"
               ><span
-                :style="{ width: (metric.value ? usedPercent(metric.value) : 0) + '%' }"
+                :style="{ width: (metric.value ? (usedPercent(metric.value) ?? 0) : 0) + '%' }"
               ></span></div></div></template
         ><button class="summary-link" @click="select('host', true)">查看主機詳情 →</button></section
       >
       <section class="system-card" aria-label="引擎"
         ><div class="summary-title"
           ><h2><UiIcon name="cpu" :size="18" />引擎</h2
-          ><span class="chip" :class="{ warning: engine && !engine.connected }">{{
-            engine?.connected ? '已連線' : engine ? '離線' : '未知'
+          ><span class="chip" :class="{ warning: engineState !== '已連線' }">{{
+            engineState
           }}</span></div
         ><div class="summary-kpi">ComfyUI</div
         ><dl class="summary-facts"
@@ -236,12 +290,16 @@ async function select(value: string, focus = false) {
       <section class="system-card" aria-label="儲存空間"
         ><div class="summary-title"
           ><h2><UiIcon name="disk" :size="18" />儲存空間</h2
-          ><span class="chip">{{
-            storage?.totals.partial
-              ? '部分容量未知'
-              : percent != null
-                ? '剩餘 ' + (100 - percent) + '%'
+          ><span class="chip" :class="{ warning: storageState.stale }">{{
+            storageState.stale
+              ? storage
+                ? '資料過期'
                 : '容量未知'
+              : storage?.totals.partial
+                ? '部分容量未知'
+                : percent != null
+                  ? '剩餘 ' + (100 - percent) + '%'
+                  : '容量未知'
           }}</span></div
         ><div class="summary-kpi"
           >{{ gb(used) }}
@@ -274,7 +332,9 @@ async function select(value: string, focus = false) {
       tabindex="-1"
       ><section class="panel"
         ><h2><UiIcon name="info" :size="18" />需要注意</h2
-        ><p v-if="!issues.length">目前沒有需要處理的項目。</p
+        ><p v-if="!issues.length">{{
+          pending ? '正在確認系統狀態。' : '目前沒有需要處理的項目。'
+        }}</p
         ><div v-for="item in issues" :key="item.title" class="attention-row"
           ><span class="chip" :class="{ warning: item.warning }">{{
             item.warning ? '需處理' : '未檢查'
@@ -288,11 +348,23 @@ async function select(value: string, focus = false) {
             >{{ item.action }}</button
           ></div
         ></section
-      ><details
+      ><details class="system-sources" :open="display.value.uiStyle === 'advanced'"
         ><summary><UiIcon name="clock" :size="16" />資料來源與更新時間</summary
         ><p
           >平台主機：系統查詢與 nvidia-smi，每 15 秒更新。引擎：選定 URL 的 ComfyUI
-          回報。儲存：平台目錄快照，手動更新。失敗保留上次快照，未知不顯示為 0。</p
+          回報。磁碟容量隨主機快照更新，分類容量需手動掃描。本機安裝需另行檢查。</p
+        >
+        <dl
+          ><div v-for="source in sources" :key="source.name"
+            ><dt>{{ source.name }}</dt
+            ><dd
+              ><time v-if="source.time" :datetime="source.time">{{
+                environmentTime(source.time)
+              }}</time
+              ><span v-else>尚無檢查時間</span
+              ><strong v-if="source.stale && source.time"> · 已過期</strong></dd
+            ></div
+          ></dl
         ></details
       ></div
     >
@@ -365,7 +437,7 @@ async function select(value: string, focus = false) {
           }}主機顯存／RAM 已用與總量集中於上方摘要。</p
         ></section
       ><EngineEnvironment
-        hide-summary-versions
+        :hide-summary-versions="display.value.uiStyle === 'essential'"
         :engine="engine"
         :selected-url="selectedUrl"
         @settings="emit('settings')"
@@ -395,7 +467,12 @@ async function select(value: string, focus = false) {
       tabindex="-1"
       ><LocalEnvironmentCheck
         v-if="system?.runtime_kind !== 'container'"
-        @status="localStatus = $event" /><article v-else class="panel"
+        @status="
+          (status, time) => {
+            localStatus = status
+            localTime = time
+          }
+        " /><article v-else class="panel"
         ><h2>本機 ComfyUI 安裝</h2
         ><p
           >容器無法檢查 Windows 的原生 Python 安裝；請在 Windows
@@ -405,3 +482,25 @@ async function select(value: string, focus = false) {
     /></div>
   </div>
 </template>
+<style scoped>
+.system-sources dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.system-sources dl div {
+  padding: 12px 16px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.system-sources dt {
+  color: var(--ink2);
+}
+.system-sources dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+</style>
