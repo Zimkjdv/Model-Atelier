@@ -188,6 +188,8 @@ function showComparison() {
 watch(
   () => props.comparing,
   () => {
+    details.cancel()
+    switching.value = false
     preview.value?.close()
     selected.value = null
   },
@@ -308,10 +310,8 @@ const visible = computed(() => items.value)
 const reads = createRequestScope(),
   details = createRequestScope(),
   taskReads = createRequestScope()
-async function read(cursor: string | null = null, loadTasks = true) {
-  const request = reads.begin()
-  busy.value = true
-  const query = new URLSearchParams({
+function galleryQuery() {
+  return new URLSearchParams({
     limit: String(pageSize.value),
     scope: scope.value,
     q: search.value,
@@ -319,6 +319,11 @@ async function read(cursor: string | null = null, loadTasks = true) {
     model: modelFilter.value,
     sort: sort.value,
   })
+}
+async function read(cursor: string | null = null, loadTasks = true) {
+  const request = reads.begin()
+  busy.value = true
+  const query = galleryQuery()
   if (cursor) query.set('cursor', cursor)
   try {
     const [artworks, tasks] = await Promise.all([
@@ -432,32 +437,125 @@ async function importImages() {
     importing.value = false
   }
 }
-async function open(value: Artwork | string) {
-  let item: Artwork
+// Keep the library page mounted while navigating its filtered snapshot in the lightbox.
+type SlidePage = {
+  ids: string[]
+  previous: string | null
+  next: string | null
+  offset: number
+  total: number
+}
+const slides = ref<SlidePage>({ ids: [], previous: null, next: null, offset: 0, total: 0 })
+const index = computed(() => slides.value.ids.indexOf(selected.value?.id || ''))
+const switching = ref(false)
+const slideError = ref('')
+let slideQuery = ''
+let opener: HTMLElement | null = null
+function adjacent(delta: number) {
+  if (index.value < 0) return false
+  return !!(
+    slides.value.ids[index.value + delta] || (delta > 0 ? slides.value.next : slides.value.previous)
+  )
+}
+function slideKey(event: KeyboardEvent) {
+  if (
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.isComposing ||
+    event.defaultPrevented
+  )
+    return
+  if (
+    (event.target as HTMLElement).closest(
+      'input,textarea,select,[role="tablist"],[contenteditable]',
+    )
+  )
+    return
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  if (!event.repeat) void move(event.key === 'ArrowLeft' ? -1 : 1)
+}
+async function move(delta: number) {
+  if (switching.value || saving.value || !adjacent(delta)) return
+  if (
+    (notesDirty.value || ratingsDirty.value) &&
+    !window.confirm('筆記或評分尚未保存，確定放棄變更並切換作品？')
+  )
+    return
+  await open(selected.value!, delta)
+}
+async function open(value: Artwork | string, delta = 0) {
   const request = details.begin()
+  slideError.value = ''
+  const trigger = document.activeElement
+  let page = slides.value
+  let query = slideQuery
+  switching.value = true
   try {
-    item =
+    if (!delta) {
+      const collection = props.comparing ? comparisonItems.value : visible.value
+      page = {
+        ids: collection.map((item) => item.id),
+        previous: props.comparing ? null : previousCursor.value,
+        next: props.comparing ? null : nextCursor.value,
+        offset: props.comparing ? 0 : offset.value,
+        total: props.comparing ? collection.length : total.value,
+      }
+      query = galleryQuery().toString()
+    } else {
+      let id = page.ids[index.value + delta]
+      if (!id) {
+        const params = new URLSearchParams(query)
+        params.set('cursor', (delta > 0 ? page.next : page.previous)!)
+        const result = await api<PageResult<Artwork>>(
+          'library/artworks?' + params,
+          'GET',
+          undefined,
+          request.signal,
+        )
+        if (!request.isCurrent()) return
+        page = {
+          ids: result.items.map((item) => item.id),
+          previous: result.previous_cursor,
+          next: result.next_cursor,
+          offset: result.offset,
+          total: result.total,
+        }
+        id = page.ids[delta > 0 ? 0 : page.ids.length - 1]
+        if (!id) throw new Error('這一頁已沒有作品，請重新整理作品庫。')
+      }
+      value = id
+    }
+    const id = typeof value === 'string' ? value : value.id
+    const item =
       typeof value === 'string' || !Object.hasOwn(value, 'parameters')
-        ? await api<Artwork>(
-            'artworks/' + (typeof value === 'string' ? value : value.id),
-            'GET',
-            undefined,
-            request.signal,
-          )
+        ? await api<Artwork>('artworks/' + id, 'GET', undefined, request.signal)
         : value
     if (!request.isCurrent()) return
+    if (item.id !== id) throw new Error('作品資料不符，請重新整理。')
+    if (!delta) opener = trigger && trigger instanceof HTMLElement ? trigger : null
+    slides.value = page
+    slideQuery = query
+    selected.value = item
+    detailTab.value = 'notes'
+    notesDraft.value = item.notes
+    ratingsDraft.value = { ...item.ratings }
+    organizationError.value = ''
+    organizationMessage.value = ''
+    await nextTick()
+    if (!request.isCurrent()) return
+    if (!preview.value?.open) preview.value?.showModal()
+    preview.value?.querySelector('.artwork-detail-scroll')?.scrollTo(0, 0)
   } catch (e) {
-    if (request.isCurrent()) error.value = e instanceof Error ? e.message : '作品詳情讀取失敗'
-    return
+    if (!request.isCurrent()) return
+    const message = e instanceof Error ? e.message : '作品詳情讀取失敗'
+    if (delta) slideError.value = message
+    else error.value = message
+  } finally {
+    if (request.isCurrent()) switching.value = false
   }
-  selected.value = item
-  detailTab.value = 'notes'
-  notesDraft.value = item.notes
-  ratingsDraft.value = { ...item.ratings }
-  organizationError.value = ''
-  organizationMessage.value = ''
-  await nextTick()
-  preview.value?.showModal()
 }
 function restore(item: Artwork) {
   if (!closePreview()) return
@@ -471,8 +569,12 @@ function closePreview() {
   )
     return false
   // A native close event can arrive after the next open; clear this selection synchronously.
+  details.cancel()
+  switching.value = false
   preview.value?.close()
   selected.value = null
+  if (opener?.isConnected) opener.focus({ preventScroll: true })
+  opener = null
   return true
 }
 function replaceItem(item: Artwork) {
@@ -694,6 +796,12 @@ onBeforeUnmount(() => {
           :aria-pressed="layout === 'fixed'"
           @click="display.set('artworks', 'fixed')"
           ><UiIcon name="grid" :size="16" />固定</button
+        >
+        <button
+          class="secondary"
+          :aria-pressed="layout === 'list'"
+          @click="display.set('artworks', 'list')"
+          ><UiIcon name="list" :size="16" />清單</button
         ></div
       >
     </div>
@@ -727,7 +835,7 @@ onBeforeUnmount(() => {
     <div
       class="artwork-grid"
       v-masonry="layout === 'masonry'"
-      :class="{ masonry: layout === 'masonry' }"
+      :class="{ masonry: layout === 'masonry', 'artwork-list': layout === 'list' }"
       ><article v-for="item in visible" :key="item.id" class="panel artwork-card">
         <button class="artwork-cover" :aria-label="'查看作品 ' + item.title" @click="open(item)"
           ><img
@@ -757,7 +865,15 @@ onBeforeUnmount(() => {
           :disabled="saving || (!comparisonIds.includes(item.id) && comparisonIds.length >= 100)"
           @click="toggleComparison(item.id)"
           ><UiIcon name="check" :size="20" /></button
-        ><div class="gallery-card-meta"
+        ><a
+          v-if="item.image_available && display.value.uiStyle === 'essential'"
+          class="gallery-overlay quick-download"
+          :href="imageUrl(item) + '?download=true'"
+          :aria-label="'下載原圖：' + item.title"
+          title="下載原圖"
+          ><UiIcon name="download" :size="17"
+        /></a>
+        <div class="gallery-card-meta"
           ><div class="card-title"
             ><h2><OverflowText :text="item.title" /></h2
             ><span v-if="item.archived" class="archive-badge">已封存</span></div
@@ -883,6 +999,7 @@ onBeforeUnmount(() => {
     ref="preview"
     class="artwork-dialog"
     aria-labelledby="artwork-preview-title"
+    @keydown="slideKey"
     @cancel.prevent="closePreview"
   >
     <template v-if="selected">
@@ -898,7 +1015,7 @@ onBeforeUnmount(() => {
           <button
             class="secondary artwork-favorite"
             :aria-pressed="!!selected.favorite"
-            :disabled="busy || saving"
+            :disabled="busy || saving || switching"
             @click="
               organize(
                 selected,
@@ -910,7 +1027,7 @@ onBeforeUnmount(() => {
           >
           <button
             class="secondary"
-            :disabled="busy || saving || notesDirty || ratingsDirty"
+            :disabled="busy || saving || switching || notesDirty || ratingsDirty"
             @click="archive(selected)"
             ><UiIcon :name="selected.archived ? 'refresh' : 'archive'" :size="16" />{{
               selected.archived ? '還原作品' : '封存作品'
@@ -922,16 +1039,41 @@ onBeforeUnmount(() => {
         </div>
       </header>
       <div class="preview-grid">
-        <div class="preview-image">
+        <div class="preview-image" :aria-busy="switching">
+          <template v-if="index >= 0 && slides.total > 1">
+            <button
+              type="button"
+              class="icon-action slide-step previous"
+              aria-label="上一張作品"
+              title="上一張作品（←）"
+              :aria-disabled="saving || switching || !adjacent(-1)"
+              @click="move(-1)"
+              ><UiIcon name="arrow" :size="19"
+            /></button>
+            <button
+              type="button"
+              class="icon-action slide-step next"
+              aria-label="下一張作品"
+              title="下一張作品（→）"
+              :aria-disabled="saving || switching || !adjacent(1)"
+              @click="move(1)"
+              ><UiIcon name="arrow" :size="19"
+            /></button>
+            <span class="slide-position" aria-live="polite">{{
+              switching ? '讀取中…' : slides.offset + index + 1 + ' / ' + slides.total
+            }}</span>
+          </template>
           <img
             v-if="selected.image_available"
+            :key="selected.id"
             :src="imageUrl(selected)"
             :alt="selected.title"
             @error="selected.image_available = false"
           />
           <p v-else class="notice warning">原圖無法讀取，請重新整理作品庫或從備份還原。</p>
         </div>
-        <div class="artwork-info">
+        <div class="artwork-info" :inert="switching">
+          <p v-if="slideError" role="alert" class="notice warning">{{ slideError }}</p>
           <div class="artwork-context"
             ><span><UiIcon name="models" :size="14" />模型</span
             ><strong><OverflowText :text="selected.checkpoint" /></strong
@@ -1068,7 +1210,11 @@ onBeforeUnmount(() => {
                 ></section
               >
             </section>
-            <ArtworkSourcesPanel v-show="detailTab === 'sources'" :artwork="selected" /> </div
+            <ArtworkSourcesPanel
+              :key="selected.id"
+              v-show="detailTab === 'sources'"
+              :artwork="selected"
+            /> </div
         ></div>
       </div>
     </template>

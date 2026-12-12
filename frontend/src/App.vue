@@ -819,6 +819,28 @@ async function testConnection() {
                     ></div
                   ><div class="appearance-option"
                     ><dt
+                      ><label for="appearance-layout">作品庫預設排版</label>
+                      <small>與作品庫的排版選擇同步。</small></dt
+                    >
+                    <dd class="appearance-value"
+                      ><select
+                        id="appearance-layout"
+                        :value="display.value.artworks"
+                        @change="
+                          display.set(
+                            'artworks',
+                            ($event.target as HTMLSelectElement)
+                              .value as typeof display.value.artworks,
+                          )
+                        "
+                      >
+                        <option value="fixed">固定</option
+                        ><option value="masonry">瀑布流</option
+                        ><option value="list">清單</option>
+                      </select></dd
+                    ></div
+                  ><div class="appearance-option"
+                    ><dt
                       ><label for="appearance-language">介面語言</label
                       ><small id="appearance-language-description"
                         >平台選單與操作文字的顯示語言</small

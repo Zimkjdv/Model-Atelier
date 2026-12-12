@@ -15,7 +15,7 @@ type DisplayPreferences = {
   advanced: boolean
   references: boolean
   models: 'list' | 'cards'
-  artworks: 'fixed' | 'masonry'
+  artworks: 'fixed' | 'masonry' | 'list'
 }
 
 const defaults: DisplayPreferences = {
@@ -82,7 +82,7 @@ function readPreferences() {
       typeof saved.advanced !== 'boolean' ||
       typeof saved.references !== 'boolean' ||
       !['list', 'cards'].includes(saved.models) ||
-      !['fixed', 'masonry'].includes(saved.artworks)
+      !['fixed', 'masonry', 'list'].includes(saved.artworks)
     )
       throw new Error('Invalid display preferences')
     if (saved.uiStyle === undefined) value.uiStyle = 'advanced'

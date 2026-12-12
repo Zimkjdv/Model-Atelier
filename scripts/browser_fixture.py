@@ -506,13 +506,13 @@ def fixture(data, count=None, legacy_ui=False, empty=False):
         return {'ok': True}
 
     @wrapper.post('/qa/studio-results')
-    def studio_results(multi: bool = False):
+    def studio_results(multi: bool = False, registered: bool = False):
         # Only the engine holds the pixels until the browser explicitly imports an output.
         records = []
         for index in range(9):
             identifier = str(uuid4())
             seed = str(2**64 - 1 - index)
-            model = f'canvas-{index}.safetensors'
+            model = 'demo.safetensors' if registered else f'canvas-{index}.safetensors'
             workflow = workflows.build(
                 dict(
                     checkpoint=model,

@@ -6974,3 +6974,214 @@ html {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The same cards and selection controls stay mounted across layouts. */
+#app .atelier-shell .gallery-overlay.quick-download {
+  right: 52px;
+  text-decoration: none;
+}
+:root[data-ui='essential'] #app .atelier-shell .artwork-grid:not(.artwork-list) .gallery-card-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 10px 14px;
+  column-gap: 10px;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .artwork-grid:not(.artwork-list)
+  .gallery-card-meta
+  :is(.card-title, .gallery-model-name) {
+  grid-column: 1;
+  min-width: 0;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .artwork-grid:not(.artwork-list)
+  .gallery-card-footer {
+  grid-column: 2;
+  grid-row: 1/3;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+:root[data-ui='essential']
+  #app
+  .atelier-shell
+  .artwork-grid:not(.artwork-list)
+  :is(.gallery-file-meta, .gallery-rating, .gallery-date, .gallery-inspect span) {
+  display: none;
+}
+:root[data-ui='essential'] #app .atelier-shell .artwork-grid:not(.artwork-list) .gallery-inspect {
+  margin: 0;
+  width: 32px;
+  justify-content: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui='essential']
+    #app
+    .atelier-shell
+    .artwork-grid:not(.artwork-list)
+    .artwork-card:not(:hover, :focus-within)
+    .gallery-overlay:not([aria-pressed='true']) {
+    opacity: 0;
+  }
+}
+#app .atelier-shell .artwork-grid.artwork-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+#app .atelier-shell .artwork-list .artwork-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto auto;
+  gap: 12px;
+  padding: 10px 14px;
+  align-items: center;
+}
+#app .atelier-shell .artwork-list .artwork-cover {
+  border-radius: 7px;
+  min-width: 0;
+  font-size: 12px;
+  grid-column: 1;
+  grid-row: 1;
+}
+#app .atelier-shell .artwork-list .artwork-cover img {
+  object-fit: contain;
+}
+#app .atelier-shell .artwork-list .gallery-overlay {
+  position: static;
+  background: var(--raised);
+  color: var(--ink2);
+  border-color: var(--line2);
+}
+#app .atelier-shell .artwork-list .gallery-overlay.select[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--aink);
+}
+#app .atelier-shell .artwork-list .gallery-overlay.favorite[aria-pressed='true'] {
+  color: var(--warm);
+}
+#app .atelier-shell .artwork-list .gallery-card-meta {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 0.55fr) minmax(200px, 0.7fr);
+  column-gap: 18px;
+  padding: 0;
+  align-items: center;
+  min-width: 0;
+}
+#app .atelier-shell .artwork-list .gallery-card-meta :is(.card-title, .gallery-model-name) {
+  grid-column: 1;
+  min-width: 0;
+}
+#app .atelier-shell .artwork-list .gallery-file-meta {
+  grid-column: 2;
+  grid-row: 1/3;
+  flex-direction: column;
+  gap: 6px;
+}
+#app .atelier-shell .artwork-list .gallery-card-footer {
+  grid-column: 3;
+  grid-row: 1/3;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+#app .atelier-shell .artwork-list .gallery-inspect {
+  margin: 0;
+}
+#app .atelier-shell .artwork-dialog .preview-image {
+  position: relative;
+}
+#app .atelier-shell .preview-image .slide-step {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  box-shadow: 0 2px 10px #0003;
+  z-index: 1;
+}
+#app .atelier-shell .preview-image .slide-step[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+#app .atelier-shell .preview-image .slide-step.previous {
+  left: 10px;
+}
+#app .atelier-shell .preview-image .slide-step.previous svg {
+  transform: rotate(180deg);
+}
+#app .atelier-shell .preview-image .slide-step.next {
+  right: 10px;
+}
+#app .atelier-shell .slide-position {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101117d9;
+  color: white;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  #app .atelier-shell .artwork-list .gallery-card-meta {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 0.6fr);
+  }
+  #app .atelier-shell .artwork-list .gallery-file-meta {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: start;
+    flex-wrap: wrap;
+  }
+  #app .atelier-shell .artwork-list .gallery-card-footer {
+    grid-column: 2;
+    grid-row: 1/4;
+  }
+}
+@media (max-width: 780px) {
+  #app .atelier-shell .artwork-list .artwork-card {
+    grid-template-columns: 70px minmax(0, 1fr);
+    padding: 10px;
+    gap: 8px;
+  }
+  #app .atelier-shell .artwork-list .gallery-card-meta {
+    display: block;
+    grid-row: 1/3;
+  }
+  #app .atelier-shell .artwork-list .gallery-card-footer {
+    margin-top: 4px;
+  }
+  #app .atelier-shell .artwork-list .gallery-inspect {
+    min-height: 30px;
+  }
+  #app .atelier-shell .artwork-list .gallery-overlay {
+    position: absolute;
+    top: 94px;
+    left: 10px;
+    right: auto;
+    width: 30px;
+    height: 30px;
+  }
+  #app .atelier-shell .artwork-list .gallery-overlay.favorite {
+    left: 48px;
+  }
+  #app .atelier-shell .artwork-list .gallery-overlay.quick-download {
+    top: 132px;
+    left: 30px;
+  }
+  #app .atelier-shell .artwork-list .artwork-card {
+    grid-template-rows: 70px minmax(74px, 1fr);
+  }
+  #app .atelier-shell .gallery-browser-tools .view-switch button {
+    padding-inline: 8px;
+  }
+}
